@@ -39,7 +39,7 @@ app := aile.MustNew(
 #+end_src
 
 
-** Configuración del servidor
+* Configuración del servidor
 
 ~aile.Config~ controla los timeouts y el tamaño máximo de cabeceras. Los valores
 por defecto salen de ~DefaultConfig~:
@@ -61,17 +61,14 @@ valor negativo o construye el ~http.Server~ a mano a partir de ~Build~.
 #+begin_src go
 app := aile.MustNew(aile.WithConfig(aile.Config{
     Addr:            ":8080",
-    ReadTimeout:     3
-* time.Second,
-    WriteTimeout:    15
-* time.Second,
-    ShutdownTimeout: 20
-* time.Second,
+    ReadTimeout:     3 * time.Second,
+    WriteTimeout:    15 * time.Second,
+    ShutdownTimeout: 20 * time.Second,
 }))
 #+end_src
 
 
-** Build
+* Build
 
 ~Build~ no abre puertos. Construye el ~http.ServeMux~, envuelve el handler con
 el middleware y devuelve un ~*aile.State~:
@@ -151,7 +148,7 @@ if err := app.ListenAndServe(); err != nil {
 
 Abre el listener en ~Config.Addr~ y llama a ~Serve~. Tampoco maneja señales.
 
-*** Shutdown
+** Shutdown
 
 #+begin_src go
 ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -272,7 +269,7 @@ listener esté activo.
 dispara el apagado. ~Serve~ y ~ListenAndServe~ no miran el contexto; para
 detenerlos, cierra el listener o llama a ~Shutdown~.
 
-*** Los valores no se actualizan después de ~Build~
+** Los valores no se actualizan después de ~Build~
 
 ~Build~ clona el mapa de valores. Si haces ~app.Set~ después de construir, el
 ~State~ que ya está corriendo no ve el cambio. Configura los valores antes de

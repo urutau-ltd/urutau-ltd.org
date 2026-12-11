@@ -7,7 +7,7 @@ renderiza templates ni decide qué fragmento devolver: eso sigue en tu handler.
 Si necesitas detectar listas y editores con reglas más estrictas, Vexilo cubre
 esa parte; aquí tienes las funciones de base.
 
-** Leer la petición
+* Leer la petición
 
 #+begin_src go
 import "codeberg.org/urutau-ltd/aile/v2/x/htmx"
@@ -37,7 +37,7 @@ app.GET("/os/{id}/edit", func(w http.ResponseWriter, r *http.Request) {
 ~IsRequest~ e ~IsBoosted~ usan ~EqualFold~, así que el valor ~True~ también
 cuenta. Las comparaciones de trigger son exactas, sin recortar el ~#~.
 
-** Escribir la respuesta
+* Escribir la respuesta
 
 #+begin_src go
 app.POST("/os/{id}/edit", func(w http.ResponseWriter, r *http.Request) {

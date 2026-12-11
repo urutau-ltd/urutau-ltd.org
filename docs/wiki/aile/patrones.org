@@ -6,7 +6,7 @@ Las páginas de referencia explican cada pieza. Esta junta varias en esqueletos
 que se pueden copiar y adaptar. No son aplicaciones completas: faltan dominio,
 persistencia y validación.
 
-** API JSON con middleware
+* API JSON con middleware
 
 #+begin_src go
 package main
@@ -25,8 +25,8 @@ import (
 )
 
 type Article struct {
-    ID    string ~json:"id"~
-    Title string ~json:"title"~
+    ID    string `json:"id"`
+    Title string `json:"title"`
 }
 
 func main() {
@@ -53,7 +53,7 @@ func main() {
     app.POST("/articles", func(w http.ResponseWriter, r *http.Request) {
         r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 
-        article, err := aile.DecodeJSON[[r][Article]]
+        article, err := aile.DecodeJSON[Article](r)
         if err != nil {
             aile.Error(w, http.StatusBadRequest, "json inválido")
             return
@@ -75,7 +75,7 @@ El orden importa: ~Recovery~ queda dentro de ~logger~ si agregas uno, y CORS
 responde los preflight antes de llegar al handler. El ~MaxBytesReader~ no viene
 en ~DecodeJSON~; lo pones tú.
 
-** HTML con templates y estáticos
+* HTML con templates y estáticos
 
 #+begin_src go
 //go:embed templates/*.html public/*
@@ -124,7 +124,7 @@ el handler escribe el header después de un error de template, el status puede
 quedar en 200 con un body incompleto; para producción, renderiza a un buffer
 primero y escribe una sola vez.
 
-** Apagado ordenado
+* Apagado ordenado
 
 #+begin_src go
 func main() {
@@ -168,13 +168,13 @@ if err := app.Run(ctx); err != nil {
 ~Serve~ es la variante para tests de integración: tú abres el listener, tú
 decides cuándo cerrarlo.
 
-** Probar la aplicación completa
+* Probar la aplicación completa
 
 #+begin_src go
 func TestCreateArticle(t *testing.T) {
     app := aile.MustNew()
     app.POST("/articles", func(w http.ResponseWriter, r *http.Request) {
-        article, err := aile.DecodeJSON[[r][Article]]
+        article, err := aile.DecodeJSON[Article](r)
         if err != nil {
             aile.Error(w, http.StatusBadRequest, "json inválido")
             return
@@ -187,7 +187,7 @@ func TestCreateArticle(t *testing.T) {
         t.Fatal(err)
     }
 
-    body := strings.NewReader(~{"id":"1","title":"Hola"}~)
+    body := strings.NewReader(`{"id":"1","title":"Hola"}`)
     req := httptest.NewRequest(http.MethodPost, "/articles", body)
     req.Header.Set("Content-Type", "application/json")
     rec := httptest.NewRecorder()
@@ -205,7 +205,7 @@ Como ~Build~ aplica el middleware, la prueba cubre también ~Recovery~, CORS y
 request IDs. Es más lenta que probar el handler suelto, pero detecta errores de
 cableado.
 
-** Elegir el esqueleto
+* Elegir el esqueleto
 
 | Necesitas                           | Empieza por             |
 |---+---|

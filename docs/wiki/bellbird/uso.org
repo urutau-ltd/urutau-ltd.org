@@ -1,7 +1,6 @@
 #+title: Bellbird - Uso
 #+description: Claves, relay, cliente, tokens y conexión de aplicaciones.
 
-
 El uso normal tiene tres pasos: generar las claves, arrancar el relay y arrancar
 el cliente. El cliente es el que se conecta al relay; las aplicaciones hablan
 SOCKS5 con el cliente en ~127.0.0.1:1080~.
@@ -11,7 +10,6 @@ SOCKS5 con el cliente en ~127.0.0.1:1080~.
 #+begin_src bash
 $ bell keygen --out relay
 #+end_src
-
 
 Produce dos archivos:
 
@@ -29,7 +27,6 @@ que generar un par nuevo.
 #+begin_src bash
 $ bell relay --key relay.key --listen :9001
 #+end_src
-
 
 | Flag                    | Por defecto | Qué hace                                         |
 |---+---+---|
@@ -55,77 +52,126 @@ expuesto a internet.
 
 #+begin_src bash
 $ bell client \
-    --relay <ip-del-relay>:9001 \ --pubkey relay.pub \ --policy policy.zy \ --listen 127.0.0.1:1080
+    --relay <ip-del-relay>:9001 \
+    --pubkey relay.pub \
+    --policy policy.zy \
+    --listen 127.0.0.1:1080
 #+end_src
-| Flag
-| Por defecto
-| Qué hace
-|
-| --------------
-| ----------------
-| ----------------------------------------
-|
-| ~--relay~
-| vacío
-| Dirección del relay. Es obligatorio.
-|
-| ~--pubkey~
-| ~relay.pub~
-| Clave pública del relay. Es obligatoria.
-|
-| ~--listen~
-| ~127.0.0.1:1080~
-| Dirección SOCKS5 local.
-|
-| ~--policy~
-| ~policy.zy~
-| Script de ruido.
-|
-| ~--token~
-| vacío
-| Token de autenticación en línea.
-|
-| ~--token-file~
-| vacío            | Archivo con el token.                    |  Si el relay exige token, el cliente manda un frame de autenticación antes de pedir la conexión. Si no lo configuras, el relay rechaza la sesión.
+
+| Flag           | Por defecto      | Qué hace                                 |
+|---+---+---|
+| ~--relay~      | vacío            | Dirección del relay. Es obligatorio.     |
+| ~--pubkey~     | ~relay.pub~      | Clave pública del relay. Es obligatoria. |
+| ~--listen~     | ~127.0.0.1:1080~ | Dirección SOCKS5 local.                  |
+| ~--policy~     | ~policy.zy~      | Script de ruido.                         |
+| ~--token~      | vacío            | Token de autenticación en línea.         |
+| ~--token-file~ | vacío            | Archivo con el token.                    |
+
+Si el relay exige token, el cliente manda un frame de autenticación antes de
+pedir la conexión. Si no lo configuras, el relay rechaza la sesión.
+
 * 4. Probar
+
 #+begin_src bash
 $ curl --socks5-hostname 127.0.0.1:1080 https://example.com
 #+end_src
+
 Para una prueba completa del flujo SOCKS5, túnel, relay y destino:
+
 #+begin_src bash
 $ bell selftest
 #+end_src
-~make e2e~ compila y ejecuta ese selftest. El selftest levanta relay y cliente en puertos locales, hace una petición y verifica que el tráfico pase por el túnel.
+
+~make e2e~ compila y ejecuta ese selftest. El selftest levanta relay y cliente
+en puertos locales, hace una petición y verifica que el tráfico pase por el
+túnel.
+
 * 5. Recargar la política
-El cliente lee ~policy.zy~ al arrancar. Para recargarlo sin cortar las conexiones:
+
+El cliente lee ~policy.zy~ al arrancar. Para recargarlo sin cortar las
+conexiones:
+
 #+begin_src bash
 $ kill -HUP $(pgrep '^bell$')
 #+end_src
+
 Si el binario se llama ~bellbird~:
+
 #+begin_src bash
 $ kill -HUP $(pgrep '^bellbird$')
 #+end_src
-La recarga reemplaza el entorno Lisp en memoria. Las llamadas que ya están en curso terminan con la política vieja; las siguientes usan la nueva. El relay no lee ~policy.zy~; la política es del cliente.
+
+La recarga reemplaza el entorno Lisp en memoria. Las llamadas que ya están en
+curso terminan con la política vieja; las siguientes usan la nueva. El relay no
+lee ~policy.zy~; la política es del cliente.
+
 * 6. Conectar aplicaciones
+
 Cualquier aplicación que hable SOCKS5 sirve. Algunos ejemplos:
+
 #+begin_src bash
-* curl $ curl --socks5-hostname 127.0.0.1:1080 https://example.com
-* Git $ git config --global http.proxy socks5h://127.0.0.1:1080 $ git config --global https.proxy socks5h://127.0.0.1:1080
-* SSH, en ~/.ssh/config
-* Host servidor
-*     ProxyCommand nc -x 127.0.0.1:1080 %h %p
+# curl
+$ curl --socks5-hostname 127.0.0.1:1080 https://example.com
+
+# Git
+$ git config --global http.proxy socks5h://127.0.0.1:1080
+$ git config --global https.proxy socks5h://127.0.0.1:1080
+
+# SSH, en ~/.ssh/config
+# Host servidor
+#     ProxyCommand nc -x 127.0.0.1:1080 %h %p
 #+end_src
-En Firefox: Ajustes, Configuración de red, configuración manual, SOCKS Host ~127.0.0.1~, puerto ~1080~, SOCKS v5. Si el navegador ofrece resolución remota de DNS, actívala; el cliente ya delega los nombres al relay.  ** DNS: no lo dejes fuera del túnel  ~curl --socks5~ resuelve el nombre en tu máquina y manda la IP al proxy. Eso significa que la consulta DNS sale antes del túnel, en claro, y un observador puede ver a qué dominio te conectas aunque el contenido vaya cifrado.  ~curl --socks5-hostname~ manda el nombre al proxy, y Bellbird lo resuelve en el relay. Es la forma correcta de usar el proxy si tu preocupación es el fingerprinting de destinos.
+
+En Firefox: Ajustes, Configuración de red, configuración manual, SOCKS Host
+~127.0.0.1~, puerto ~1080~, SOCKS v5. Si el navegador ofrece resolución remota
+de DNS, actívala; el cliente ya delega los nombres al relay.
+
+* DNS: no lo dejes fuera del túnel
+
+~curl --socks5~ resuelve el nombre en tu máquina y manda la IP al proxy. Eso
+significa que la consulta DNS sale antes del túnel, en claro, y un observador
+puede ver a qué dominio te conectas aunque el contenido vaya cifrado.
+
+~curl --socks5-hostname~ manda el nombre al proxy, y Bellbird lo resuelve en el
+relay. Es la forma correcta de usar el proxy si tu preocupación es el
+fingerprinting de destinos.
+
 #+begin_src bash
-* Resolución local: la consulta DNS queda fuera del túnel. $ curl --socks5 127.0.0.1:1080 https://example.com
-* Resolución remota: el nombre viaja dentro del túnel. $ curl --socks5-hostname 127.0.0.1:1080 https://example.com
+# Resolución local: la consulta DNS queda fuera del túnel.
+$ curl --socks5 127.0.0.1:1080 https://example.com
+
+# Resolución remota: el nombre viaja dentro del túnel.
+$ curl --socks5-hostname 127.0.0.1:1080 https://example.com
 #+end_src
+
 Para Git, el esquema ~socks5h://~ fuerza la resolución remota:
+
 #+begin_src bash
-$ git config --global http.proxy socks5h://127.0.0.1:1080 $ git config --global https.proxy socks5h://127.0.0.1:1080
+$ git config --global http.proxy socks5h://127.0.0.1:1080
+$ git config --global https.proxy socks5h://127.0.0.1:1080
 #+end_src
-No todas las aplicaciones distinguen entre ~socks5~ y ~socks5h~. Si la tuya no ofrece la variante remota, la consulta DNS puede filtrarse incluso con el proxy funcionando. En ese caso, usa una aplicación que soporte DNS remoto o resuelve el nombre dentro de una red de confianza.
+
+No todas las aplicaciones distinguen entre ~socks5~ y ~socks5h~. Si la tuya no
+ofrece la variante remota, la consulta DNS puede filtrarse incluso con el proxy
+funcionando. En ese caso, usa una aplicación que soporte DNS remoto o resuelve
+el nombre dentro de una red de confianza.
+
 * Lo que SOCKS5 no cubre
-Bellbird implementa solo ~CONNECT~. No hay ~BIND~ ni ~UDP ASSOCIATE~, así que el tráfico UDP no pasa por el túnel. Tampoco hay autenticación local: cualquier proceso del mismo host que pueda conectarse a ~127.0.0.1:1080~ puede usar el proxy. En una máquina multiusuario, eso es una frontera de confianza que conviene tener en cuenta.
+
+Bellbird implementa solo ~CONNECT~. No hay ~BIND~ ni ~UDP ASSOCIATE~, así que el
+tráfico UDP no pasa por el túnel. Tampoco hay autenticación local: cualquier
+proceso del mismo host que pueda conectarse a ~127.0.0.1:1080~ puede usar el
+proxy. En una máquina multiusuario, eso es una frontera de confianza que
+conviene tener en cuenta.
+
 * Orden de arranque
-1. Genera las claves en el relay. 2. Copia ~relay.pub~ al cliente. 3. Arranca el relay. 4. Arranca el cliente. 5. Configura la aplicación. 6. Prueba con ~curl~.  Si algo falla, revisa primero la versión de ambos binarios. El protocolo y las claves deben coincidir; actualizar solo un lado puede romper el handshake. 
+
+1. Genera las claves en el relay.
+2. Copia ~relay.pub~ al cliente.
+3. Arranca el relay.
+4. Arranca el cliente.
+5. Configura la aplicación.
+6. Prueba con ~curl~.
+
+Si algo falla, revisa primero la versión de ambos binarios. El protocolo y las
+claves deben coincidir; actualizar solo un lado puede romper el handshake.

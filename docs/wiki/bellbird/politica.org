@@ -34,7 +34,7 @@ Además de las funciones normales de Zygomys, Bellbird agrega:
 ~rand-exp~ es la herramienta para pasar de un jitter uniforme a uno con cola
 larga. Un ~lambda~ más chico produce esperas más largas.
 
-** Política por defecto
+* Política por defecto
 
 #+begin_src lisp
 // Retardo base de 8 a 22 ms, distribución uniforme.
@@ -75,7 +75,7 @@ así que un observador que conozca el protocolo puede distinguirlos.
 Sirve para navegación interactiva o para una red donde el ancho de banda es
 escaso. El costo es menos protección contra correlación por tiempos.
 
-*** Perfil agresivo
+** Perfil agresivo
 
 #+begin_src lisp
 (defn packet_delay_ms []
@@ -93,7 +93,7 @@ Más latencia, más ruido y frames más grandes. Es el perfil que tiene sentido
 para una conexión que va a estar grabada y analizada, no para una sesión
 interactiva.
 
-*** Bloques de 1024 sin cambiar el resto
+** Bloques de 1024 sin cambiar el resto
 
 #+begin_src lisp
 (defn pad_to_size [n]
@@ -185,7 +185,7 @@ Si cambias el archivo y no pasa nada, el cliente está leyendo otra ruta. Revisa
 ~--policy~ y el directorio de trabajo. ~policy.zy~ es relativo al proceso, no al
 archivo de configuración.
 
-** Lo que la política no puede hacer
+* Lo que la política no puede hacer
 
 La política no cambia la criptografía, no elige el relay y no afecta al servidor
 de destino. Tampoco rellena las respuestas del relay: eso lo hace el relay con

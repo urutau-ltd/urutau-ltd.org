@@ -24,8 +24,8 @@ forma desinteresada, se dedica a construir un futuro digital más libre y justo.
 
 * Este sitio
 
-El sitio está hecho y creado a título personal del autor (_FuncProgLinux_).
-Todas las opiniones aquí me represantan a mi y solo a mi. Es _posible_ que
+El sitio está hecho y creado a título personal del autor (/FuncProgLinux/).
+Todas las opiniones aquí me represantan a mi y solo a mi. Es /posible/ que
 dichas opiniones cambien o se refuerzen con el tiempo, si encuentras alguna
 publicación de este sitio molesta, ofensiva o simplemente estás en desacuerdo
 puedes solucionar el problema presionando @@html:<kbd>Ctrl</kbd>@@ + @@html:<kbd>w</kbd>@@ en la
@@ -45,7 +45,7 @@ correo de contacto en este sitio para reportar dichos errores.
   selecto y consolidado de personas que comparten una visión por el Software
   Libre. No se espera un crecimiento en el futuro cercano (o lejano) y
   actualmente, no tenemos planes de hacer ningún proceso público para unirse a
-  _Urutaú Limted_. De igual manera, no tenemos planes de establecer
+  /Urutaú Limted/. De igual manera, no tenemos planes de establecer
   colaboraciones formales con otros proyectos.
 
 - *Una ONG*: Apoyamos y admiramos profundamente el trabajo voluntario y la

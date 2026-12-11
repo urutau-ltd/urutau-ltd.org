@@ -16,7 +16,6 @@ var providers = panelcrud.Targets{
 }
 #+end_src
 
-
 ~providers-body~ es el ~tbody~ de la lista. ~provider-editor~ es el contenedor
 del editor. Los triggers cubren el buscador: el formulario puede disparar por
 ~HX-Trigger~ o por ~HX-Trigger-Name~.
@@ -24,23 +23,40 @@ del editor. Los triggers cubren el buscador: el formulario puede disparar por
 * La página
 
 #+begin_src html
-<form hx-get="/providers" hx-target="#providers-body" hx-swap="innerHTML" hx-trigger="input changed delay:200ms from:#provider-search"
-#+begin_quote <label for="provider-search">Buscar</label>
-#+end_quote
-<input id="provider-search" name="q" type="search"> </form>
+<form
+    hx-get="/providers"
+    hx-target="#providers-body"
+    hx-swap="innerHTML"
+    hx-trigger="input changed delay:200ms from:#provider-search"
+>
+    <label for="provider-search">Buscar</label>
+    <input id="provider-search" name="q" type="search">
+</form>
 
-<table> <thead> <tr> <th>Nombre</th> <th>Estado</th> </tr> </thead> <tbody id="providers-body"> <!-- filas iniciales --> </tbody> </table>
+<table>
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody id="providers-body">
+        <!-- filas iniciales -->
+    </tbody>
+</table>
 
-<form hx-post="/providers/1/edit" hx-target="#provider-editor"> <!-- campos del editor --> <button type="submit">Guardar</button> </form>
+<form hx-post="/providers/1/edit" hx-target="#provider-editor">
+    <!-- campos del editor -->
+    <button type="submit">Guardar</button>
+</form>
 
 <div id="provider-editor"></div>
 #+end_src
 
-
 El formulario de búsqueda apunta al ~tbody~ y pide ~innerHTML~. La respuesta
 correcta para esa petición son las filas, no una página completa.
 
-** El handler de lectura
+* El handler de lectura
 
 #+begin_src go
 func handleProviders(w http.ResponseWriter, r *http.Request) {
@@ -66,7 +82,6 @@ func handleProviders(w http.ResponseWriter, r *http.Request) {
 }
 #+end_src
 
-
 Las tres ramas tienen responsabilidades distintas:
 
 - La página completa se renderiza cuando la petición no viene de HTMX o cuando
@@ -77,7 +92,7 @@ Las tres ramas tienen responsabilidades distintas:
 ~htmx.IsListRequest~ ya descarta las peticiones boosted, pero la primera rama
 las atiende antes para que el flujo sea explícito.
 
-** El handler de guardado
+* El handler de guardado
 
 #+begin_src go
 func handleProviderSave(w http.ResponseWriter, r *http.Request) {
@@ -99,16 +114,18 @@ func handleProviderSave(w http.ResponseWriter, r *http.Request) {
 }
 #+end_src
 
-
 ~WriteEditorWithList~ escribe el editor como fragmento principal y la lista como
 OOB. El HTML que sale tiene esta forma:
 
 #+begin_src html
 <!-- editor -->
-<table hidden aria-hidden="true"> <tbody id="providers-body" hx-swap-oob="innerHTML"> <!-- filas --> </tbody> </table>
+<table hidden aria-hidden="true">
+    <tbody id="providers-body" hx-swap-oob="innerHTML">
+        <!-- filas -->
+    </tbody>
+</table>
 <!-- OOB adicional: aviso -->
 #+end_src
-
 
 La tabla oculta alrededor del ~tbody~ es lo que hace que el HTML sea válido.
 HTMX la procesa y descarta el wrapper. El detalle está en
@@ -155,7 +172,6 @@ petición.
 #+begin_src html
 <div id="providers-body"></div>
 #+end_src
-
 
 Si el formulario apunta a ~providers-body~ pero el ~tbody~ tiene otro ~id~, la
 petición llega al handler pero ~IsListRequest~ devuelve ~false~. Revisa el

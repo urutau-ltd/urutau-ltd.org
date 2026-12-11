@@ -30,7 +30,7 @@ Aquí hay otros recursos en el internet que podrían interesarte:
 * Canales de YouTube
 
 - [[https://www.youtube.com/@awesome-coding][Awesome]]: Canal de noticias, tips y
-  entretenimiento en el mundo digital. _En Inglés_.
+  entretenimiento en el mundo digital. /En Inglés/.
 
 - [[https://www.youtube.com/@zariep][ItsZariep]]: Canal dedicado al conocimiento
   de sistemas operativos UNIX y lenguajes de programación.
@@ -41,17 +41,17 @@ Aquí hay otros recursos en el internet que podrían interesarte:
 
 - [[https://www.youtube.com/@LowLevelTV][Low Level]] canal enfocado principalmente
   en review de vulnerabilidades y temas como programación de bajo nivel,
-  ingeniería inversa y ciberseguridad. _En Inglés_.
+  ingeniería inversa y ciberseguridad. /En Inglés/.
 
 - [[https://www.youtube.com/@DistroTube][DistroTube]] Canal de difusión de
   software libre, reviews de distribuciones GNU/Linux y tutoriales del mismo.
-  _En Inglés_.
+  /En Inglés/.
 
 - [[https://www.youtube.com/@LiveOverflow/][LiveOverflow]] Canal de
-  ciberseguridad, ing inversa y conocimiento de bajo nivel. _En Inglés_.
+  ciberseguridad, ing inversa y conocimiento de bajo nivel. /En Inglés/.
 
 - [[https://www.youtube.com/@JoshuaBlais][Joshua Blais]] Canal con un giro entre
-  Emacs y Filosofía. _En Inglés_.
+  Emacs y Filosofía. /En Inglés/.
 
 - [[https://www.youtube.com/@DriveMeca][DriveMeca]] Canal enfocado a la enseñanza
   del software libre sin necesidad de ser un experto. Una comunidad única y un
@@ -61,7 +61,7 @@ Aquí hay otros recursos en el internet que podrían interesarte:
   para aprender el lenguaje de programacion Perl
 
 - [[https://www.youtube.com/@logiclambda][Logic Lambda]] Canal con tutoriales de
-  Python y Scheme usando Dr Racket. _En Inglés_.
+  Python y Scheme usando Dr Racket. /En Inglés/.
 
 - [[https://www.youtube.com/@lastdragonmx][Linux con Last Dragon]] Canal con temas
   de configuración avanzada de sistemas operativos GNU/Linux, Unix y Windows
@@ -69,7 +69,7 @@ Aquí hay otros recursos en el internet que podrían interesarte:
 
 - [[https://www.youtube.com/@NetworkChuck][Network Chuck]]: Canal de hacking
   general enfocado en Linux, servidores, Kubernetes y todo el tooling que todo
-  S.R.E moderno necesita. _En Inglés_.
+  S.R.E moderno necesita. /En Inglés/.
 
 * Ciberseguridad
 
@@ -117,8 +117,8 @@ Aquí hay otros recursos en el internet que podrían interesarte:
 
 ** JavaScript (FrontEnd)
 
-- [[https://htmx.org/docs/][HTMX]]: Regresa el significado de _Hyper Texto_ en el
-  acrónimo _HTML_
+- [[https://htmx.org/docs/][HTMX]]: Regresa el significado de /Hyper Texto/ en el
+  acrónimo /HTML/
 - [[https://hyperscript.org/][HyperScript]]: HTML Enhancer.
 
 ** CSS (Cascading StyleSheets)

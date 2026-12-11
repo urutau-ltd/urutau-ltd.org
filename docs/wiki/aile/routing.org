@@ -7,7 +7,7 @@ Aile no tiene un parser de rutas propio. Registra cada handler en un
 los comodines, la precedencia y los redirects son los de ~net/http~ desde Go
 1.22.
 
-** Helpers de método
+* Helpers de método
 
 #+begin_src go
 app.GET("/users", listUsers)
@@ -31,7 +31,7 @@ func (a *App) GET(pattern string, h http.HandlerFunc)
 en ~http.ServeMux~. Si necesitas un comportamiento distinto para ~HEAD~,
 regístralo por separado.
 
-** Patrones y parámetros
+* Patrones y parámetros
 
 Los patrones aceptan las mismas formas que ~ServeMux~:
 
@@ -100,7 +100,7 @@ func registerUsers(app *aile.App, h *UserHandler) {
 Si el grupo es un CRUD con la forma list/editor, ~x/resource~ evita repetir las
 siete rutas. Está documentado en [[/wiki/aile/resource/][Recursos]].
 
-** Archivos estáticos
+* Archivos estáticos
 
 ~app.Static~ registra la ruta y el redirect desde el prefijo sin barra final:
 
@@ -125,7 +125,7 @@ real sirve el subárbol. Para usar el handler fuera de ~App~, existe
 ~aile.StaticHandler~; los detalles están en
 [[/wiki/aile/respuestas/#archivos-estáticos][Respuestas]].
 
-** Probar una ruta sin abrir un puerto
+* Probar una ruta sin abrir un puerto
 
 ~Build~ devuelve un ~*aile.State~ con el ~http.Handler~ ya envuelto por el
 middleware. Eso alcanza para usar ~httptest~:
@@ -159,7 +159,7 @@ func TestShowUser(t *testing.T) {
 Para una petición con body, usa un ~strings.NewReader~:
 
 #+begin_src go
-body := strings.NewReader(~{"title":"Hola"}~)
+body := strings.NewReader(`{"title":"Hola"}`)
 req := httptest.NewRequest(http.MethodPost, "/articles", body)
 req.Header.Set("Content-Type", "application/json")
 #+end_src

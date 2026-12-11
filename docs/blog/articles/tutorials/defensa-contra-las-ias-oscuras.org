@@ -595,42 +595,107 @@ $ bellbird relay --key relay.key \
 #+end_src
 
 
-*** En tu máquina
+** En tu máquina
 
 #+begin_src bash
-$ bellbird client --relay <ip>:9001 \ --pubkey relay.pub \ --policy policy.zy \ --token-file relay.token \ --listen 127.0.0.1:108
+$ bellbird client --relay <ip>:9001 \
+    --pubkey relay.pub \
+    --policy policy.zy \
+    --token-file relay.token \
+    --listen 127.0.0.1:108
 #+end_src
+
 Instalación
+
 #+begin_src bash
 $ go install codeberg.org/urutau-ltd/bellbird/cmd/bellbird@latest
 #+end_src
+
 O con el binario corto ~bell~ desde el repo:
+
 #+begin_src bash
 $ make build
 #+end_src
+
 Con el cliente corriendo, cualquier aplicación que soporte SOCKS5 funciona:
+
 #+begin_src bash
 $ curl --socks5 localhost:1080 https://urutau-ltd.org/
-* Git $ git config --global http.proxy socks5://localhost:1080 $ git config --global https.proxy socks5://localhost:1080
-* ssh
-* En ~/.ssh/config:
-* Host servidor
-*    ProxyCommand nc -x localhost:1080 %h %p
+
+# Git
+$ git config --global http.proxy socks5://localhost:1080
+$ git config --global https.proxy socks5://localhost:1080
+
+# ssh
+# En ~/.ssh/config:
+# Host servidor
+#    ProxyCommand nc -x localhost:1080 %h %p
 #+end_src
+
 * Descargo de responsabilidad
-Este software fue escrito con un propósito específico: proteger a personas que necesitan privacidad legítima frente a vigilancia. La privacidad no es sospechosa. Cerrar la puerta de tu casa no significa que estés haciendo algo ilegal adentro.  Aquí todos somos adultos, o en otras palabras, _"aquí nadie se chupa el dedo"_: las herramientas de privacidad pueden ser usadas para fines dañinos. *No* pretendemos que eso no es cierto, Lo que creemos es que el balance — proteger a periodistas, activistas y ciudadanos de la vigilancia masiva — justifica la existencia de estas herramienta
+
+Este software fue escrito con un propósito específico: proteger a personas que necesitan privacidad legítima frente a vigilancia. La privacidad no es sospechosa. Cerrar la puerta de tu casa no significa que estés haciendo algo ilegal adentro.
+
+Aquí todos somos adultos, o en otras palabras, _"aquí nadie se chupa el dedo"_: las herramientas de privacidad pueden ser usadas para fines dañinos. *No* pretendemos que eso no es cierto, Lo que creemos es que el balance — proteger a periodistas, activistas y ciudadanos de la vigilancia masiva — justifica la existencia de estas herramienta
+
 * ἐπίλογος (Epílogo)
-Si te interesa ~bellbird~, opera un relay privado solo para ti y personas en quienes confíes. La vigilancia masiva es un problema. Las herramientas de privacidad son una respuesta parcial e individual. La respuesta completa requiere política pública, organizaciones como [[https://www.eff.org/][EFF]], la [[https://www.fsf.org/][FSF]] y [[https://www.accessnow.org/][Access Now]], periodismo de investigación, y presión política. Este software es un pequeño ladrillo en una construcción mucho más grande que también necesita de ti, que estás leyendo esto.  Visto desde un punto de vista práctico, es cierto que para muchas personas es muy difícil deshacerse de los hábitos tecnológicos que han forjado por años. Sin embargo, también quiero recalcar que, cualquier paso, por pequeño que sea, mientras sea hacia el objetivo de conservar tu libertad y tu privacidad, es bueno. En palabras de _Richard Stallman_:
-#+begin_quote _"Un recorrido de miles de kilómetros consta de una infinidad de pasos. Cada
+
+Si te interesa ~bellbird~, opera un relay privado solo para ti y personas en quienes confíes. La vigilancia masiva es un problema. Las herramientas de privacidad son una respuesta parcial e individual. La respuesta completa requiere política pública, organizaciones como [[https://www.eff.org/][EFF]], la [[https://www.fsf.org/][FSF]] y [[https://www.accessnow.org/][Access Now]], periodismo de investigación, y presión política. Este software es un pequeño ladrillo en una construcción mucho más grande que también necesita de ti, que estás leyendo esto.
+
+Visto desde un punto de vista práctico, es cierto que para muchas personas es muy difícil deshacerse de los hábitos tecnológicos que han forjado por años. Sin embargo, también quiero recalcar que, cualquier paso, por pequeño que sea, mientras sea hacia el objetivo de conservar tu libertad y tu privacidad, es bueno. En palabras de _Richard Stallman_:
+
+#+begin_quote
+_"Un recorrido de miles de kilómetros consta de una infinidad de pasos. Cada vez que alguien no instala un programa privativo o decide no ejecutarlo ese día, está dando un paso hacia su propia libertad [...] Puede dar un primer paso, y una vez que lo haya hecho, en cualquier otro momento puede dar otro más. Es posible que con el tiempo descubra que sus hábitos han cambiado." ~
+[[https://www.gnu.org/philosophy/saying-no-even-once.es.html][Decir no a la informática injusta aunque sea una sola vez es siempre de ayuda]]_
 #+end_quote
-#+begin_quote vez que alguien no instala un programa privativo o decide no ejecutarlo ese
-#+end_quote
-#+begin_quote día, está dando un paso hacia su propia libertad [...] Puede dar un primer
-#+end_quote
-#+begin_quote paso, y una vez que lo haya hecho, en cualquier otro momento puede dar otro
-#+end_quote
-#+begin_quote más. Es posible que con el tiempo descubra que sus hábitos han cambiado." ~
-#+end_quote
-#+begin_quote [[https://www.gnu.org/philosophy/saying-no-even-once.es.html][Decir no a la informática injusta aunque sea una sola vez es siempre de ayuda]]_
-#+end_quote
-Se necesita de imaginación que cubra todos los ángulos posibles, para diseñar soluciones que eleven drásticamente los costos operativos de vigilancia: sistemas distribuidos y heterogéneos, protocolos que favorezcan el cifrado punto a punto por defecto, diversidad de implementaciones interoperables, uso estratégico de metadatos reducidos, mezcladores de tráfico y prácticas que aumenten la necesidad de recursos, tiempo y riesgo legal por parte de quienes sean los vigilantes.  Recuerda, nadie está negando que estas herramientas pueden y, no nos hagamos de la vista gorda, han sido usadas para perjudicar a otros en el pasado. Sin embargo, esto no significa que todos los individuos que defienden su derecho a la privacidad hayan hecho un mal uso de estas herramientas. Como toda herramienta su función es clara y es imparcial, puedes crear tantas cosas como las que puedes destruir con un martillo. No estoy aquí para darte una lección de moralidad, mi consejo es que hagas uso de estas herramientas, de una forma en la que puedas irte a dormir tranquil@ por la noche, sabiendo que sometiste a juicio tu decisión, evaluaste daños y beneficios y actuaste con responsabilidad hacia quienes podrían verse afectados.  Y si ya tenías interés previo en el tema o llegaste aquí por casualidad, espero que al menos te lleves una cosa: La privacidad no se va a defender con fe, hay que tomar decisiones técnicas y hábitos _"incómodos"_.  ¿Cuál es tu opinión? ¿Has tomado pasos para proteger tu privacidad últimamente? Me gustaría saber tu opinión en el formulario de contacto. Muchas gracias por leer este artículo :) si te gustó o te pareció interesante te pido lo compartas con tus amigos o con quien creas que podría interesarle el tema.  ** Referencias y lectura adicional  - Estándares de criptografía - [[https://www.nist.gov/news-events/news/2024/08/announcing-approval-three-federal-information-processing-standards-fips][NIST (2024): aprobación oficial de FIPS 203/204/205]] - [[https://csrc.nist.gov/pubs/fips/203/final][NIST FIPS 203 - ML-KEM]] - [[https://csrc.nist.gov/pubs/fips/204/final][NIST FIPS 204 - ML-DSA]] - [[https://www.rfc-editor.org/rfc/rfc9180][RFC 9180 - Hybrid Public Key Encryption]]  - Ataques de website fingerprinting - [[https://arxiv.org/abs/1801.02265][Sirinam et al., Deep Fingerprinting (arXiv:1801.02265)]] — 98%+ en escenario cerrado sin defensas. - [[https://arxiv.org/abs/2407.00918][Deng et al., Holmes (arXiv:2407.00918)]] — identificación temprana en dark web con ~21.71% de carga promedio en su evaluación. - [[https://arxiv.org/abs/2510.14283][Deng et al., Beyond a Single Perspective (arXiv:2510.14283)]] — evaluación realista donde varios ataques se degradan fuera de laboratorio.  - Defensas - [[https://mullvad.net/en/blog/introducing-defense-against-ai-guided-traffic-analysis-daita][Mullvad Introducing DAITA]] - [[https://mullvad.net/en/vpn/daita][Mullvad DAITA]]  - Harvest Now, Decrypt Later / Vigilancia documentada - [[https://www.eff.org/nsa-spying][EFF: NSA Spying]] - [[https://archive.org/details/nsa-xkeyscore][NSA XKeyscore]] - [[https://web.archive.org/web/20150810135143/https://www.nsa.gov/ia/programs/suiteb_cryptography/][NSA Suite B transition announcement (2015)]] - [[https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/3498776/post-quantum-cryptography-cisa-nist-and-nsa-recommend-how-to-prepare-now/][NSA/CISA/NIST (2023): migración a criptografía post-cuántica]]  - Privacidad y libertad del software (FSF/GNU) — recomendadas - [[https://www.fsf.org/campaigns/surveillance/][FSF: campaña contra la vigilancia masiva]] - [[https://emailselfdefense.fsf.org/en/][FSF: Email Self-Defense (cifrado de correo con OpenPGP)]] - [[https://www.fsf.org/news/free-software-foundation-statement-on-prism-revelations][FSF: declaración sobre PRISM (2013)]] - [[https://www.fsf.org/news/reform-corporate-surveillance][FSF: reformar la vigilancia corporativa]] - [[https://www.fsf.org/blogs/community/we-have-nothing-to-hide-only-everything-to-protect][FSF: “We have nothing to hide, only everything to protect”]] - [[https://www.fsf.org/blogs/community/privacy-and-freedom-should-be-the-legacy-we-leave-not-the-opposite][FSF: “Privacy and freedom should be the legacy we leave…”]] - [[https://www.fsf.org/blogs/community/2026-ring-offers-mass-surveillance][FSF: “Ring offers mass surveillance” (2026)]] - [[https://www.fsf.org/campaigns/freejs/][FSF: campaña FreeJS (control del usuario en el navegador)]] - [[https://www.gnu.org/philosophy/surveillance-faq.html][GNU: FAQ sobre vigilancia]] - [[https://www.gnu.org/philosophy/who-does-that-server-really-serve.html][GNU: ¿A quién sirve realmente ese servidor?]] - [[https://www.gnu.org/philosophy/javascript-trap.html][GNU: The JavaScript Trap]] - [[https://www.gnu.org/philosophy/][GNU: filosofía del proyecto (índice)]]  - Bibliotecas usadas para ~bellbird~: - https://github.com/cloudflare/circl - https://github.com/glycerine/zygomys  ¡Gracias por leer el blog de Urutaú Limited! 🖤🦉 
+
+Se necesita de imaginación que cubra todos los ángulos posibles, para diseñar soluciones que eleven drásticamente los costos operativos de vigilancia: sistemas distribuidos y heterogéneos, protocolos que favorezcan el cifrado punto a punto por defecto, diversidad de implementaciones interoperables, uso estratégico de metadatos reducidos, mezcladores de tráfico y prácticas que aumenten la necesidad de recursos, tiempo y riesgo legal por parte de quienes sean los vigilantes.
+
+Recuerda, nadie está negando que estas herramientas pueden y, no nos hagamos de la vista gorda, han sido usadas para perjudicar a otros en el pasado. Sin embargo, esto no significa que todos los individuos que defienden su derecho a la privacidad hayan hecho un mal uso de estas herramientas. Como toda herramienta su función es clara y es imparcial, puedes crear tantas cosas como las que puedes destruir con un martillo. No estoy aquí para darte una lección de moralidad, mi consejo es que hagas uso de estas herramientas, de una forma en la que puedas irte a dormir tranquil@ por la noche, sabiendo que sometiste a juicio tu decisión, evaluaste daños y beneficios y actuaste con responsabilidad hacia quienes podrían verse afectados.
+
+Y si ya tenías interés previo en el tema o llegaste aquí por casualidad, espero que al menos te lleves una cosa: La privacidad no se va a defender con fe, hay que tomar decisiones técnicas y hábitos _"incómodos"_.
+
+¿Cuál es tu opinión? ¿Has tomado pasos para proteger tu privacidad últimamente? Me gustaría saber tu opinión en el formulario de contacto. Muchas gracias por leer este artículo :) si te gustó o te pareció interesante te pido lo compartas con tus amigos o con quien creas que podría interesarle el tema.
+
+* Referencias y lectura adicional
+
+- Estándares de criptografía
+  - [[https://www.nist.gov/news-events/news/2024/08/announcing-approval-three-federal-information-processing-standards-fips][NIST (2024): aprobación oficial de FIPS 203/204/205]]
+  - [[https://csrc.nist.gov/pubs/fips/203/final][NIST FIPS 203 - ML-KEM]]
+  - [[https://csrc.nist.gov/pubs/fips/204/final][NIST FIPS 204 - ML-DSA]]
+  - [[https://www.rfc-editor.org/rfc/rfc9180][RFC 9180 - Hybrid Public Key Encryption]]
+
+- Ataques de website fingerprinting
+  - [[https://arxiv.org/abs/1801.02265][Sirinam et al., Deep Fingerprinting (arXiv:1801.02265)]] — 98%+ en escenario cerrado sin defensas.
+  - [[https://arxiv.org/abs/2407.00918][Deng et al., Holmes (arXiv:2407.00918)]] — identificación temprana en dark web con ~21.71% de carga promedio en su evaluación.
+  - [[https://arxiv.org/abs/2510.14283][Deng et al., Beyond a Single Perspective (arXiv:2510.14283)]] — evaluación realista donde varios ataques se degradan fuera de laboratorio.
+
+- Defensas
+  - [[https://mullvad.net/en/blog/introducing-defense-against-ai-guided-traffic-analysis-daita][Mullvad Introducing DAITA]]
+  - [[https://mullvad.net/en/vpn/daita][Mullvad DAITA]]
+
+- Harvest Now, Decrypt Later / Vigilancia documentada
+  - [[https://www.eff.org/nsa-spying][EFF: NSA Spying]]
+  - [[https://archive.org/details/nsa-xkeyscore][NSA XKeyscore]]
+  - [[https://web.archive.org/web/20150810135143/https://www.nsa.gov/ia/programs/suiteb_cryptography/][NSA Suite B transition announcement (2015)]]
+  - [[https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/3498776/post-quantum-cryptography-cisa-nist-and-nsa-recommend-how-to-prepare-now/][NSA/CISA/NIST (2023): migración a criptografía post-cuántica]]
+
+- Privacidad y libertad del software (FSF/GNU) — recomendadas
+  - [[https://www.fsf.org/campaigns/surveillance/][FSF: campaña contra la vigilancia masiva]]
+  - [[https://emailselfdefense.fsf.org/en/][FSF: Email Self-Defense (cifrado de correo con OpenPGP)]]
+  - [[https://www.fsf.org/news/free-software-foundation-statement-on-prism-revelations][FSF: declaración sobre PRISM (2013)]]
+  - [[https://www.fsf.org/news/reform-corporate-surveillance][FSF: reformar la vigilancia corporativa]]
+  - [[https://www.fsf.org/blogs/community/we-have-nothing-to-hide-only-everything-to-protect][FSF: “We have nothing to hide, only everything to protect”]]
+  - [[https://www.fsf.org/blogs/community/privacy-and-freedom-should-be-the-legacy-we-leave-not-the-opposite][FSF: “Privacy and freedom should be the legacy we leave…”]]
+  - [[https://www.fsf.org/blogs/community/2026-ring-offers-mass-surveillance][FSF: “Ring offers mass surveillance” (2026)]]
+  - [[https://www.fsf.org/campaigns/freejs/][FSF: campaña FreeJS (control del usuario en el navegador)]]
+  - [[https://www.gnu.org/philosophy/surveillance-faq.html][GNU: FAQ sobre vigilancia]]
+  - [[https://www.gnu.org/philosophy/who-does-that-server-really-serve.html][GNU: ¿A quién sirve realmente ese servidor?]]
+  - [[https://www.gnu.org/philosophy/javascript-trap.html][GNU: The JavaScript Trap]]
+  - [[https://www.gnu.org/philosophy/][GNU: filosofía del proyecto (índice)]]
+
+- Bibliotecas usadas para ~bellbird~:
+  - https://github.com/cloudflare/circl
+  - https://github.com/glycerine/zygomys
+
+¡Gracias por leer el blog de Urutaú Limited! 🖤🦉

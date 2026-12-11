@@ -94,7 +94,7 @@ disponible.
     sección ~commit~ del paquete de Guix cambió de ~(commit "2.3.2")~ a la
     última revisión y quedó como ~(commit "master.mint22")~
 
-*** ~libxapp~
+** ~libxapp~
 
 Linux Mint liberó hace poco la versión ~3.0.0~ de ~libxapp~, esta actualización
 elimina la versión ~2.8.12~ y actualiza los paquetes que dependían de la misma a

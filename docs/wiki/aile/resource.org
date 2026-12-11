@@ -6,7 +6,7 @@
 tiene la misma forma. No genera handlers, formularios ni templates: solo conecta
 métodos de tu handler con patrones de ~ServeMux~.
 
-** Interfaces
+* Interfaces
 
 #+begin_src go
 type Collection interface {

@@ -31,7 +31,6 @@ type Targets struct {
 }
 #+end_src
 
-
 | Campo              | Descripción                                                         |
 |---+---|
 | ~ListBody~         | ID del ~tbody~ que se refresca out-of-band después de mutaciones    |
@@ -49,7 +48,6 @@ type Update struct {
 }
 #+end_src
 
-
 | Campo    | Descripción                                                                        |
 |---+---|
 | ~Editor~ | HTML que se escribe como fragmento principal                                       |
@@ -64,29 +62,26 @@ type Update struct {
 func (t Targets) IsListRequest(r *http.Request) bool
 #+end_src
 
-
 Delega en ~htmx.IsListRequest~ con ~t.ListBody~, ~t.ListTriggerIDs~ y
 ~t.ListTriggerNames~.
 
----
+-----
 
-*** ~IsEditorRequest~
+** ~IsEditorRequest~
 
 #+begin_src go
 func (t Targets) IsEditorRequest(r *http.Request) bool
 #+end_src
 
-
 Delega en ~htmx.IsEditorRequest~ con ~t.Editor~.
 
----
+-----
 
 ** ~EditorWithList~
 
 #+begin_src go
 func (t Targets) EditorWithList(update Update) (fragment.Page, error)
 #+end_src
-
 
 Construye la forma habitual de respuesta HTMX para una mutación CRUD:
 
@@ -97,7 +92,7 @@ Construye la forma habitual de respuesta HTMX para una mutación CRUD:
 
 Devuelve error si ~t.ListBody~ está vacío.
 
----
+-----
 
 ** ~WriteEditorWithList~
 
@@ -105,13 +100,12 @@ Devuelve error si ~t.ListBody~ está vacío.
 func (t Targets) WriteEditorWithList(w http.ResponseWriter, update Update) error
 #+end_src
 
-
 Equivale a llamar ~EditorWithList~ y pasar el resultado a ~fragment.WriteHTML~.
 Establece ~Content-Type: text/html; charset=utf-8~.
 
----
+-----
 
-** Ejemplo completo
+* Ejemplo completo
 
 #+begin_src go
 var providers = panelcrud.Targets{
@@ -152,14 +146,13 @@ func handleProviderSave(w http.ResponseWriter, r *http.Request) {
         Editor: renderEditor(saved),
         List:   renderRows(state),
         OOB: [][]byte{
-            fragment.OOB("output", "notice", "true", []byte(~Guardado~)),
+            fragment.OOB("output", "notice", "true", []byte(`Guardado`)),
         },
     })
 }
 #+end_src
 
-
----
+-----
 
 * Orden de OOB en la respuesta
 
@@ -167,8 +160,30 @@ Dado un ~Update~ con ~OOB~ de N elementos, el body de la respuesta tiene esta
 forma:
 
 #+begin_src text
-<editor HTML> <table hidden ...><tbody id="ListBody" ...><List HTML></tbody></table> <OOB[0]> <OOB[1]> ... <OOB[N-1]>
+<editor HTML>
+<table hidden ...><tbody id="ListBody" ...><List HTML></tbody></table>
+<OOB[0]>
+<OOB[1]>
+...
+<OOB[N-1]>
 #+end_src
----
+
+-----
+
 * Límites
-~EditorWithList~ solo devuelve error cuando ~Targets.ListBody~ está vacío. Un ~Update.Editor~ vacío o un ~Update.List~ vacío no son errores: el paquete escribe lo que le pases, aunque el resultado sea un fragmento sin contenido.  ~WriteEditorWithList~ no fija el status. Si el guardado falla y quieres un ~422~ o un ~500~, llama a ~w.WriteHeader~ antes o escribe tu propia respuesta. El content type sí queda en ~text/html; charset=utf-8~.  La lista se inserta como ~innerHTML~ del ~tbody~, no como HTML completo. Si tu template devuelve ~<tr>~ sueltos, están en el formato correcto. Si devuelve una tabla completa, vas a anidar una tabla dentro de un ~tbody~.  El orden de los OOB es el del slice: primero el refresh de la lista, después los fragmentos de ~Update.OOB~. Si un aviso depende de que la lista ya esté actualizada, ese orden es el que necesitas. 
+
+~EditorWithList~ solo devuelve error cuando ~Targets.ListBody~ está vacío. Un
+~Update.Editor~ vacío o un ~Update.List~ vacío no son errores: el paquete
+escribe lo que le pases, aunque el resultado sea un fragmento sin contenido.
+
+~WriteEditorWithList~ no fija el status. Si el guardado falla y quieres un ~422~
+o un ~500~, llama a ~w.WriteHeader~ antes o escribe tu propia respuesta. El
+content type sí queda en ~text/html; charset=utf-8~.
+
+La lista se inserta como ~innerHTML~ del ~tbody~, no como HTML completo. Si tu
+template devuelve ~<tr>~ sueltos, están en el formato correcto. Si devuelve una
+tabla completa, vas a anidar una tabla dentro de un ~tbody~.
+
+El orden de los OOB es el del slice: primero el refresh de la lista, después los
+fragmentos de ~Update.OOB~. Si un aviso depende de que la lista ya esté
+actualizada, ese orden es el que necesitas.

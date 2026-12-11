@@ -1,7 +1,6 @@
 #+title: Bellbird
 #+description: Proxy SOCKS5 con criptografía postcuántica y defensas contra análisis de tráfico.
 
-
 Bellbird ataca un problema concreto: un observador pasivo puede inferir mucho de
 una conexión aunque el contenido vaya cifrado. Los tiempos, los tamaños y la
 dirección de los paquetes alcanzan para clasificar tráfico. TLS no cambia eso
@@ -18,7 +17,6 @@ el tráfico invisible: es subir el costo de clasificarlo.
                jitter + dummy packets + padding
                controlado por policy.zy (hot-reload con SIGHUP)
 #+end_src
-
 
 * Por qué cada capa
 
@@ -53,66 +51,54 @@ El orden es siempre el mismo:
 1. ~bell keygen --out relay~ en el relay.
 2. Copiar ~relay.pub~ al cliente.
 3. ~bell relay --key relay.key --listen :9001~.
-#+begin_export html
-4. ~bell client --relay <ip>:9001 --pubkey relay.pub --listen 127.0.0.1:1080 --policy policy.zy~. 5. Configurar la aplicación para usar SOCKS5 en ~127.0.0.1:1080~.  La política de ruido vive en el cliente y se puede recargar con ~SIGHUP~. El relay no lee ~policy.zy~. Si el relay exige token, el cliente tiene que mandarlo o la sesión se rechaza.
-#+end_export
+4. ~bell client --relay <ip>:9001 --pubkey relay.pub --listen 127.0.0.1:1080 --policy policy.zy~.
+5. Configurar la aplicación para usar SOCKS5 en ~127.0.0.1:1080~.
+
+La política de ruido vive en el cliente y se puede recargar con ~SIGHUP~. El
+relay no lee ~policy.zy~. Si el relay exige token, el cliente tiene que mandarlo
+o la sesión se rechaza.
+
 * Elegir topología
-| Situación
-| Opción razonable
-|
-| ---------------------------
-| ------------------------------------------------------------
-|
-| Una laptop o desktop
-| Cliente por dispositivo, listener en loopback.
-|
-| Varios dispositivos en casa
-| Gateway en una máquina siempre encendida.
-|
-| Relay fuera de la LAN
-| Red overlay tipo Tailscale, Netbird o Zerotier.
-|
-| Viaje con Wi-Fi público
-| Overlay primero, después el cliente.
-|
-| Relay expuesto a internet
-| Token, firewall y rotación; es la opción menos recomendable.
-|  [[/wiki/bellbird/despliegue/][Despliegue]] tiene los patrones completos y un ejemplo de unidad de systemd. [[/wiki/bellbird/diagnostico/][Diagnóstico]] cubre los fallos que aparecen al montarlo.
+
+| Situación                   | Opción razonable                                             |
+|---+---|
+| Una laptop o desktop        | Cliente por dispositivo, listener en loopback.               |
+| Varios dispositivos en casa | Gateway en una máquina siempre encendida.                    |
+| Relay fuera de la LAN       | Red overlay tipo Tailscale, Netbird o Zerotier.              |
+| Viaje con Wi-Fi público     | Overlay primero, después el cliente.                         |
+| Relay expuesto a internet   | Token, firewall y rotación; es la opción menos recomendable. |
+
+[[/wiki/bellbird/despliegue/][Despliegue]] tiene los patrones completos y un
+ejemplo de unidad de systemd. [[/wiki/bellbird/diagnostico/][Diagnóstico]] cubre
+los fallos que aparecen al montarlo.
+
 * Documentación
-| Página
-| Qué vas a encontrar
-|
-| -----------------------------------------------
-| --------------------------------------------------
-|
-| [[/wiki/bellbird/instalacion/][Instalación]]
-| Requisitos, compilación, Guix y el estado del CLI.
-|
-| [[/wiki/bellbird/uso/][Uso]]
-| Flags, claves, tokens y conexión de aplicaciones.
-|
-| [[/wiki/bellbird/politica/][Política de tráfico]]
-| ~policy.zy~, builtins y tradeoffs de latencia.
-|
-| [[/wiki/bellbird/despliegue/][Despliegue]]
-| Topologías, systemd, higiene y checklist.
-|
-| [[/wiki/bellbird/seguridad/][Seguridad]]
-| Criptografía, modelo de amenaza y límites.
-|
+
+| Página                                          | Qué vas a encontrar                                |
+|---+---|
+| [[/wiki/bellbird/instalacion/][Instalación]]      | Requisitos, compilación, Guix y el estado del CLI. |
+| [[/wiki/bellbird/uso/][Uso]]                      | Flags, claves, tokens y conexión de aplicaciones.  |
+| [[/wiki/bellbird/politica/][Política de tráfico]] | ~policy.zy~, builtins y tradeoffs de latencia.     |
+| [[/wiki/bellbird/despliegue/][Despliegue]]        | Topologías, systemd, higiene y checklist.          |
+| [[/wiki/bellbird/seguridad/][Seguridad]]          | Criptografía, modelo de amenaza y límites.         |
 | [[/wiki/bellbird/diagnostico/][Diagnóstico]]      | Síntomas, causas y cómo aislar el problema.        |
+
 * Estado
-#+begin_quote Licencia: GPLv3.0+
+
+#+begin_quote
+Licencia: GPLv3.0+
 #+end_quote
-#+begin_quote Desarrollo:
+
+#+begin_quote
+Desarrollo:
+@@html:<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/bellbird">Codeberg</a></chip>@@
+@@html:<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/bellbird">GitHub</a></chip>@@
 #+end_quote
-#+begin_quote <chip class="ok">Público en
-#+end_quote
-#+begin_quote <a href="https://codeberg.org/urutau-ltd/bellbird">Codeberg</a></chip>
-#+end_quote
-#+begin_quote <chip class="info">Espejo en:
-#+end_quote
-#+begin_quote <a href="https://github.com/urutau-ltd/bellbird">GitHub</a></chip>
-#+end_quote
-El proyecto se describe como un experimento. La versión documentada es la rama ~main~; si el protocolo cambia, [[/wiki/bellbird/seguridad/][Seguridad]] es la primera página que hay que revisar.  Para el razonamiento de diseño y la comparación con WTF-PAD, DAITA y Maybenot, está la entrada del blog [[/posts/tutorials/defensa-contra-las-ias-oscuras/][Defensa contra el espionaje impulsado por IA]]. 
-#+end_export
+
+El proyecto se describe como un experimento. La versión documentada es la rama
+~main~; si el protocolo cambia, [[/wiki/bellbird/seguridad/][Seguridad]] es la
+primera página que hay que revisar.
+
+Para el razonamiento de diseño y la comparación con WTF-PAD, DAITA y Maybenot,
+está la entrada del blog
+[[/posts/tutorials/defensa-contra-las-ias-oscuras/][Defensa contra el espionaje impulsado por IA]].

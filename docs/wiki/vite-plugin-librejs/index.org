@@ -32,56 +32,81 @@ En ~dist/~ aparecen tres cosas:
 1. Cada chunk ~.js~, ~.mjs~ o ~.cjs~ envuelto entre ~// @license ...~ y
    ~// @license-end~, con un ~// @source~ opcional.
 2. Una página ~about/javascript.html~ con la tabla ~jslicense-labels1~.
-#+begin_export html
-3. Un ~<a rel="jslicense">~ en el body de cada HTML construido.  Los tres mecanismos cubren el mismo problema por caminos distintos. Los comentarios son la vía directa; la tabla es el respaldo cuando un proxy borra comentarios o cuando el script se sirve desde otro origen; el enlace es lo que permite a LibreJS encontrar la tabla.
-#+end_export
+3. Un ~<a rel="jslicense">~ en el body de cada HTML construido.
+
+Los tres mecanismos cubren el mismo problema por caminos distintos. Los
+comentarios son la vía directa; la tabla es el respaldo cuando un proxy borra
+comentarios o cuando el script se sirve desde otro origen; el enlace es lo que
+permite a LibreJS encontrar la tabla.
+
 * Instalación
+
 #+begin_src bash
 $ deno add jsr:@urutau-ltd/vite-plugin-librejs
 #+end_src
+
 O importa desde JSR sin instalar nada:
+
 #+begin_src ts
-import { defineConfig } from "npm:vite"; import { librejsPlugin } from "jsr:@urutau-ltd/vite-plugin-librejs";  export default defineConfig({ plugins: [ librejsPlugin({ license: "AGPL-3.0-or-later", sourceBase: "https://example.com/src/", }), ], });
+import { defineConfig } from "npm:vite";
+import { librejsPlugin } from "jsr:@urutau-ltd/vite-plugin-librejs";
+
+export default defineConfig({
+    plugins: [
+        librejsPlugin({
+            license: "AGPL-3.0-or-later",
+            sourceBase: "https://example.com/src/",
+        }),
+    ],
+});
 #+end_src
+
 * Cómo saber si funcionó
+
 No basta con que la build termine. Hay que mirar la salida:
+
 #+begin_src bash
-$ rg -n '@license|@license-end|@source' dist/assets $ rg -n 'jslicense-labels1|rel="jslicense"' dist
+$ rg -n '@license|@license-end|@source' dist/assets
+$ rg -n 'jslicense-labels1|rel="jslicense"' dist
 #+end_src
-Si los chunks no tienen comentarios, revisa ~inlineComments~. Si la página no existe, revisa ~weblabels~. Si el HTML no tiene el enlace, revisa ~injectLicenseLink~ y que Vite esté procesando esas páginas. La guía completa está en [[/wiki/vite-plugin-librejs/verificacion/][Verificación]].
+
+Si los chunks no tienen comentarios, revisa ~inlineComments~. Si la página no
+existe, revisa ~weblabels~. Si el HTML no tiene el enlace, revisa
+~injectLicenseLink~ y que Vite esté procesando esas páginas. La guía completa
+está en [[/wiki/vite-plugin-librejs/verificacion/][Verificación]].
+
 * Lo que no hace
-- No escanea las dependencias ni deduce licencias. - No traduce la página de web labels; se genera en inglés. - No comprueba que las URLs de ~@source~ existan. - No procesa HTML que no pase por los hooks de Vite. - No sustituye una oferta de código fuente para licencias copyleft.
+
+- No escanea las dependencias ni deduce licencias.
+- No traduce la página de web labels; se genera en inglés.
+- No comprueba que las URLs de ~@source~ existan.
+- No procesa HTML que no pase por los hooks de Vite.
+- No sustituye una oferta de código fuente para licencias copyleft.
+
 * Documentación
-| Página
-| Qué vas a encontrar
-|
-| -----------------------------------------------------------
-| -------------------------------------------------------
-|
-| [[/wiki/vite-plugin-librejs/opciones/][Opciones]]
-| Defaults, overrides por chunk y licencias incorporadas.
-|
-| [[/wiki/vite-plugin-librejs/funcionamiento/][Funcionamiento]]
-| Dónde se inyecta cada cosa y por qué.
-|
-| [[/wiki/vite-plugin-librejs/verificacion/][Verificación]]
-| Cómo auditar la salida y automatizarlo en CI.
-|
-| [[/wiki/vite-plugin-librejs/api/][API]]
-| Exports programáticos y tipos.
-|
-| [[/wiki/vite-plugin-librejs/problemas/][Problemas]]           | Errores comunes y cómo aislarlos.                       |  ** Estado
-#+begin_quote Licencia: AGPL-3.0-or-later
+
+| Página                                                      | Qué vas a encontrar                                     |
+|---+---|
+| [[/wiki/vite-plugin-librejs/opciones/][Opciones]]             | Defaults, overrides por chunk y licencias incorporadas. |
+| [[/wiki/vite-plugin-librejs/funcionamiento/][Funcionamiento]] | Dónde se inyecta cada cosa y por qué.                   |
+| [[/wiki/vite-plugin-librejs/verificacion/][Verificación]]     | Cómo auditar la salida y automatizarlo en CI.           |
+| [[/wiki/vite-plugin-librejs/api/][API]]                       | Exports programáticos y tipos.                          |
+| [[/wiki/vite-plugin-librejs/problemas/][Problemas]]           | Errores comunes y cómo aislarlos.                       |
+
+* Estado
+
+#+begin_quote
+Licencia: AGPL-3.0-or-later
 #+end_quote
-#+begin_quote Desarrollo:
+
+#+begin_quote
+Desarrollo:
+@@html:<chip class="ok">@@Público en
+@@html:<a href="https://codeberg.org/urutau-ltd/vite-plugin-librejs">@@Codeberg@@html:</a></chip>@@
+@@html:<chip class="info">@@Espejo en:
+@@html:<a href="https://github.com/urutau-ltd/vite-plugin-librejs">@@GitHub@@html:</a></chip>@@
 #+end_quote
-#+begin_quote <chip class="ok">Público en
-#+end_quote
-#+begin_quote <a href="https://codeberg.org/urutau-ltd/vite-plugin-librejs">Codeberg</a></chip>
-#+end_quote
-#+begin_quote <chip class="info">Espejo en:
-#+end_quote
-#+begin_quote <a href="https://github.com/urutau-ltd/vite-plugin-librejs">GitHub</a></chip>
-#+end_quote
-La versión documentada es la 1.0.4. Soporta Vite 6, 7 y 8. En Vite 7 y 8 se apoya en los tipos de Rollup que Vite reexporta; no importa Rolldown directamente. 
-#+end_export
+
+La versión documentada es la 1.0.4. Soporta Vite 6, 7 y 8. En Vite 7 y 8 se
+apoya en los tipos de Rollup que Vite reexporta; no importa Rolldown
+directamente.

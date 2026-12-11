@@ -186,7 +186,7 @@ X25519 suelta, no el par híbrido. Un archivo de 1184 bytes es solo la parte
 ML-KEM pública. El cliente y el relay rechazan esos tamaños con un error
 explícito.
 
-** Rotar el token
+* Rotar el token
 
 El token no tiene relación con las claves. Se puede cambiar sin regenerar el
 par:

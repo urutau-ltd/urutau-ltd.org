@@ -23,7 +23,7 @@ Regular el uso de generadores de basura en el código, documentación,
 comunicación y medios de este proyecto. Esta fase de adopción es condicional y
 está sujeta a revisión.
 
-Principio: El _bullshit generator_ asiste al razonamiento humano, *NUNCA* lo
+Principio: El /bullshit generator/ asiste al razonamiento humano, *NUNCA* lo
 sustituye. Quien firma el commit responde, sin excepciones.
 
 * 2. Contribuciones de Código en Urutaú Limited
@@ -36,7 +36,7 @@ la herramienta, incluso si la misma falla.
 
 La/El hacker es responsable de:
 
-- Responder por todo lo que llegue a producción o a un _"release"_.
+- Responder por todo lo que llegue a producción o a un /"release"/.
 - Responder por todos los parches que envíe, sean generados por sus manos o por
   el robot.
 - El robot *NO* es un sujeto legal, no firma DCO, no recibe crédito de
@@ -47,15 +47,12 @@ La/El hacker es responsable de:
 
 ** 2.2 Declaración obligatoria
 
-- Todo commit o _merge request_ debe llevar la siguiente línea en el mensaje del
+- Todo commit o /merge request/ debe llevar la siguiente línea en el mensaje del
   commit:
 
-
-#+begin_src text
+  #+begin_src text
   Assisted-by: Ollama
-
-#+end_src
-
+  #+end_src
 
 - Omitir esta línea cuando aplica se tomará como una contribución engañosa. Se
   revertirá sin previo aviso.
@@ -67,21 +64,21 @@ linting.
 
 No aceptaremos código generado donde el hacker no sea capaz de explicar línea
 por línea, depurar *SIN* la herramienta o sostener bajo revisión. Si este
-filtro no se pasa, lo sentimos mucho pero es probable que _"vibraste"_ de más.
+filtro no se pasa, lo sentimos mucho pero es probable que /"vibraste"/ de más.
 
-Si alguien no puede explicar _por que_ su código funciona, no puede mantenerlo o
+Si alguien no puede explicar /por que/ su código funciona, no puede mantenerlo o
 arreglarlo cuando falle en entornos productivos y ese costo recae sobre
 proyectos enteros, no solo sobre quien le ordena al robot escribir.
 
 ** 2.4 Robots autónomos
 
-Mejor conocidos como _"Agentes autónomos"_ (en corpospeak), están
+Mejor conocidos como /"Agentes autónomos"/ (en corpospeak), están
 terminantemente prohibidos, no es ideal tener a un robot generador de texto
 abriendo issues, merge requests o commits sin aprobación humana por acción.
 
 ** 2.5 Origen y licencias
 
-Todo el código de procedencia dudosa (por ejemplo una posible copia _verbatim_
+Todo el código de procedencia dudosa (por ejemplo una posible copia /verbatim/
 de material bajo licencia incompatible, sin atribución rastreable) no se
 aceptará, ya sea generado por un robot o escrito a mano. Esto, aunque nos
 desagrade, es necesario ya que los modelos de lenguaje entrenan con código de
@@ -89,7 +86,7 @@ licencias mixtas y a veces producen fragmentos casi textuales sin indicar de
 donde demonios salieron ni bajo qué licencia estaban.
 
 El riesgo en concreto lo tomamos de la comunidad del kernel de Linux como
-"Escenario SCO" (en Inglés _SCO Scenario_) referenciando al litigio SCO vs IBM
+"Escenario SCO" (en Inglés /SCO Scenario/) referenciando al litigio SCO vs IBM
 (2003-2010): SCO Group demandó a IBM alegando que el código privativo de Unix
 System V había sido copiado en el kernel Linux sin autorización, lo cual puso en
 duda legal la procedencia del código del kernel durante años, aunque el caso
@@ -102,7 +99,7 @@ infracción real.
 
 * 3. Comunicación e interacción con humanos
 
-Un _"Issue"_ debe estar descrito con las palabras de quien lo abre, no debe ser
+Un /"Issue"/ debe estar descrito con las palabras de quien lo abre, no debe ser
 un copypasta del generador, de lo ocntrario el mantenedor perdería la
 posibilidad de hacer preguntas, pues el autor original parecería no entender el
 problema.
@@ -116,8 +113,8 @@ Texto generado por el robot, verbatim.
 
 Para quienes no son hablantes nativos de Español, existen 20,000 traductores y
 otras herramientas online, normalmente somos nosotros los hispanoablantes
-quienes debemos adaptarnos al idioma Inglés, pero _"No, ningún 'afternoon', ni
-ningún 'hello'. Ninguno, Aquí tu hablas Español."_
+quienes debemos adaptarnos al idioma Inglés, pero /"No, ningún 'afternoon', ni
+ningún 'hello'. Ninguno, Aquí tu hablas Español."/
 
 * 4. Generación de multimedia
 

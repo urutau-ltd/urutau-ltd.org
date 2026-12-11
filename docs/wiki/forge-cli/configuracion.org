@@ -16,16 +16,16 @@ Puedes cambiarlo con ~--config PATH~ y elegir una entrada con ~--host HOST~.
 
 #+begin_src json
 {
-    "hosts": {
-        "sl.urutau-ltd.org:23231": {
-            "type": "Application",
-            "name": "forge-cli",
-            "token": "tu-token-de-forgejo"
-        }
-    },
-    "aliases": {
-        "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org"
+  "hosts": {
+    "sl.urutau-ltd.org:23231": {
+      "type": "Application",
+      "name": "forge-cli",
+      "token": "tu-token-de-forgejo"
     }
+  },
+  "aliases": {
+    "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org"
+  }
 }
 #+end_src
 
@@ -67,16 +67,16 @@ siempre el alias correspondiente.
 
 #+begin_src json
 {
-    "hosts": {
-        "git.example.com": {
-            "type": "Application",
-            "name": "forge-cli",
-            "token": "token-de-ejemplo"
-        }
-    },
-    "aliases": {
-        "git.example.com": "https://git.example.com"
+  "hosts": {
+    "git.example.com": {
+      "type": "Application",
+      "name": "forge-cli",
+      "token": "token-de-ejemplo"
     }
+  },
+  "aliases": {
+    "git.example.com": "https://git.example.com"
+  }
 }
 #+end_src
 
@@ -185,22 +185,22 @@ si una operación de escritura devuelve 403.
 
 #+begin_src json
 {
-    "hosts": {
-        "sl.urutau-ltd.org:23231": {
-            "type": "Application",
-            "name": "urutau",
-            "token": "..."
-        },
-        "git.example.com": {
-            "type": "Application",
-            "name": "ejemplo",
-            "token": "..."
-        }
+  "hosts": {
+    "sl.urutau-ltd.org:23231": {
+      "type": "Application",
+      "name": "urutau",
+      "token": "..."
     },
-    "aliases": {
-        "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org",
-        "git.example.com": "https://git.example.com"
+    "git.example.com": {
+      "type": "Application",
+      "name": "ejemplo",
+      "token": "..."
     }
+  },
+  "aliases": {
+    "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org",
+    "git.example.com": "https://git.example.com"
+  }
 }
 #+end_src
 

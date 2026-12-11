@@ -19,7 +19,7 @@ almacenamiento de información personal.
 Este sitio web es de naturaleza puramente estática, está diseñado
 intencionalmente para no recopilar, rastrear, registrar o almacenar datos
 personales de los usuarios. Nos comprometemos a mantener un entorno
-completamente libre de seguimiento (_tracking-free_) para todos los visitantes.
+completamente libre de seguimiento (/tracking-free/) para todos los visitantes.
 
 * 2. Alcance y Aplicación del Presente Acuerdo
 

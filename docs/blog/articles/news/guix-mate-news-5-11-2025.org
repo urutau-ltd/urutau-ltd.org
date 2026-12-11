@@ -48,7 +48,7 @@ es consultado a través de internet. Es recomendado actualizar, de lo contrario,
 puede que, si eres usuario del applet del tiempo, el mismo deje de funcionar
 correctamente.
 
-** Nuevo paquete: ~bamf~
+* Nuevo paquete: ~bamf~
 
 ~bamf~ es un marco de trabajo desarrollado por la gente de Canonical (mismos que
 trabajan en Ubuntu). Es una dependencia del paquete ~mate-dock-applet~ ya

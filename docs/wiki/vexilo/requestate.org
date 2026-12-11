@@ -19,12 +19,11 @@ type ListState struct {
 }
 #+end_src
 
-
 - ~Query~ proviene del campo de formulario ~q~ después de ~strings.TrimSpace~.
 - ~Limit~ proviene del campo ~limit~ después de aplicar el default y el máximo
   del llamador.
 
----
+-----
 
 * Funciones
 
@@ -33,7 +32,6 @@ type ListState struct {
 #+begin_src go
 func Parse(r *http.Request, defaultLimit, maxLimit int) ListState
 #+end_src
-
 
 Lee ~q~ y ~limit~ de ~r.Form~ después de llamar a ~r.ParseForm~.
 
@@ -51,11 +49,11 @@ prioridad sobre la query string.
 | ~limit~ supera ~maxLimit~ (cuando ~maxLimit > 0~) | ~maxLimit~     |
 | ~limit~ válido dentro del rango                   | valor parseado |
 
-** Comportamiento con ~r == nil~
+*** Comportamiento con ~r == nil~
 
 Devuelve ~ListState{Limit: defaultLimit}~ con ~Query~ vacío.
 
----
+-----
 
 * Ejemplo
 
@@ -67,7 +65,6 @@ state := requeststate.Parse(r, 25, 100)
 // state.Limit == 100  (clamped)
 #+end_src
 
-
 #+begin_src go
 // POST con body: q=abc&limit=20
 // Content-Type: application/x-www-form-urlencoded
@@ -76,10 +73,9 @@ state := requeststate.Parse(r, 10, 100)
 // state.Limit == 20
 #+end_src
 
+-----
 
----
-
-** Detalles que conviene saber
+* Detalles que conviene saber
 
 ~Parse~ llama a ~r.ParseForm~ e ignora el error. Si el body está mal formado o
 el content type no es ~application/x-www-form-urlencoded~, ~r.Form~ puede quedar

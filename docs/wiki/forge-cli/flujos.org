@@ -111,7 +111,7 @@ $ forge-cli issue-search urutau-ltd/aile --state all > issues-$(date +%F).json
 ~comment-delete~ es la excepción: imprime texto plano, no JSON. No lo metas en
 un pipe que espere JSON.
 
-** Un flujo de revisión semanal
+* Un flujo de revisión semanal
 
 1. ~issue-search REPO --state open~ para ver qué sigue abierto.
 2. ~milestone-list REPO~ para revisar hitos vencidos.

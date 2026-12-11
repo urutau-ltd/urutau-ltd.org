@@ -9,8 +9,6 @@
 
 #+begin_quote
 *IMPORTANTE:* El script que mantenemos en el canal *NO* es un programa o
-#+end_quote
-#+begin_quote
 distribución oficial de Tuta (Tutao GmbH)
 #+end_quote
 
@@ -20,7 +18,7 @@ El script ~tuta~ que mantenemos en el canal
 fin está disponible como versión estable ~v1.0.0~. Te contamos los cambios más
 recientes en esta pequeña sección de noticias.
 
-** ~tuta~ - ~v1.0.0~
+* ~tuta~ - ~v1.0.0~
 
 El script viene con varias mejoras de integración con el escritorio o entorno
 gráfico que estés usando. Por defecto se hicieron pruebas utilizando el servidor

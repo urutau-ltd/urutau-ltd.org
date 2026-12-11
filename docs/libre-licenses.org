@@ -10,11 +10,11 @@ Donde sea aplicable, el código fuente de este sitio es y permanecerá bajo la
 licencia GNU AGPL v3.0 o cualquier versión posterior. Como usuario, visitante o
 hacker, tienes derecho a:
 
-0. Acceder al código fuente de este sitio.
-1. Modificar el código fuente de este sitio para satisfacer tus necesidades
+1. [@0] Acceder al código fuente de este sitio.
+2. Modificar el código fuente de este sitio para satisfacer tus necesidades
    computacionales.
-2. Compartir copias sin modificar del código fuente de este sitio.
-3. Compartir copias modificadas del código fuente de este sitio.
+3. Compartir copias sin modificar del código fuente de este sitio.
+4. Compartir copias modificadas del código fuente de este sitio.
 
 El código fuente del sitio se desarrolla en privado. Las versiones estables se
 publican en [[https://codeberg.org/urutau-ltd/urutau-ltd.org][Codeberg]]
@@ -51,7 +51,7 @@ Este sitio web utiliza la siguiente matriz de tecnologías:
 #+begin_quote
 @@html:*@@El [[https://dev.perl.org/licenses/][sitio web de Perl]] dice "either version
 1, or (at your option) any later version". Se utiliza la versión posterior
-*GPLv3+* para los _'scripts'_ de este sitio."
+*GPLv3+* para los /'scripts'/ de este sitio."
 #+end_quote
 
 * Otras atribuciones
@@ -71,7 +71,7 @@ como Urutaú LTD. Puedes utilizarlo bajo la licencia
 ** 404.jpg
 
 La imágen utilizada en las páginas de error 404 (no encontrado) se titula
-_Nyctibius Griseus_ con la descripción:
+/Nyctibius Griseus/ con la descripción:
 
 #+begin_quote
 Nyctibius griseus en la Reserva para Parque Nacional San Rafael / Tekoha

@@ -150,7 +150,7 @@ Para una acción nueva, los casos mínimos son:
 No hace falta mockear toda la API. La mayoría de las funciones construyen un
 path y un body; esas partes se pueden probar sin red.
 
-** Guix y CI
+* Guix y CI
 
 ~guix build -f ./guix.scm~ compila el paquete con ~zig-0.16~. Si cambias una
 dependencia o la versión mínima de Zig, actualiza ~build.zig.zon~ y ~guix.scm~ a

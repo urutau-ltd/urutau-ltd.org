@@ -6,7 +6,7 @@
 
 En esta página encontrarás una lista de software que vive bajo el ala de esta
 organización. Sea a nivel de código, financieramente o simplemente como un
-proyecto para _devolver_ algo a la comunidad que tanto nos ha dado por tantos
+proyecto para /devolver/ algo a la comunidad que tanto nos ha dado por tantos
 años.
 
 Los repositorios públicos tienen un espejo en nuestro servidor Forgejo en

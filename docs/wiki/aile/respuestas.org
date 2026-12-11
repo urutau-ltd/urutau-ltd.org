@@ -6,7 +6,7 @@ Aile incluye cuatro helpers de respuesta y dos para JSON. Son funciones sueltas,
 no métodos de un contexto, así que puedes usarlas dentro de cualquier
 ~http.HandlerFunc~.
 
-** Texto y estado
+* Texto y estado
 
 #+begin_src go
 app.GET("/ping", func(w http.ResponseWriter, r *http.Request) {
@@ -35,12 +35,12 @@ app.GET("/private", func(w http.ResponseWriter, r *http.Request) {
 ~text/plain; charset=utf-8~, que agrega un salto de línea al final y que el body
 se escapa como texto. Si necesitas un error JSON, escribe el JSON a mano.
 
-** JSON
+* JSON
 
 #+begin_src go
 type Article struct {
-    ID    string ~json:"id"~
-    Title string ~json:"title"~
+    ID    string `json:"id"`
+    Title string `json:"title"`
 }
 
 app.GET("/articles/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -60,7 +60,7 @@ Para leer un body:
 
 #+begin_src go
 app.POST("/articles", func(w http.ResponseWriter, r *http.Request) {
-    article, err := aile.DecodeJSON[[r][Article]]
+    article, err := aile.DecodeJSON[Article](r)
     if err != nil {
         aile.Error(w, http.StatusBadRequest, "json inválido")
         return
@@ -83,7 +83,7 @@ para entonces los headers y parte del body ya pueden haberse escrito. Si el
 payload es grande o puede fallar, serialízalo antes con ~json.Marshal~ y escribe
 los bytes con ~w.Write~.
 
-** Archivos estáticos
+* Archivos estáticos
 
 La forma corta es ~app.Static~:
 
