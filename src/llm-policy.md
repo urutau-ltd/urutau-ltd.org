@@ -1,7 +1,7 @@
 ---
 title: Política de uso de LLM's
 description: >
-    Política de uso de LLMs
+  Política de uso de LLMs
 layout: layout.tsx
 type: page
 ---

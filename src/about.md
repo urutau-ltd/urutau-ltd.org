@@ -1,8 +1,8 @@
 ---
 title: Acerca De
 description: >
-    Qué es Urutaú Limited, qué hace este sitio y
-    qué clase de organización no pretende ser.
+  Qué es Urutaú Limited, qué hace este sitio y
+  qué clase de organización no pretende ser.
 layout: layout.tsx
 type: page
 ---

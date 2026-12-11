@@ -72,7 +72,7 @@ el HTML resultante sea válido y HTMX pueda procesarlo:
 
 ```html
 <table hidden aria-hidden="true">
-    <tbody id="..." hx-swap-oob="...">inner</tbody>
+  <tbody id="..." hx-swap-oob="...">inner</tbody>
 </table>
 ```
 

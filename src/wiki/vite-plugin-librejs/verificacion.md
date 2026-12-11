@@ -67,34 +67,34 @@ const assets = resolve("dist/assets");
 const problems: string[] = [];
 
 for await (const entry of walk(assets, { exts: [".js", ".mjs", ".cjs"] })) {
-    const source = await Deno.readTextFile(entry.path);
-    if (!source.includes("@license")) {
-        problems.push(`sin @license: ${relative(dist, entry.path)}`);
-    }
+  const source = await Deno.readTextFile(entry.path);
+  if (!source.includes("@license")) {
+    problems.push(`sin @license: ${relative(dist, entry.path)}`);
+  }
 }
 
 for await (const entry of walk(dist, { exts: [".html"] })) {
-    const html = await Deno.readTextFile(entry.path);
-    for (const [tag] of html.matchAll(/<a\b[^>]*rel="jslicense"[^>]*>/g)) {
-        const href = tag.match(/href="([^"]+)"/)?.[1];
-        if (!href) {
-            problems.push(`enlace sin href: ${relative(dist, entry.path)}`);
-            continue;
-        }
-        const target = resolve(dirname(entry.path), href);
-        try {
-            await Deno.stat(target);
-        } catch {
-            problems.push(
-                `enlace roto: ${relative(dist, entry.path)} -> ${href}`,
-            );
-        }
+  const html = await Deno.readTextFile(entry.path);
+  for (const [tag] of html.matchAll(/<a\b[^>]*rel="jslicense"[^>]*>/g)) {
+    const href = tag.match(/href="([^"]+)"/)?.[1];
+    if (!href) {
+      problems.push(`enlace sin href: ${relative(dist, entry.path)}`);
+      continue;
     }
+    const target = resolve(dirname(entry.path), href);
+    try {
+      await Deno.stat(target);
+    } catch {
+      problems.push(
+        `enlace roto: ${relative(dist, entry.path)} -> ${href}`,
+      );
+    }
+  }
 }
 
 if (problems.length > 0) {
-    console.error(problems.join("\n"));
-    Deno.exit(1);
+  console.error(problems.join("\n"));
+  Deno.exit(1);
 }
 ```
 

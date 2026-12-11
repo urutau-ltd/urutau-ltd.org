@@ -1,15 +1,15 @@
 ---
 name: lume-tool
 description: >
-    Forces the laziest solution that actually works on a Lume + missing.css site
-    minimal, short, no extra build step. Prioritizes semantic HTML + missing.css
-    over custom CSS, core Lume plugins/built-ins over custom JS or new dependencies.
-    Use on any code task touching the site: writing, adding, refactoring, fixing, or reviewing layouts, _data, Lume plugins, or missing.css classes. Also use whenever the user says "lume-tool", "be lazy", "yagni", "do less", or complains about bloat/boilerplate. Do NOT use for prose, translation, summaries.
+  Forces the laziest solution that actually works on a Lume + missing.css site
+  minimal, short, no extra build step. Prioritizes semantic HTML + missing.css
+  over custom CSS, core Lume plugins/built-ins over custom JS or new dependencies.
+  Use on any code task touching the site: writing, adding, refactoring, fixing, or reviewing layouts, _data, Lume plugins, or missing.css classes. Also use whenever the user says "lume-tool", "be lazy", "yagni", "do less", or complains about bloat/boilerplate. Do NOT use for prose, translation, summaries.
 license: MIT
 compatibility: opencode
 metadata:
-    audience: maintainers
-    workflow: forgejo
+  audience: maintainers
+  workflow: forgejo
 ---
 
 # lume-tool

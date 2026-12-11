@@ -7,10 +7,10 @@ author: "FuncProgLinux"
 image: "/posts/news/@/index.png"
 draft: false
 tags:
-    - Noticias
-    - MATE
-    - Guix
-    - Guix-MATE
+  - Noticias
+  - MATE
+  - Guix
+  - Guix-MATE
 ---
 
 <img style="height: 150px; width: 150px;" src="/img/guix-mate.png" alt="Logo del canal Guix MATE"/>

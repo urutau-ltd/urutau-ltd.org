@@ -2,28 +2,28 @@
 name: Deno CI
 
 on:
-    push:
-        branches: ["main"]
+  push:
+    branches: ["main"]
 
 permissions:
-    contents: read
+  contents: read
 
 jobs:
-    ci:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v6
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
 
-            - name: Configure Deno
-              uses: denoland/setup-deno@v2
-              with:
-                  deno-version: v2.x
+      - name: Configure Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
 
-            - name: Install perl dependencies
-              run: |
-                  sudo apt install -y libreadonly-perl
+      - name: Install perl dependencies
+        run: |
+          sudo apt install -y libreadonly-perl
 
-            - name: Verify code quality
-              run: make ci
+      - name: Verify code quality
+        run: make ci
 ...

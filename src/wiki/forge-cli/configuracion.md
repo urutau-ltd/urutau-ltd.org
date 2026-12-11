@@ -17,16 +17,16 @@ Puedes cambiarlo con `--config PATH` y elegir una entrada con `--host HOST`.
 
 ```json
 {
-    "hosts": {
-        "sl.urutau-ltd.org:23231": {
-            "type": "Application",
-            "name": "forge-cli",
-            "token": "tu-token-de-forgejo"
-        }
-    },
-    "aliases": {
-        "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org"
+  "hosts": {
+    "sl.urutau-ltd.org:23231": {
+      "type": "Application",
+      "name": "forge-cli",
+      "token": "tu-token-de-forgejo"
     }
+  },
+  "aliases": {
+    "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org"
+  }
 }
 ```
 
@@ -66,16 +66,16 @@ siempre el alias correspondiente.
 
 ```json
 {
-    "hosts": {
-        "git.example.com": {
-            "type": "Application",
-            "name": "forge-cli",
-            "token": "token-de-ejemplo"
-        }
-    },
-    "aliases": {
-        "git.example.com": "https://git.example.com"
+  "hosts": {
+    "git.example.com": {
+      "type": "Application",
+      "name": "forge-cli",
+      "token": "token-de-ejemplo"
     }
+  },
+  "aliases": {
+    "git.example.com": "https://git.example.com"
+  }
 }
 ```
 
@@ -177,22 +177,22 @@ si una operación de escritura devuelve 403.
 
 ```json
 {
-    "hosts": {
-        "sl.urutau-ltd.org:23231": {
-            "type": "Application",
-            "name": "urutau",
-            "token": "..."
-        },
-        "git.example.com": {
-            "type": "Application",
-            "name": "ejemplo",
-            "token": "..."
-        }
+  "hosts": {
+    "sl.urutau-ltd.org:23231": {
+      "type": "Application",
+      "name": "urutau",
+      "token": "..."
     },
-    "aliases": {
-        "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org",
-        "git.example.com": "https://git.example.com"
+    "git.example.com": {
+      "type": "Application",
+      "name": "ejemplo",
+      "token": "..."
     }
+  },
+  "aliases": {
+    "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org",
+    "git.example.com": "https://git.example.com"
+  }
 }
 ```
 

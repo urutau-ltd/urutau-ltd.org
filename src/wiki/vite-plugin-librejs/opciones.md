@@ -9,21 +9,21 @@ obligatorio; el resto tiene valores por defecto razonables.
 
 ```ts
 interface LibreJSOptions {
-    license: string;
-    magnet?: string;
-    sourceBase?: string;
-    weblabelsPath?: string;
-    inlineComments?: boolean;
-    weblabels?: boolean;
-    injectLicenseLink?: boolean;
-    licensePageTitle?: string;
-    chunks?: Record<string, ChunkLicense>;
+  license: string;
+  magnet?: string;
+  sourceBase?: string;
+  weblabelsPath?: string;
+  inlineComments?: boolean;
+  weblabels?: boolean;
+  injectLicenseLink?: boolean;
+  licensePageTitle?: string;
+  chunks?: Record<string, ChunkLicense>;
 }
 
 interface ChunkLicense {
-    license?: string;
-    magnet?: string;
-    source?: string;
+  license?: string;
+  magnet?: string;
+  source?: string;
 }
 ```
 
@@ -76,9 +76,9 @@ no por el texto del SPDX. Para una licencia fuera de la tabla:
 
 ```ts
 librejsPlugin({
-    license: "EUPL-1.2",
-    magnet:
-        "magnet:?xt=urn:btih:e4ae48d8b484fce88a6cf1d33d4a4bfcbc1fdcf1&dn=eupl-1.2.txt",
+  license: "EUPL-1.2",
+  magnet:
+    "magnet:?xt=urn:btih:e4ae48d8b484fce88a6cf1d33d4a4bfcbc1fdcf1&dn=eupl-1.2.txt",
 });
 ```
 
@@ -92,8 +92,8 @@ Genera un `@source` automático:
 
 ```ts
 librejsPlugin({
-    license: "AGPL-3.0-or-later",
-    sourceBase: "https://example.com/src/",
+  license: "AGPL-3.0-or-later",
+  sourceBase: "https://example.com/src/",
 });
 ```
 
@@ -107,8 +107,8 @@ Ruta de salida relativa a `outDir`:
 
 ```ts
 librejsPlugin({
-    license: "MIT",
-    weblabelsPath: "legal/javascript.html",
+  license: "MIT",
+  weblabelsPath: "legal/javascript.html",
 });
 ```
 
@@ -121,8 +121,8 @@ subdirectorios sin asumir que todo está en la raíz.
 
 ```ts
 librejsPlugin({
-    license: "MIT",
-    inlineComments: false,
+  license: "MIT",
+  inlineComments: false,
 });
 ```
 
@@ -133,8 +133,8 @@ seguir activos.
 
 ```ts
 librejsPlugin({
-    license: "MIT",
-    weblabels: false,
+  license: "MIT",
+  weblabels: false,
 });
 ```
 
@@ -145,8 +145,8 @@ inline o por un enlace que agregues tú.
 
 ```ts
 librejsPlugin({
-    license: "MIT",
-    injectLicenseLink: false,
+  license: "MIT",
+  injectLicenseLink: false,
 });
 ```
 
@@ -157,8 +157,8 @@ queda ningún mecanismo de descubrimiento.
 
 ```ts
 librejsPlugin({
-    license: "MIT",
-    licensePageTitle: "Licencias del JavaScript",
+  license: "MIT",
+  licensePageTitle: "Licencias del JavaScript",
 });
 ```
 
@@ -171,14 +171,14 @@ Permite que un chunk declare otra licencia, otro magnet u otra fuente:
 
 ```ts
 librejsPlugin({
-    license: "AGPL-3.0-or-later",
-    sourceBase: "https://example.com/src/",
-    chunks: {
-        vendor: {
-            license: "MIT",
-            source: "https://registry.npmjs.org/some-dep/-/some-dep-1.0.0.tgz",
-        },
+  license: "AGPL-3.0-or-later",
+  sourceBase: "https://example.com/src/",
+  chunks: {
+    vendor: {
+      license: "MIT",
+      source: "https://registry.npmjs.org/some-dep/-/some-dep-1.0.0.tgz",
     },
+  },
 });
 ```
 

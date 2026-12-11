@@ -61,16 +61,16 @@ Crea o reutiliza `~/.local/share/forgejo-cli/keys.json`:
 
 ```json
 {
-    "hosts": {
-        "sl.urutau-ltd.org:23231": {
-            "type": "Application",
-            "name": "forge-cli",
-            "token": "tu-token"
-        }
-    },
-    "aliases": {
-        "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org"
+  "hosts": {
+    "sl.urutau-ltd.org:23231": {
+      "type": "Application",
+      "name": "forge-cli",
+      "token": "tu-token"
     }
+  },
+  "aliases": {
+    "sl.urutau-ltd.org:23231": "https://sl.urutau-ltd.org"
+  }
 }
 ```
 

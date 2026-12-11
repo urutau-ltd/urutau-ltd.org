@@ -5,11 +5,11 @@ date: "2025-10-26"
 author: "FuncProgLinux"
 image: "/posts/tutorials/@/index.png"
 tags:
-    - Deno
-    - TypeScript
-    - GNU
-    - Guix
-    - Dev
+  - Deno
+  - TypeScript
+  - GNU
+  - Guix
+  - Dev
 draft: false
 ---
 
@@ -302,13 +302,13 @@ tu archivo de configuración `_config.ts` de Lume:
 
 ```typescript
 const site: Site = lume({
-    src: "./src", // Debe coincidir aquí
-    dest: "./output", // y aquí
-    watcher: {
-        "ignore": [
-            "/.git",
-        ],
-    },
+  src: "./src", // Debe coincidir aquí
+  dest: "./output", // y aquí
+  watcher: {
+    "ignore": [
+      "/.git",
+    ],
+  },
 });
 ```
 

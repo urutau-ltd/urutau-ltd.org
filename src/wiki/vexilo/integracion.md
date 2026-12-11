@@ -26,30 +26,30 @@ del editor. Los triggers cubren el buscador: el formulario puede disparar por
 
 ```html
 <form
-    hx-get="/providers"
-    hx-target="#providers-body"
-    hx-swap="innerHTML"
-    hx-trigger="input changed delay:200ms from:#provider-search"
+  hx-get="/providers"
+  hx-target="#providers-body"
+  hx-swap="innerHTML"
+  hx-trigger="input changed delay:200ms from:#provider-search"
 >
-    <label for="provider-search">Buscar</label>
-    <input id="provider-search" name="q" type="search">
+  <label for="provider-search">Buscar</label>
+  <input id="provider-search" name="q" type="search">
 </form>
 
 <table>
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>Estado</th>
-        </tr>
-    </thead>
-    <tbody id="providers-body">
-        <!-- filas iniciales -->
-    </tbody>
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Estado</th>
+    </tr>
+  </thead>
+  <tbody id="providers-body">
+    <!-- filas iniciales -->
+  </tbody>
 </table>
 
 <form hx-post="/providers/1/edit" hx-target="#provider-editor">
-    <!-- campos del editor -->
-    <button type="submit">Guardar</button>
+  <!-- campos del editor -->
+  <button type="submit">Guardar</button>
 </form>
 
 <div id="provider-editor"></div>
@@ -122,9 +122,9 @@ OOB. El HTML que sale tiene esta forma:
 ```html
 <!-- editor -->
 <table hidden aria-hidden="true">
-    <tbody id="providers-body" hx-swap-oob="innerHTML">
-        <!-- filas -->
-    </tbody>
+  <tbody id="providers-body" hx-swap-oob="innerHTML">
+    <!-- filas -->
+  </tbody>
 </table>
 <!-- OOB adicional: aviso -->
 ```

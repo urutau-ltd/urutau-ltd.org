@@ -1,7 +1,7 @@
 ---
 description: >
-    Waste tokens by running a help command through the robot, a quick reference
-    for commands.
+  Waste tokens by running a help command through the robot, a quick reference
+  for commands.
 ---
 
 Print as-is to the user, do not correct, remove or add any output other than the

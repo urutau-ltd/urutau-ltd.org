@@ -31,10 +31,10 @@ Use literal angle brackets in class names:
 
 ```css
 :root {
-    --main-font: "Lora", system-ui, sans-serif; /* Body text */
-    --display-font: "Lora", system-ui, sans-serif; /* Headings */
-    --secondary-font: "Lora", system-ui, sans-serif;
-    --mono-font: "mono", monospace; /* Code blocks */
+  --main-font: "Lora", system-ui, sans-serif; /* Body text */
+  --display-font: "Lora", system-ui, sans-serif; /* Headings */
+  --secondary-font: "Lora", system-ui, sans-serif;
+  --mono-font: "mono", monospace; /* Code blocks */
 }
 ```
 

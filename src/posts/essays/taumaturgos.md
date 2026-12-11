@@ -1,19 +1,19 @@
 ---
 title: "Los taumaturgos del silicio"
 description: >
-    Los taumaturgos del silicio no democratizan el conocimiento; solo coronan
-    la mediocridad intelectual.
+  Los taumaturgos del silicio no democratizan el conocimiento; solo coronan
+  la mediocridad intelectual.
 sample: >
-    Una crítica a la neo-ortodoxia tecnológica, en la que el esfuerzo cognitivo es
-    mal visto por loros digitales disfrazados de humanistas, donde la pereza
-    intelectual se vende como el milagro inevitable del siglo XXI.
+  Una crítica a la neo-ortodoxia tecnológica, en la que el esfuerzo cognitivo es
+  mal visto por loros digitales disfrazados de humanistas, donde la pereza
+  intelectual se vende como el milagro inevitable del siglo XXI.
 date: "2026-07-30"
 author: "FuncProgLinux"
 draft: false
 tags:
-    - Essays
-    - Personal
-    - Zeitgeist
+  - Essays
+  - Personal
+  - Zeitgeist
 layout: "layouts/post.tsx"
 ---
 

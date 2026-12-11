@@ -7,11 +7,11 @@ author: "FuncProgLinux"
 image: "/posts/news/@/index.png"
 draft: false
 tags:
-    - Noticias
-    - MATE
-    - Guix
-    - Guix-MATE
-    - Nyctibius
+  - Noticias
+  - MATE
+  - Guix
+  - Guix-MATE
+  - Nyctibius
 ---
 
 <figure>

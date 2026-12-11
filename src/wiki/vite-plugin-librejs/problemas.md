@@ -20,9 +20,9 @@ El `license` global no está en la tabla. Pasa el magnet canónico:
 
 ```ts
 librejsPlugin({
-    license: "EUPL-1.2",
-    magnet:
-        "magnet:?xt=urn:btih:e4ae48d8b484fce88a6cf1d33d4a4bfcbc1fdcf1&dn=eupl-1.2.txt",
+  license: "EUPL-1.2",
+  magnet:
+    "magnet:?xt=urn:btih:e4ae48d8b484fce88a6cf1d33d4a4bfcbc1fdcf1&dn=eupl-1.2.txt",
 });
 ```
 

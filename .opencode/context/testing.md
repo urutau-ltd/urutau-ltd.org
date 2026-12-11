@@ -40,8 +40,8 @@ import { assert, assertEquals } from "@std/assert";
 import { someFunction } from "$urutau/lib/some_module.ts";
 
 Deno.test("descriptive name of what is tested", () => {
-    const result = someFunction("input");
-    assertEquals(result, "expected");
+  const result = someFunction("input");
+  assertEquals(result, "expected");
 });
 ```
 

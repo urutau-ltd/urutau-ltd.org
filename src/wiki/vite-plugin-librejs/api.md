@@ -21,8 +21,8 @@ export type { WeblabelEntry } from "./weblabels.ts";
 import { librejsPlugin } from "jsr:@urutau-ltd/vite-plugin-librejs";
 
 const plugin = librejsPlugin({
-    license: "AGPL-3.0-or-later",
-    sourceBase: "https://example.com/src/",
+  license: "AGPL-3.0-or-later",
+  sourceBase: "https://example.com/src/",
 });
 ```
 
@@ -44,9 +44,9 @@ Cada entrada tiene:
 
 ```ts
 interface LicenseInfo {
-    magnet: string;
-    label: string;
-    url: string;
+  magnet: string;
+  label: string;
+  url: string;
 }
 ```
 
@@ -73,13 +73,13 @@ scripts de build que no pasan por Vite.
 import { generateWeblabelsHtml } from "jsr:@urutau-ltd/vite-plugin-librejs";
 
 const html = generateWeblabelsHtml([
-    {
-        scriptPath: "/assets/app.js",
-        scriptName: "app.js",
-        licenseLabel: "GNU General Public License version 3 or later",
-        licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html",
-        sourcePath: "https://example.com/src/app.js",
-    },
+  {
+    scriptPath: "/assets/app.js",
+    scriptName: "app.js",
+    licenseLabel: "GNU General Public License version 3 or later",
+    licenseUrl: "https://www.gnu.org/licenses/gpl-3.0.html",
+    sourcePath: "https://example.com/src/app.js",
+  },
 ]);
 ```
 
@@ -87,8 +87,8 @@ La firma es:
 
 ```ts
 const generateWeblabelsHtml = (
-    entries: ReadonlyArray<WeblabelEntry>,
-    pageTitle = "JavaScript License Information",
+  entries: ReadonlyArray<WeblabelEntry>,
+  pageTitle = "JavaScript License Information",
 ): string => {/* ... */};
 ```
 
@@ -109,21 +109,21 @@ Los valores se escapan antes de insertarse en el HTML. La página generada usa
 
 ```ts
 interface ChunkLicense {
-    license?: string;
-    magnet?: string;
-    source?: string;
+  license?: string;
+  magnet?: string;
+  source?: string;
 }
 
 interface LibreJSOptions {
-    license: string;
-    magnet?: string;
-    sourceBase?: string;
-    weblabelsPath?: string;
-    inlineComments?: boolean;
-    weblabels?: boolean;
-    injectLicenseLink?: boolean;
-    licensePageTitle?: string;
-    chunks?: Record<string, ChunkLicense>;
+  license: string;
+  magnet?: string;
+  sourceBase?: string;
+  weblabelsPath?: string;
+  inlineComments?: boolean;
+  weblabels?: boolean;
+  injectLicenseLink?: boolean;
+  licensePageTitle?: string;
+  chunks?: Record<string, ChunkLicense>;
 }
 ```
 
@@ -142,8 +142,8 @@ Un ejemplo mínimo que recorre `dist/` y arma la página:
 import { walk } from "jsr:@std/fs/walk";
 import { relative } from "jsr:@std/path";
 import {
-    generateWeblabelsHtml,
-    LICENSES,
+  generateWeblabelsHtml,
+  LICENSES,
 } from "jsr:@urutau-ltd/vite-plugin-librejs";
 
 const license = LICENSES["AGPL-3.0-or-later"];
@@ -151,19 +151,19 @@ if (!license) throw new Error("licencia no encontrada");
 
 const entries = [];
 for await (const entry of walk("dist", { exts: [".js"] })) {
-    const scriptPath = `/${relative("dist", entry.path)}`;
-    entries.push({
-        scriptPath,
-        scriptName: scriptPath.split("/").at(-1) ?? scriptPath,
-        licenseLabel: license.label,
-        licenseUrl: license.url,
-        sourcePath: `https://example.com/src/${scriptPath.split("/").at(-1)}`,
-    });
+  const scriptPath = `/${relative("dist", entry.path)}`;
+  entries.push({
+    scriptPath,
+    scriptName: scriptPath.split("/").at(-1) ?? scriptPath,
+    licenseLabel: license.label,
+    licenseUrl: license.url,
+    sourcePath: `https://example.com/src/${scriptPath.split("/").at(-1)}`,
+  });
 }
 
 await Deno.writeTextFile(
-    "dist/about/javascript.html",
-    generateWeblabelsHtml(entries, "Licencias del JavaScript"),
+  "dist/about/javascript.html",
+  generateWeblabelsHtml(entries, "Licencias del JavaScript"),
 );
 ```
 

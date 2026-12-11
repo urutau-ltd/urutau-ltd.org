@@ -54,12 +54,12 @@ import { defineConfig } from "npm:vite";
 import { librejsPlugin } from "jsr:@urutau-ltd/vite-plugin-librejs";
 
 export default defineConfig({
-    plugins: [
-        librejsPlugin({
-            license: "AGPL-3.0-or-later",
-            sourceBase: "https://example.com/src/",
-        }),
-    ],
+  plugins: [
+    librejsPlugin({
+      license: "AGPL-3.0-or-later",
+      sourceBase: "https://example.com/src/",
+    }),
+  ],
 });
 ```
 

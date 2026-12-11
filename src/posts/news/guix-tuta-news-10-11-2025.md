@@ -6,10 +6,10 @@ author: "FuncProgLinux"
 image: "/posts/news/@/index.png"
 draft: false
 tags:
-    - Noticias
-    - Tuta
-    - Guix
-    - Bash
+  - Noticias
+  - Tuta
+  - Guix
+  - Bash
 ---
 
 > **IMPORTANTE:** El script que mantenemos en el canal **NO** es un programa o

@@ -2,18 +2,18 @@
 title: Pruebas de procedencia ¿Qué demonios son?
 description: Como la verificación de redes sociales, pero con valor real.
 sample: "Hablaremos de SLSA, pruebas de procedencia y como puedes aplicar los
-    conceptos aprendidos aquí como desarrollador de código libre."
+  conceptos aprendidos aquí como desarrollador de código libre."
 date: 2025-11-15
 author: FuncProgLinux
 image: "/posts/tutorials/@/index.png"
 draft: false
 tags:
-    - SLSA
-    - DevOps
-    - Security
-    - DevSecOps
-    - Go
-    - Podman
+  - SLSA
+  - DevOps
+  - Security
+  - DevSecOps
+  - Go
+  - Podman
 ---
 
 <details>
@@ -238,15 +238,15 @@ queremos:
 version: 1
 
 env:
-    - CGO_ENABLED=0
+  - CGO_ENABLED=0
 
 goos: linux
 goarch: amd64
 
 binary: app-{{ .Os }}-{{ .Arch }}
 ldflags:
-    - "-s"
-    - "-w"
+  - "-s"
+  - "-w"
 ...
 ```
 
@@ -277,15 +277,15 @@ que sean soportadas por Go:
 ```yml
 # Para distintos sistemas operativos
 goos:
-    - windows # Mocosoft Windows
-    - linux # GNU/Linux
-    - darwin # MacOS
+  - windows # Mocosoft Windows
+  - linux # GNU/Linux
+  - darwin # MacOS
 
 # Para distintas arquitecturas
 goarch:
-    - amd64
-    - arm64
-    - s390x
+  - amd64
+  - arm64
+  - s390x
 ```
 
 Ahora si, con este archivo de configuración a nuestro gusto, podemos comenzar
@@ -304,9 +304,9 @@ name: SLSA Releaser
 # $ git tag v1.0.0
 # $ git push origin v1.0.0
 on:
-    push:
-        tags:
-            - "v*"
+  push:
+    tags:
+      - "v*"
 
 # Permisos de lectura laxos. Lo ideal es que los reduzcas de ser necesario
 # salvo que tengas plena confianza de que las Actions que invocarás más
@@ -314,59 +314,59 @@ on:
 permissions: read-all
 
 jobs:
-    build:
-        # De acuerdo a la documentación del go builder, estos permisos son
-        # necesarios.
-        permissions:
-            id-token: write
-            contents: write
-            actions: read
-        uses: slsa-framework/slsa-github-generator/.github/workflows/builder_go_slsa3.yml@v2.1.0
+  build:
+    # De acuerdo a la documentación del go builder, estos permisos son
+    # necesarios.
+    permissions:
+      id-token: write
+      contents: write
+      actions: read
+    uses: slsa-framework/slsa-github-generator/.github/workflows/builder_go_slsa3.yml@v2.1.0
+    with:
+      # Podría cambiar en el futuro. Ajustalo a la versiń de Go que tienes.
+      go-version: 1.25
+
+  attest-release:
+    name: Publish release attestations
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download release assets
+        id: download-release
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          if ! gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "No GitHub release found for tag ${{ github.ref_name }}, so there's nothing for this attestation parade."
+              exit 0
+          fi
+          gh release download "${{ github.ref_name }}" --dir dist --clobber
+          if [ -z "$(ls -A dist)" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "Release exists but contains no assets to attest—classic."
+          else
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+              ls -al dist
+          fi
+
+      - name: Create release attestations
+        if: steps.download-release.outputs.skip != 'true'
+        # Enviar todos los assets descargados hacia la acción de atestación
+        # para que los consumidores puedan verificarlos sin recurrir a logs
+        # externos.
+        uses: actions/attest-build-provenance@v1
         with:
-            # Podría cambiar en el futuro. Ajustalo a la versiń de Go que tienes.
-            go-version: 1.25
-
-    attest-release:
-        name: Publish release attestations
-        runs-on: ubuntu-latest
-        needs: build
-        permissions:
-            contents: read
-            id-token: write
-            attestations: write
-        env:
-            GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-
-            - name: Download release assets
-              id: download-release
-              run: |
-                  set -euo pipefail
-                  mkdir -p dist
-                  if ! gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
-                      echo "skip=true" >> "$GITHUB_OUTPUT"
-                      echo "No GitHub release found for tag ${{ github.ref_name }}, so there's nothing for this attestation parade."
-                      exit 0
-                  fi
-                  gh release download "${{ github.ref_name }}" --dir dist --clobber
-                  if [ -z "$(ls -A dist)" ]; then
-                      echo "skip=true" >> "$GITHUB_OUTPUT"
-                      echo "Release exists but contains no assets to attest—classic."
-                  else
-                      echo "skip=false" >> "$GITHUB_OUTPUT"
-                      ls -al dist
-                  fi
-
-            - name: Create release attestations
-              if: steps.download-release.outputs.skip != 'true'
-              # Enviar todos los assets descargados hacia la acción de atestación
-              # para que los consumidores puedan verificarlos sin recurrir a logs
-              # externos.
-              uses: actions/attest-build-provenance@v1
-              with:
-                  subject-path: "dist/**"
+          subject-path: "dist/**"
 ...
 ```
 
@@ -425,112 +425,112 @@ name: SLSA Docker Release
 # De esta forma generaremos la atestación para los
 # binarios ejecutables y para la imágen OCI
 on:
-    push:
-        tags:
-            - "v*"
+  push:
+    tags:
+      - "v*"
 
 # Los permisos globales de este jobset podrían no ser los que buscas. Sin
 # embargo, creo que esto sigue el principio de "least-privilege" ya que,
 # las actions que vamos a usar necesitan interactuar con los paquetes
 # y con las atestaciones.
 permissions:
-    contents: read
-    id-token: write
-    packages: write
-    actions: read
-    attestations: write
+  contents: read
+  id-token: write
+  packages: write
+  actions: read
+  attestations: write
 
 env:
-    IMAGE_NAME: tinyapi
-    REGISTRY: ghcr.io
+  IMAGE_NAME: tinyapi
+  REGISTRY: ghcr.io
 
 jobs:
-    build-and-push-image:
-        name: Build and Push Image to GitHub Container Registry
-        runs-on: ubuntu-latest
-        outputs:
-            # Exponer la imagen, digest y nombre de usuario para que los trabajos
-            # más abajo no deban re-evaluar YAML innecesariamente
-            image_path: ${{ steps.image-meta.outputs.image_path }}
-            digest: ${{ steps.push-to-ghcr.outputs.digest }}
-            registry_username: ${{ steps.image-meta.outputs.actor }}
-        steps:
-            - name: Checkout Code
-              uses: actions/checkout@v4
+  build-and-push-image:
+    name: Build and Push Image to GitHub Container Registry
+    runs-on: ubuntu-latest
+    outputs:
+      # Exponer la imagen, digest y nombre de usuario para que los trabajos
+      # más abajo no deban re-evaluar YAML innecesariamente
+      image_path: ${{ steps.image-meta.outputs.image_path }}
+      digest: ${{ steps.push-to-ghcr.outputs.digest }}
+      registry_username: ${{ steps.image-meta.outputs.actor }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-            - name: Set image metadata
-              id: image-meta
-              run: |
-                  OWNER="${{ github.repository_owner }}"
-                  OWNER="${OWNER,,}"
-                  ACTOR="${{ github.actor }}"
-                  ACTOR="${ACTOR,,}"
-                  IMAGE_NAME="${{ env.IMAGE_NAME }}"
-                  REGISTRY="${{ env.REGISTRY }}"
-                  IMAGE_PATH="${REGISTRY}/${OWNER}/${IMAGE_NAME}"
-                  echo "owner=${OWNER}" >> "$GITHUB_OUTPUT"
-                  echo "actor=${ACTOR}" >> "$GITHUB_OUTPUT"
-                  echo "image_name=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
-                  echo "image_ref=${OWNER}/${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
-                  echo "image_path=${IMAGE_PATH}" >> "$GITHUB_OUTPUT"
-                  echo "release_tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
-                  echo "latest_tag=latest" >> "$GITHUB_OUTPUT"
+      - name: Set image metadata
+        id: image-meta
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          OWNER="${OWNER,,}"
+          ACTOR="${{ github.actor }}"
+          ACTOR="${ACTOR,,}"
+          IMAGE_NAME="${{ env.IMAGE_NAME }}"
+          REGISTRY="${{ env.REGISTRY }}"
+          IMAGE_PATH="${REGISTRY}/${OWNER}/${IMAGE_NAME}"
+          echo "owner=${OWNER}" >> "$GITHUB_OUTPUT"
+          echo "actor=${ACTOR}" >> "$GITHUB_OUTPUT"
+          echo "image_name=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "image_ref=${OWNER}/${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "image_path=${IMAGE_PATH}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          echo "latest_tag=latest" >> "$GITHUB_OUTPUT"
 
-            - name: Build with Buildah
-              uses: redhat-actions/buildah-build@v2
-              # Construimos una vez y asignamos tags dos veces (el tag para el
-              # release y el tag "latest") y subimos ambas referencias.
-              with:
-                  image: ${{ steps.image-meta.outputs.image_ref }}
-                  tags: |
-                      ${{ steps.image-meta.outputs.release_tag }}
-                      ${{ steps.image-meta.outputs.latest_tag }}
-                  containerfiles: |
-                      ./Dockerfile
-
-            - name: Login to ghcr.io
-              uses: redhat-actions/podman-login@v1
-              with:
-                  registry: ${{ env.REGISTRY }}
-                  username: ${{ steps.image-meta.outputs.actor }}
-                  password: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: Push to GitHub Container Registry
-              id: push-to-ghcr
-              uses: redhat-actions/push-to-registry@v2
-              with:
-                  image: ${{ steps.image-meta.outputs.image_ref }}
-                  tags: |
-                      ${{ steps.image-meta.outputs.release_tag }}
-                      ${{ steps.image-meta.outputs.latest_tag }}
-                  registry: ${{ env.REGISTRY }}
-
-            - name: Create GitHub attestation
-              uses: actions/attest-build-provenance@v1
-              with:
-                  subject-name: ${{ steps.image-meta.outputs.image_path }}
-                  subject-digest: ${{ steps.push-to-ghcr.outputs.digest }}
-
-            - name: Print image url
-              run: |
-                  echo "Image pushed to ${{ steps.push-to-ghcr.outputs.registry-paths }}"
-
-    attest-image:
-        needs: [build-and-push-image]
-        permissions:
-            contents: write
-            id-token: write
-            actions: read
-            packages: write
-
-        uses: slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@v2.1.0
+      - name: Build with Buildah
+        uses: redhat-actions/buildah-build@v2
+        # Construimos una vez y asignamos tags dos veces (el tag para el
+        # release y el tag "latest") y subimos ambas referencias.
         with:
-            image: ${{ needs.build-and-push-image.outputs.image_path }}
-            digest: ${{ needs.build-and-push-image.outputs.digest }}
-            registry-username: ${{ needs.build-and-push-image.outputs.registry_username }}
-            continue-on-error: true
-        secrets:
-            registry-password: ${{ secrets.GITHUB_TOKEN }}
+          image: ${{ steps.image-meta.outputs.image_ref }}
+          tags: |
+            ${{ steps.image-meta.outputs.release_tag }}
+            ${{ steps.image-meta.outputs.latest_tag }}
+          containerfiles: |
+            ./Dockerfile
+
+      - name: Login to ghcr.io
+        uses: redhat-actions/podman-login@v1
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ steps.image-meta.outputs.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push to GitHub Container Registry
+        id: push-to-ghcr
+        uses: redhat-actions/push-to-registry@v2
+        with:
+          image: ${{ steps.image-meta.outputs.image_ref }}
+          tags: |
+            ${{ steps.image-meta.outputs.release_tag }}
+            ${{ steps.image-meta.outputs.latest_tag }}
+          registry: ${{ env.REGISTRY }}
+
+      - name: Create GitHub attestation
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-name: ${{ steps.image-meta.outputs.image_path }}
+          subject-digest: ${{ steps.push-to-ghcr.outputs.digest }}
+
+      - name: Print image url
+        run: |
+          echo "Image pushed to ${{ steps.push-to-ghcr.outputs.registry-paths }}"
+
+  attest-image:
+    needs: [build-and-push-image]
+    permissions:
+      contents: write
+      id-token: write
+      actions: read
+      packages: write
+
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@v2.1.0
+    with:
+      image: ${{ needs.build-and-push-image.outputs.image_path }}
+      digest: ${{ needs.build-and-push-image.outputs.digest }}
+      registry-username: ${{ needs.build-and-push-image.outputs.registry_username }}
+      continue-on-error: true
+    secrets:
+      registry-password: ${{ secrets.GITHUB_TOKEN }}
 ...
 ```
 

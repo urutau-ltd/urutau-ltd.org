@@ -16,7 +16,7 @@ archivo `.js`, `.mjs` o `.cjs`:
 // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
 // @source https://example.com/src/main.js
 (() => {
-    /* código minificado */
+  /* código minificado */
 })();
 // @license-end
 ```
@@ -39,15 +39,15 @@ Si `weblabels` está activo, el mismo hook emite un asset HTML en
 
 ```html
 <table id="jslicense-labels1">
-    <tr>
-        <td><a href="../assets/main-A1b2.js">main-A1b2.js</a></td>
-        <td>
-            <a href="https://www.gnu.org/licenses/agpl-3.0.html">
+  <tr>
+    <td><a href="../assets/main-A1b2.js">main-A1b2.js</a></td>
+    <td>
+      <a href="https://www.gnu.org/licenses/agpl-3.0.html">
                 GNU Affero General Public License version 3 or later
             </a>
-        </td>
-        <td><a href="https://example.com/src/main.js">main.js</a></td>
-    </tr>
+    </td>
+    <td><a href="https://example.com/src/main.js">main.js</a></td>
+  </tr>
 </table>
 ```
 
@@ -68,9 +68,9 @@ En `transformIndexHtml`, el plugin agrega al `<body>` de cada página:
 
 ```html
 <a
-    href="../about/javascript.html"
-    rel="jslicense"
-    style="font-size:0.8em;opacity:0.7"
+  href="../about/javascript.html"
+  rel="jslicense"
+  style="font-size:0.8em;opacity:0.7"
 >
     JavaScript license information
 </a>
