@@ -164,7 +164,7 @@ export const groupBy = (
 };
 
 export const HEAD: string =
-    `<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name="referrer" content="no-referrer"><meta name="author" content="FuncProgLinux"><meta name="theme-color" content="#A5D8FF"><meta name="application-name" content="Urutaú Limited"><link rel="stylesheet" href="/assets/site.css"><script type="module" src="/assets/site.js"></script><script defer src="/js/register-sw.js"></script><script defer src="/js/contact-reveal.js"></script><link rel="jslicense" href="/jslicense/"><link rel="icon" sizes="32x32" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" href="/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json">`;
+    `<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("-dark-theme");if(t==="light")document.documentElement.classList.add("-no-dark-theme");}catch(e){}})();</script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name="referrer" content="no-referrer"><meta name="author" content="FuncProgLinux"><meta name="theme-color" content="#A5D8FF"><meta name="application-name" content="Urutaú Limited"><link rel="stylesheet" href="/assets/site.css"><script type="module" src="/assets/site.js"></script><script defer src="/js/register-sw.js"></script><script defer src="/js/contact-reveal.js"></script><link rel="jslicense" href="/jslicense/"><link rel="icon" sizes="32x32" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" href="/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json">`;
 
 /** Posts and the archive ship a generated card; other pages keep the site card. */
 const ogImage = (url: string): string =>
@@ -226,9 +226,9 @@ const isActive = (current: string, target: string): boolean => {
 
 const navItem = (current: string, href: string, text: string): string => {
     const on = isActive(current, href);
-    const link = `<a href="${href}" class="${
-        on ? "<button>" : ""
-    }">${text}</a>`;
+    const link = `<a href="${href}" class="${on ? "<button>" : ""}"${
+        on ? ' aria-current="page"' : ""
+    }>${text}</a>`;
     return `<li>${on ? `<strong>${link}</strong>` : link}</li>`;
 };
 
@@ -236,7 +236,7 @@ const EXTERNAL: string =
     `<li><strong><a href="https://forge.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">IT-Tools<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href="https://tool.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">CyberChef<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href="https://siren.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">Mermaid Editor<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li>`;
 
 export const nav = (current: string): string =>
-    `<div class="sidebar-layout"><header><img class="urutau-logo" alt="Logitipo de Urutaú Limited mostrando una caricatura de un ave Nyctibius" src="/img/urutau.png" fetchpriority="high"><p class="<h2>"><strong>Urutaú Limited</strong></p><nav><ul role="list" class="list-of-links"><li></li>${
+    `<div class="sidebar-layout"><header><img class="urutau-logo" alt="Logitipo de Urutaú Limited mostrando una caricatura de un ave Nyctibius" src="/img/urutau.png" fetchpriority="high"><p class="<h2>"><strong>Urutaú Limited</strong></p><nav aria-label="Principal"><ul role="list" class="list-of-links"><li></li>${
         navItem(current, "/", "Inicio")
     }<li></li>${
         navItem(current, "/posts", "Blog")
@@ -256,10 +256,10 @@ export const nav = (current: string): string =>
 
 /** Archive pages drop the sidebar for a full-width reading column. */
 export const NAVBAR: string =
-    `<header class="navbar"><nav><ul role="list"><li><a href="/">← Regresar al inicio</a></li></ul></nav></header>`;
+    `<header class="navbar"><nav aria-label="Navegación"><ul role="list"><li><a href="/">← Regresar al inicio</a></li></ul></nav></header>`;
 
 export const FOOTER_INNER: string = `<footer>
-<p><small>© 2025 - 2026 Urutaú Limited. (Casi) todos los derechos reservados.<chip>v2.0.0-rain-dances</chip></small></p>
+<p><small>© 2025 - 2026 Urutaú Limited. (Casi) todos los derechos reservados.<chip>v2.0.0-rain-dances</chip></small> <button class="<button>" type="button" id="theme-toggle" aria-label="Cambiar al tema oscuro" aria-pressed="false">🌓</button></p>
 <p>Suscribirse via: <a href="/posts.rss">RSS 🔔</a> <a href="/posts.json">JSON 📣</a></p>
 <p>Excepto donde se indique lo contrario, el trabajo escrito, publicaciones, opiniones y parte del contenio visual se encuentran bajo la licencia <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.es" target="_blank" rel="noopener noreferrer">Creative Commons Atribución/Reconocimiento-SinDerivados 4.0 Internacional (CC-BY-ND 4.0)</a>.<br><br>El <a href="https://sl.urutau-ltd.org/urutau-ltd/urutau-ltd.org" target="_blank" rel="noopener noreferrer">código fuente</a> de este sitio web se encuentra bajo la licencia &nbsp; <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank" rel="noopener noreferrer">GNU Affero General Public License v3.0</a>&nbsp; o a tu elección, cualquier versión posterior de la misma licencia.</p>
 <p>Este sitio es compatible con LibreJS</p>

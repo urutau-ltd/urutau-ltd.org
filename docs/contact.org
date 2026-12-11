@@ -27,15 +27,15 @@ capaces de reconstruir fragmentos locales o de ejecutar pequeños scripts.
         <chip class="info"><code data-contact-part>C8I8XDZh</code></chip>
         <chip class="info"><code data-contact-part>s5Wt0Do</code></chip>
     </p>
-    <p data-contact-status aria-live="polite">
+    <p data-contact-status role="status" aria-live="polite">
         Pulsa el botón para reconstruir el correo aquí mismo.
     </p>
     <p>
-        <button type="button" data-contact-action="reveal" disabled>
+        <button type="button" data-contact-action="reveal" aria-controls="contact-output" disabled>
             Revelar correo
         </button>
     </p>
-    <p hidden data-contact-output-wrap>
+    <p hidden data-contact-output-wrap id="contact-output">
         <a data-contact-output></a>
     </p>
     <noscript>

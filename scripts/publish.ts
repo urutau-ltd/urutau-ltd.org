@@ -179,7 +179,7 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
             ),
         );
         const body =
-            `<nav aria-label="Breadcrumb"><p><a href="/wiki/">Wiki</a> / <a href="/wiki/projects/${project.name}/">${name}</a> / <span>${p.doc.title}</span></p></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${content}</article><aside class="flex-grow:1"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><ul>${links}</ul></div></aside></section>`;
+            `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/projects/${project.name}/">${name}</a></li><li><span aria-current="page">${p.doc.title}</span></li></ol></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${content}</article><aside class="flex-grow:1" aria-label="Páginas del proyecto"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><nav aria-label="Navegación del proyecto"><ul>${links}</ul></nav></div></aside></section>`;
         writePublic(
             file,
             injectToc(page(p.doc.title, p.doc.description, p.doc.url, body)),
@@ -287,8 +287,10 @@ writePublic(
         "Portada de Urutaú Limited con acceso a publicaciones recientes y secciones principales del sitio.",
         "/",
         `<h1>¡Bienvenid@!</h1><p>Este sitio web es un espacio personal donde recopilaré diversos tipos de información, externa y propia.</p><p>Consulta las últimas publicaciones del blog aquí. Puedes usar la barra de navegación lateral para consultar otros lugares en el sitio web.<br><br>¡Gracias por tu visita!</p><div class="container margin"><div id="search"></div></div><section><div class="flex-row flex-wrap:wrap">${
-            posts.slice(0, 3).map((d) =>
-                `<article class="box flex-grow:2"><h2>${esc(d.title)}</h2><h3>${
+            posts.slice(0, 3).map((d, i) =>
+                `<article class="box flex-grow:2" aria-labelledby="home-${i}"><h2 id="home-${i}">${
+                    esc(d.title)
+                }</h2><h3>${
                     esc(d.description)
                 }</h3><hr><div class="margin-block">Autor:&nbsp;<chip><a href="/author/${
                     slug(d.author)

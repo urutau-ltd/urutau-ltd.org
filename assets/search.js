@@ -323,6 +323,7 @@ if (container) {
     input.type = "text";
     input.placeholder = PLACEHOLDER;
     input.title = PLACEHOLDER;
+    input.setAttribute("aria-label", SEARCH_LABEL);
     input.setAttribute("autocapitalize", "none");
     input.setAttribute("enterkeyhint", "search");
 
