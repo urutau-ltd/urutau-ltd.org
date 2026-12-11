@@ -61,6 +61,25 @@ Deno.serve({ port: PORT }, (req) => {
     }
     const ext = file.slice(file.lastIndexOf("."));
     headers.set("content-type", TYPES[ext] ?? "application/octet-stream");
-    return new Response(Deno.readFileSync(file), { headers });
+
+    // Text assets are worth compressing on the fly: search.json is 324 KiB raw
+    // and 110 KiB gzipped.
+    const body = Deno.readFileSync(file);
+    const compressible = /^(text\/|application\/(json|xml|rss\+xml|javascript))/
+        .test(headers.get("content-type") ?? "");
+    const acceptsGzip = (req.headers.get("accept-encoding") ?? "").includes(
+        "gzip",
+    );
+    if (compressible && body.byteLength > 1024 && acceptsGzip) {
+        headers.set("content-encoding", "gzip");
+        headers.set("vary", "accept-encoding");
+        return new Response(
+            new Blob([body]).stream().pipeThrough(
+                new CompressionStream("gzip"),
+            ),
+            { headers },
+        );
+    }
+    return new Response(body, { headers });
 });
 console.log(`listening on ${PORT}`);
