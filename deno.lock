@@ -2,13 +2,17 @@
   "version": "5",
   "specifiers": {
     "jsr:@libs/xml@8.0.1": "8.0.1",
+    "jsr:@std/assert@1": "1.0.19",
     "jsr:@std/collections@^1.1.3": "1.4.0",
     "jsr:@std/crypto@1.1.0": "1.1.0",
     "jsr:@std/front-matter@1.0.9": "1.0.9",
+    "jsr:@std/html@1": "1.0.7",
+    "jsr:@std/internal@^1.0.12": "1.0.14",
     "jsr:@std/json@^1.0.2": "1.1.0",
     "jsr:@std/json@^1.1.0": "1.1.0",
     "jsr:@std/jsonc@1.0.2": "1.0.2",
     "jsr:@std/jsonc@1.0.3": "1.0.3",
+    "jsr:@std/regexp@1": "1.0.2",
     "jsr:@std/semver@1.0.8": "1.0.8",
     "jsr:@std/toml@1.0.11": "1.0.11",
     "jsr:@std/toml@^1.0.3": "1.0.11",
@@ -60,6 +64,12 @@
         "jsr:@std/xml"
       ]
     },
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
+      "dependencies": [
+        "jsr:@std/internal"
+      ]
+    },
     "@std/collections@1.3.0": {
       "integrity": "eb36b43d784477ea0b476483ac034a14bdd182aff921c812ecf662a1fcef9498"
     },
@@ -76,6 +86,12 @@
         "jsr:@std/yaml@^1.0.5"
       ]
     },
+    "@std/html@1.0.7": {
+      "integrity": "175c818905a6e75743c69c251395e273d82698e58cfe7dd76268d70e28b8d8fe"
+    },
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
+    },
     "@std/json@1.1.0": {
       "integrity": "93330d3ed4054d6b1ffe54b075432c80a5f671be77277b978931e018014cb1cc"
     },
@@ -90,6 +106,9 @@
       "dependencies": [
         "jsr:@std/json@^1.1.0"
       ]
+    },
+    "@std/regexp@1.0.2": {
+      "integrity": "7493d47c077cfdb023e41a0b44fd608d87fe5b36fc3dc614261afc0f1452aabf"
     },
     "@std/semver@1.0.8": {
       "integrity": "dc830e8b8b6a380c895d53fbfd1258dc253704ca57bbe1629ac65fd7830179b7"
@@ -2239,6 +2258,11 @@
   },
   "workspace": {
     "dependencies": [
+      "jsr:@std/assert@1",
+      "jsr:@std/fs@1",
+      "jsr:@std/html@1",
+      "jsr:@std/path@1",
+      "jsr:@std/regexp@1",
       "jsr:@urutau-ltd/vite-plugin-librejs@^1.0.6",
       "npm:highlight.js@^11.11.1",
       "npm:missing.css@^1.3.0",
