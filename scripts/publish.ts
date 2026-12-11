@@ -416,6 +416,13 @@ writePublic(
  */
 const archiveDocs: Doc[] = [
     {
+        url: "/",
+        title: "¡Bienvenid@!",
+        description:
+            "Portada de Urutaú Limited con acceso a publicaciones recientes y secciones principales del sitio.",
+        tags: [],
+    },
+    {
         url: "/posts/",
         title: "Archivo de publicación",
         description:
@@ -500,7 +507,9 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
 
 /** Pages Org cannot express; lastmod is the newest document each one lists. */
 const generated: SitemapEntry[] = [
+    { url: "/", lastmod: latestLastmod(posts) },
     { url: "/posts/", lastmod: latestLastmod(posts) },
+    { url: "/wiki/", lastmod: latestLastmod(all) },
     ...[...tags].map(([k, list]) => ({
         url: `/tags/${k}/`,
         lastmod: latestLastmod(list),
