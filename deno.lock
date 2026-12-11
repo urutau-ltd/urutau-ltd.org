@@ -25,6 +25,7 @@
     "npm:esbuild@0.28.1": "0.28.1",
     "npm:esbuild@0.28.2": "0.28.2",
     "npm:highlight.js@11.11.1": "11.11.1",
+    "npm:highlight.js@11.12.0": "11.12.0",
     "npm:ico-endec@0.1.6": "0.1.6",
     "npm:lightningcss-wasm@1.33.0": "1.33.0",
     "npm:markdown-it-attrs@5.0.0": "5.0.0_markdown-it@15.0.3",
@@ -1056,6 +1057,9 @@
     },
     "highlight.js@11.11.1": {
       "integrity": "sha512-Xwwo44whKBVCYoliBQwaPvtd/2tYFkRQtXDWj1nackaV2JPXx3L0+Jvd8/qCJ2p+ML0/XVkJ2q+Mr+UVdpJK5w=="
+    },
+    "highlight.js@11.12.0": {
+      "integrity": "sha512-nbfWpyRMcMrPMmDwJB+dhX/eiaPKtc2RB+0QZskqJ3WjRA/FDS0e9hZrx8EC/lbEv8gXy98FcDbNa/dspAaJMg=="
     },
     "ico-endec@0.1.6": {
       "integrity": "sha512-ZdLU38ZoED3g1j3iEyzcQj+wAkY2xfWNkymszfJPoxucIUhK7NayQ+/C4Kv0nDFMIsbtbEHldv3V8PU494/ueQ=="
