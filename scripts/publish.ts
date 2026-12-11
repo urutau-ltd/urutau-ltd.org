@@ -16,6 +16,7 @@ import {
     docs,
     esc,
     feed,
+    fixLinks,
     groupBy,
     isPost,
     linkList,
@@ -47,19 +48,39 @@ const injectToc = (html: string): string => {
     if (!html.includes("<!--TOC-->")) return html;
     const headings = [
         ...html.matchAll(
-            /<h([2-6])[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g,
+            /<h([1-6])[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g,
         ),
     ].map((m) => ({
+        level: Number(m[1]),
         id: m[2],
         text: m[3].replace(/<[^>]+>/g, "").replace(/^\s*§\s*/, "").trim(),
     }));
-    const toc = headings.length
-        ? `<nav class="table-of-contents"><ul class="nested-list">${
-            headings.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`)
-                .join("")
-        }</ul></nav>`
-        : "";
-    return html.replace("<!--TOC-->", toc);
+    if (headings.length === 0) return html.replace("<!--TOC-->", "");
+
+    // Nested list, one <ul> per heading level, as v1's markdown-it toc emits.
+    let list = "";
+    const open: number[] = [];
+    for (const heading of headings) {
+        while (open.length > 0 && heading.level < open[open.length - 1]) {
+            list += "</li></ul>";
+            open.pop();
+        }
+        if (open.length > 0 && heading.level === open[open.length - 1]) {
+            list += "</li>";
+        } else {
+            list += `<ul class="nested-list">`;
+            open.push(heading.level);
+        }
+        list += `<li><a href="#${heading.id}">${heading.text}</a>`;
+    }
+    while (open.length > 0) {
+        list += "</li></ul>";
+        open.pop();
+    }
+    return html.replace(
+        "<!--TOC-->",
+        `<nav class="table-of-contents">${list}</nav>`,
+    );
 };
 
 /** Emacs publishes content only; add the chrome, metadata and the outline. */
@@ -68,7 +89,7 @@ for (const d of all) {
     if (file.startsWith("blog/articles/")) continue;
     // Wiki pages get their own two-column layout below.
     if (/^wiki\/[^/]+\//.test(file)) continue;
-    let html = readPublic(file);
+    let html = fixLinks(readPublic(file));
     // Lume suppresses the title heading when the page has its own sections, and
     // promotes the first section to h1. Posts keep the title as their h1.
     if (!isPost(d) && html.includes("<h2")) {
@@ -91,6 +112,13 @@ for (const d of all) {
 }
 
 /** Per-project navigation and the two-column layout v1 used for wiki pages. */
+const wikiProjects: Array<{
+    slug: string;
+    display: string;
+    description: string;
+    pages: Array<{ slug: string; title: string; url: string }>;
+}> = [];
+
 for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
     if (!project.isDirectory) continue;
     const pages = orgFiles()
@@ -109,7 +137,11 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
     const index = pages.find((p) => p.slug === "index");
     // v1's display name drops the trailing version suffix: "Aile v2" -> "Aile".
     const name = (index?.title ?? project.name).replace(/\s+v\d+$/i, "");
-    const links = pages.map((p) =>
+    // v1 lists the project pages sorted by title, not by directory order.
+    const sorted = pages.slice().sort((a, b) =>
+        a.title.localeCompare(b.title, "es")
+    );
+    const links = sorted.map((p) =>
         `<li>${
             p.slug === "index"
                 ? `<strong><a href="/wiki/${project.name}/">${p.title}</a></strong>`
@@ -120,10 +152,12 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
         const file = `wiki/${project.name}/${p.slug}.html`;
         const raw = tryReadPublic(file);
         if (!raw) continue;
-        const inner = raw
-            .replace(/[\s\S]*<body[^>]*>/, "")
-            .replace(/<\/body>[\s\S]*/, "")
-            .replace("</h1>", `</h1><p>${esc(p.doc.description)}</p>`);
+        const inner = fixLinks(
+            raw
+                .replace(/[\s\S]*<body[^>]*>/, "")
+                .replace(/<\/body>[\s\S]*/, "")
+                .replace("</h1>", `</h1><p>${esc(p.doc.description)}</p>`),
+        );
         const content = highlightHtml(
             anchorHeadings(inner, 2).replace(
                 /<pre class="src src-([^"]+)"><code>/g,
@@ -137,7 +171,42 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
             injectToc(page(p.doc.title, p.doc.description, p.doc.url, body)),
         );
     }
+
+    wikiProjects.push({
+        slug: project.name,
+        display: name,
+        description: index?.doc.description ?? "",
+        pages: sorted.map((p) => ({
+            slug: p.slug,
+            title: p.title,
+            url: p.slug === "index"
+                ? `/wiki/${project.name}/`
+                : `/wiki/${project.name}/${p.slug}/`,
+        })),
+    });
 }
+
+/** `/wiki/` index: one card per project, as v1 generated from its data files. */
+const projectCards = wikiProjects.map((p) =>
+    `<article class="box flex-grow:1"><h2><a href="/wiki/projects/${p.slug}/">${p.display}</a></h2><p><strong>${p.pages.length} páginas</strong></p><p>${
+        esc(p.description)
+    }</p><ul class="list-of-links">${
+        p.pages.map((page) =>
+            `<li><a href="${page.url}">${page.title}</a></li>`
+        )
+            .join("")
+    }</ul></article>`
+).join("");
+
+writePublic(
+    "wiki/index.html",
+    page(
+        "Wiki",
+        "Bienvenid@ a la wiki de Urutaú Limited.",
+        "/wiki/",
+        `<div class="margin:auto"><div id="search"></div></div><section class="flex-switch" style="--f-switch-threshold:72ch"><article><h1>Wiki</h1><p>Bienvenid@ a la wiki de Urutaú Limited.</p><p>En esta página se encuentra toda la documentación de nuestros proyectos en formato wiki. Aquí actualizaremos los instructivos o guías de uso del software que hemos publicado.</p><div class="flex-switch"><section class="box"><h2>Proyectos</h2><div class="flex-column">${projectCards}</div></section></div><h2>Cómo leer</h2><p>Cada proyecto tiene una página índice con el resumen y un mapa del resto.</p><ul><li>El menú lateral muestra las páginas del proyecto que estás leyendo.</li><li>Las páginas de referencia incluyen ejemplos y errores comunes.</li><li>Los enlaces al repositorio llevan al código que documentan.</li></ul></article></section>`,
+    ),
+);
 
 /** Reading time, author, date and tags, plus the canonical `/posts/` copy. */
 for (const d of posts) {
@@ -147,12 +216,15 @@ for (const d of posts) {
     if (!raw) continue;
     const html = highlightHtml(
         injectToc(
-            anchorHeadings(wrapPost(raw, {
-                title: d.title,
-                description: d.description,
-                url: d.url,
-                type: "article",
-            })),
+            anchorHeadings(
+                fixLinks(wrapPost(raw, {
+                    title: d.title,
+                    description: d.description,
+                    url: d.url,
+                    type: "article",
+                })),
+                2,
+            ),
         )
             .replace(
                 /<pre class="src src-([^"]+)"><code>/g,

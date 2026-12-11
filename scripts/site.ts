@@ -314,8 +314,11 @@ export const wrapPost = (
                 schema(doc.title, doc.description, doc.url)
             }</head>`,
         )
-        .replace("<body>", `<body>${NAVBAR}<main style="--line-length: 50rem">`)
-        .replace("</body>", `</main>${FOOTER_INNER}</body>`);
+        .replace(
+            "<body>",
+            `<body>${NAVBAR}<main style="--line-length: 50rem"><article>`,
+        )
+        .replace("</body>", `</article></main>${FOOTER_INNER}</body>`);
 };
 
 /**
@@ -352,11 +355,25 @@ export const shortDate = (date: string): string => {
 };
 
 /** `h2…h6` become `h1…h5`; used after dropping the redundant title heading. */
-export const promoteHeadings = (html: string): string =>
-    html.replace(
+export const promoteHeadings = (html: string): string => {
+    let promoted = false;
+    return html.replace(
         /<h([2-6])((?:[^>]*))>([\s\S]*?)<\/h\1>/g,
-        (_m, level: string, attrs: string, inner: string) =>
-            `<h${Number(level) - 1}${attrs}>${inner}</h${Number(level) - 1}>`,
+        (match, level: string, attrs: string, inner: string) => {
+            if (promoted) return match;
+            promoted = true;
+            return `<h${Number(level) - 1}${attrs}>${inner}</h${
+                Number(level) - 1
+            }>`;
+        },
+    );
+};
+
+/** Org writes root-relative links as `file:///path`; the browser needs `/path`. */
+export const fixLinks = (html: string): string =>
+    html.replaceAll('href="file:///', 'href="/').replaceAll(
+        'src="file:///',
+        'src="/',
     );
 
 export const textWords = (html: string): number =>
@@ -371,7 +388,7 @@ export const card = (d: Doc, i: number): string =>
         d.date
             ? `<time datetime="${
                 new Date(d.date).toISOString()
-            }">Publicado el: ${formatDate(d.date)}</time>`
+            }">Publicado el: ${formatDate(d.date)}</time> `
             : ""
     }<div class="container margin">${
         d.tags.map((t) =>
@@ -380,7 +397,6 @@ export const card = (d: Doc, i: number): string =>
             }</a></chip>`
         ).join(" ")
     }</div><p class="bold">${esc(d.description)}</p></article>`;
-
 export const feed = (title: string, list: Doc[], note = ""): string =>
     `<h1>${
         esc(title)
