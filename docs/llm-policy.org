@@ -6,14 +6,9 @@
 
 #+begin_quote
 Términos: "Generador de basura"/"Robot" = LLM/Chatbot/Agente/Cualquier sistema
-#+end_quote
-#+begin_quote
 de "IA" generativa.
-#+end_quote
-#+begin_quote
-> Ver
-#+end_quote
-#+begin_quote
+
+Ver
 [[https://www.gnu.org/philosophy/words-to-avoid.html#ArtificialIntelligence][GNU: words to avoid]].
 #+end_quote
 
@@ -100,7 +95,7 @@ terminó siendo desestimado.
 
 La lección que nos quedó (no a todos, pero si a muchos) de eso, es que la
 procedencia no verificable puede generar años de litigio, incluso cuando, al
-final el ~~circo~~, digo, sistema judicial prueba que al final no hubo una
+final el +circo+, digo, sistema judicial prueba que al final no hubo una
 infracción real.
 
 * 3. Comunicación e interacción con humanos
@@ -129,7 +124,7 @@ dos condiciones: no son ilegales,y no infringen copyright de terceros (si se us�
 material de un tercero para generar el medio, se acredita), y se verifican como
 correctas antes de publicarse.
 
-** 5. Reporte y resolución
+* 5. Reporte y resolución
 
 Si ves una posible violación de esta política, reporta por favor el commit o
 merge request a los mantenedores del sitio.
@@ -140,7 +135,5 @@ Aviso -> Ban temporal -> Exclusión permanente.
 
 #+begin_quote
 Según severidad y reincidencia. Nos reservamos el derecho a aplicarlo como se
-#+end_quote
-#+begin_quote
 nos de la gana porque, de todos modos nadie usa nuestros programas XD
 #+end_quote

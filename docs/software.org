@@ -30,10 +30,7 @@ Licencia: GPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-@@html:<chip>Privado</chip>@@
+Desarrollo: @@html:<chip>Privado</chip>@@
 #+end_quote
 
 Nyctibius es el canal interno de Urutaú Limited para GNU Guix. Se usa para
@@ -51,20 +48,14 @@ no hay espejo público ni wiki pública.
 <img style="width: 100px; height: 100px;" src="/img/aile.png" alt="Aile from Megaman ZX" loading="lazy"/>
 #+end_export
 
-<small>La imágen del proyecto no es nuestra. Por favor refiere a la página de @@html:<a href="/libre-licenses">Licencias</a>@@ para leer acerca del copyright de la misma.</small>
+@@html:<small>@@La imágen del proyecto no es nuestra. Por favor refiere a la página de @@html:<a href="/libre-licenses">Licencias</a>@@ para leer acerca del copyright de la misma.@@html:</small>@@
 
 #+begin_quote
 Licencia: AGPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-<chip class="ok">Público en #+end_quote #+begin_quote @@html:<a href="https://codeberg.org/urutau-ltd/aile">Codeberg</a>@@</chip>
-#+end_quote
-#+begin_quote
-<chip class="info">Espejo en: #+end_quote #+begin_quote @@html:<a href="https://github.com/urutau-ltd/aile">GitHub</a>@@</chip>
+Desarrollo: @@html:<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/aile">Codeberg</a></chip>@@ @@html:<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/aile">GitHub</a></chip>@@
 #+end_quote
 
 Aile es una micro biblioteca para Go, escrita encima de ~net/http~, con una idea
@@ -88,13 +79,7 @@ Licencia: AGPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-<chip class="ok">Público en #+end_quote #+begin_quote @@html:<a href="https://codeberg.org/urutau-ltd/vexilo">Codeberg</a>@@</chip>
-#+end_quote
-#+begin_quote
-<chip class="info">Espejo en: #+end_quote #+begin_quote @@html:<a href="https://github.com/urutau-ltd/vexilo">GitHub</a>@@</chip>
+Desarrollo: @@html:<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/vexilo">Codeberg</a></chip>@@ @@html:<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/vexilo">GitHub</a></chip>@@
 #+end_quote
 
 Vexilo es una biblioteca de mecánicas para escribir aplicaciones web con ~aile~
@@ -119,13 +104,7 @@ Licencia: GPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-<chip class="ok">Público en #+end_quote #+begin_quote @@html:<a href="https://codeberg.org/urutau-ltd/forge-cli">Codeberg</a>@@</chip>
-#+end_quote
-#+begin_quote
-<chip class="info">Espejo en: #+end_quote #+begin_quote @@html:<a href="https://github.com/urutau-ltd/forge-cli">GitHub</a>@@</chip>
+Desarrollo: @@html:<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/forge-cli">Codeberg</a></chip>@@ @@html:<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/forge-cli">GitHub</a></chip>@@
 #+end_quote
 
 forge-cli es un cliente de línea de comandos para Forgejo, escrito en Zig. Lee
@@ -150,13 +129,7 @@ Licencia: AGPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-<chip class="ok">Público en #+end_quote #+begin_quote @@html:<a href="https://codeberg.org/urutau-ltd/vite-plugin-librejs">Codeberg</a>@@</chip>
-#+end_quote
-#+begin_quote
-<chip class="info">Espejo en: #+end_quote #+begin_quote @@html:<a href="https://github.com/urutau-ltd/vite-plugin-librejs">GitHub</a>@@</chip>
+Desarrollo: @@html:<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/vite-plugin-librejs">Codeberg</a></chip>@@ @@html:<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/vite-plugin-librejs">GitHub</a></chip>@@
 #+end_quote
 
 vite-plugin-librejs es un plugin de Vite que agrega la metadata de licencias que
@@ -181,13 +154,7 @@ Licencia: GPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-<chip class="ok">Público en #+end_quote #+begin_quote @@html:<a href="https://codeberg.org/urutau-ltd/bellbird">Codeberg</a>@@</chip>
-#+end_quote
-#+begin_quote
-<chip class="info">Espejo en: #+end_quote #+begin_quote @@html:<a href="https://github.com/urutau-ltd/bellbird">GitHub</a>@@</chip>
+Desarrollo: @@html:<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/bellbird">Codeberg</a></chip>@@ @@html:<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/bellbird">GitHub</a></chip>@@
 #+end_quote
 
 Bellbird es un proxy SOCKS5 que usa criptografía postcuántica, incluye un
@@ -197,7 +164,7 @@ resistir el análisis de tráfico. La idea está inspirada en ~DAITA~ de Mullvad
 La documentación viva de este proyecto ahora vive en su
 [[/wiki/bellbird/][wiki dedicada]].
 
----
+-------
 
 * Archivo
 
@@ -219,10 +186,7 @@ Licencia: AGPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-@@html:<chip class="bad">DESCONTINUADO</chip>@@
+Desarrollo: @@html:<chip class="bad">DESCONTINUADO</chip>@@
 #+end_quote
 
 Gavia fue una aplicación web de inventario y monitoreo de activos de
@@ -244,10 +208,7 @@ Licencia: GPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-@@html:<chip class="bad">DESCONTINUADO</chip>@@
+Desarrollo: @@html:<chip class="bad">DESCONTINUADO</chip>@@
 #+end_quote
 
 Este proyecto ha sido descontinuado. Tuta ahora permite usar extensiones de
@@ -256,7 +217,7 @@ Thunderbird para tener todos tus correos en un solo programa.
 En GNU Guix puedes instalar ~icedove~, compilar Thunderbird desde fuentes o
 instalar Thunderbird desde flatpak.
 
----
+-----
 
 * Guix MATE
 
@@ -273,14 +234,11 @@ Licencia: GPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-@@html:<chip class="bad">DESCONTINUADO</chip>@@
+Desarrollo: @@html:<chip class="bad">DESCONTINUADO</chip>@@
 #+end_quote
 
 Las contribuciones se prueban en Nyctibius y ahora contribuimos directamente con
 los paquetes en ~gnu/packages/mate.scm~ en la distribución GNU Guix, este canal
 ya no es necesario.
 
----
+-----

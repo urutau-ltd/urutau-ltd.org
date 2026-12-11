@@ -24,10 +24,9 @@ siendo el de la biblioteca estándar.
 Licencia: AGPLv3.0+
 #+end_quote
 
-#+begin_export html
-<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/aile">Codeberg</a></chip>
-<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/aile">GitHub</a></chip>
-#+end_export
+#+begin_quote
+Desarrollo: @@html:<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/aile">Codeberg</a></chip>@@ @@html:<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/aile">GitHub</a></chip>@@
+#+end_quote
 
 * Cuándo elegir Aile
 
@@ -71,7 +70,7 @@ $ go get -u codeberg.org/urutau-ltd/aile/v2
 El módulo declara Go 1.27. Si tu toolchain es anterior, la compilación falla
 antes de llegar a tu código.
 
-** Ejemplo mínimo
+* Ejemplo mínimo
 
 #+begin_src go
 package main
@@ -107,7 +106,7 @@ Con el servidor arriba, ~curl http://localhost:9001/ping~ responde ~ok~. El
 puerto por defecto es ~:9001~; puedes cambiarlo con ~aile.WithAddr(":8080")~ o
 con ~aile.WithConfig~.
 
-** Mapa de la documentación
+* Mapa de la documentación
 
 | Página                               | Qué vas a encontrar                                                      |
 |---+---|

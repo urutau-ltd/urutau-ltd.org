@@ -110,11 +110,5 @@ Licencia: AGPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-<chip class="ok">Público en #+end_quote #+begin_quote @@html:<a href="https://codeberg.org/urutau-ltd/vexilo">Codeberg</a>@@</chip>
-#+end_quote
-#+begin_quote
-<chip class="info">Espejo en: #+end_quote #+begin_quote @@html:<a href="https://github.com/urutau-ltd/vexilo">GitHub</a>@@</chip>
+Desarrollo: @@html:<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/vexilo">Codeberg</a></chip>@@ @@html:<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/vexilo">GitHub</a></chip>@@
 #+end_quote

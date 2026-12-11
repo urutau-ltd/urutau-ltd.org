@@ -103,13 +103,7 @@ Licencia: GPLv3.0+
 #+end_quote
 
 #+begin_quote
-Desarrollo:
-#+end_quote
-#+begin_quote
-<chip class="ok">Público en #+end_quote #+begin_quote @@html:<a href="https://codeberg.org/urutau-ltd/forge-cli">Codeberg</a>@@</chip>
-#+end_quote
-#+begin_quote
-<chip class="info">Espejo en: #+end_quote #+begin_quote @@html:<a href="https://github.com/urutau-ltd/forge-cli">GitHub</a>@@</chip>
+Desarrollo: @@html:<chip class="ok">Público en <a href="https://codeberg.org/urutau-ltd/forge-cli">Codeberg</a></chip>@@ @@html:<chip class="info">Espejo en: <a href="https://github.com/urutau-ltd/forge-cli">GitHub</a></chip>@@
 #+end_quote
 
 La versión documentada es la 0.1.2. El repositorio de Codeberg se describe como

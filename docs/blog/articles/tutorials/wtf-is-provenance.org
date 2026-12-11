@@ -257,13 +257,13 @@ MacOS y GNU/Linux al mismo tiempo. Al igual que puedes indicar las arquitecturas
 que sean soportadas por Go:
 
 #+begin_src yml
-* Para distintos sistemas operativos
+# Para distintos sistemas operativos
 goos:
     - windows # Mocosoft Windows
     - linux # GNU/Linux
     - darwin # MacOS
 
-* Para distintas arquitecturas
+# Para distintas arquitecturas
 goarch:
     - amd64
     - arm64
@@ -279,21 +279,21 @@ con el pipeline. Yo trabajaré en el mio dentro de la ruta
 ---
 name: SLSA Releaser
 
-* Queremos ejecutar este workflow solo cuando creemos un tag y lo empujemos a
-* GitHub. En teoría si Gitea es compatible, este workflow debería funcionar
-* correctamente.
+# Queremos ejecutar este workflow solo cuando creemos un tag y lo empujemos a
+# GitHub. En teoría si Gitea es compatible, este workflow debería funcionar
+# correctamente.
 #
-* Por ejemplo:
-* $ git tag v1.0.0
-* $ git push origin v1.0.0
+# Por ejemplo:
+# $ git tag v1.0.0
+# $ git push origin v1.0.0
 on:
     push:
         tags:
             - "v*"
 
-* Permisos de lectura laxos. Lo ideal es que los reduzcas de ser necesario
-* salvo que tengas plena confianza de que las Actions que invocarás más
-* adelante solo accederán a lo que les compete.
+# Permisos de lectura laxos. Lo ideal es que los reduzcas de ser necesario
+# salvo que tengas plena confianza de que las Actions que invocarás más
+# adelante solo accederán a lo que les compete.
 permissions: read-all
 
 jobs:
@@ -403,20 +403,20 @@ Usaremos las siguientes Actions de Red Hat:
 ---
 name: SLSA Docker Release
 
-* Similar al workflow anterior. Solo ejecutaremos este
-* archivo cuando hagamos push a un tag de git.
+# Similar al workflow anterior. Solo ejecutaremos este
+# archivo cuando hagamos push a un tag de git.
 #
-* De esta forma generaremos la atestación para los
-* binarios ejecutables y para la imágen OCI
+# De esta forma generaremos la atestación para los
+# binarios ejecutables y para la imágen OCI
 on:
     push:
         tags:
             - "v*"
 
-* Los permisos globales de este jobset podrían no ser los que buscas. Sin
-* embargo, creo que esto sigue el principio de "least-privilege" ya que,
-* las actions que vamos a usar necesitan interactuar con los paquetes
-* y con las atestaciones.
+# Los permisos globales de este jobset podrían no ser los que buscas. Sin
+# embargo, creo que esto sigue el principio de "least-privilege" ya que,
+# las actions que vamos a usar necesitan interactuar con los paquetes
+# y con las atestaciones.
 permissions:
     contents: read
     id-token: write
@@ -547,7 +547,7 @@ la especificación SLSA:
   builder esperado y no por una fuente externa.
 
 #+begin_src bash
-* Descargar el binario/imagen y el archivo *.intoto.jsonl
+# Descargar el binario/imagen y el archivo *.intoto.jsonl
 
 $ slsa-verifier verify-artifact \
 --provenance-path app-linux-amd64.intoto.jsonl \

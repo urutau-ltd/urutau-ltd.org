@@ -166,7 +166,7 @@ los módulos de TypeScript remotos que Deno nos permite utilizar. Puedes usar el
 siguiente ~Makefile~ como guía o consultar el código fuente de este proyecto:
 
 #+begin_src make
-* The location of the manifest file for this project
+# The location of the manifest file for this project
 DEV_ENV_MANIFEST="manifest.scm"
 
 USER_HOME = $${HOME}
@@ -206,18 +206,18 @@ nuestro comando para cargar el ~deno~ presente en nuestro directorio ~$HOME~
 funcionó correctamente:
 
 #+begin_src bash
-* Comprobemos si deno está en su última versión
+# Comprobemos si deno está en su última versión
 bash-5.2$ deno --version
 deno 2.5.4 (stable, release, x86_64-unknown-linux-gnu)
 v8 14.0.365.5-rusty
 typescript 5.9.2
 
-* El comando which no está instalado, pero podemos
-* usar command -v tranquilamente.
+# El comando which no está instalado, pero podemos
+# usar command -v tranquilamente.
 bash-5.2$ command -v deno
 /home/fplinux/.deno/bin/deno
 
-* Podemos observar que estamos en el directorio raíz de nuestro proyecto también
+# Podemos observar que estamos en el directorio raíz de nuestro proyecto también
 bash-5.2$ pwd
 /home/fplinux/src/urutau-ltd.org
 
@@ -232,7 +232,7 @@ Perfecto, ahora que puedes trabajar _en santa paz_ dentro del directorio de tu
 proyecto, puedes dirigirte al sitio de [[https://lume.land/][Lume]] y seguir las
 instrucciones de configuración de su sitio.
 
-** Creando un "fallback" con Podman
+* Creando un "fallback" con Podman
 
 Toda la tecnología puede fallar y, aunque Guix es una obra de arte a nivel de
 ingeniería, es posible que una actualización o un error de nuestra parte pueda
@@ -242,7 +242,7 @@ utilizando ~podman~ en su lugar. Puedes usar nuestro ~Dockerfile~ para tomar
 inspiración (o hacer el tuyo desde cero):
 
 #+begin_src dockerfile
-* === BUILD STAGE ===
+# === BUILD STAGE ===
 FROM docker.io/denoland/deno:alpine-2.5.4
 
 
@@ -315,14 +315,8 @@ const site: Site = lume({
 
 #+begin_quote
 [!NOTE]
-#+end_quote
-#+begin_quote
 Este fragmento corresponde al flujo anterior. En el repositorio actual el
-#+end_quote
-#+begin_quote
 objetivo ~oci-build~ fue reemplazado por ~oci-run~; consulta el ~Makefile~
-#+end_quote
-#+begin_quote
 vigente.
 #+end_quote
 
@@ -333,7 +327,7 @@ $ make image && make oci-build
 ==> [LUME/PODMAN]: Building podman image...
 podman build -t sl.urutau-ltd.org/urutau-ltd/builder:latest .
 STEP 1/15: FROM docker.io/denoland/deno:alpine-2.5.4
-* [Salida recortada ...]
+# [Salida recortada ...]
 Successfully tagged sl.urutau-ltd.org/urutau-ltd/builder:latest
 bf87c92bcace73dbc81f61c46b048205e97b3d6d8fd5aa54f26e6b5e445abc22
 ==> [LUME/PODMAN]: Finished building podman image!
@@ -342,7 +336,7 @@ podman run --rm --name="builder" -v ./src:/srv/src -v ./output/:/srv/output sl.u
 ==> [LUME/DEV]: Building lume site...
 Task build deno task lume
 Task lume deno run -P=lume lume/cli.ts
-* [Salida recortada ...]
+# [Salida recortada ...]
 🍾 Site built into ./output
   38 files generated in 7.28 seconds
 ==> [LUME/DEV]: Finished building lume site...
@@ -363,4 +357,4 @@ Podrías explorar la cantidad de opciones que tiene la herramienta y pensar en
 nuevas soluciones para que lleguen más usuarios a Guix. Nos vemos luego, espero
 hayas disfrutado leyendo este artículo :)
 
-** Fin.
+* Fin.

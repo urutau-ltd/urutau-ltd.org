@@ -1,6 +1,6 @@
 #+title: Defensa contra el espionaje impulsado por IA
 #+description: Creando un proxy SOCKS5 pensado para la era de la criptografía postcuántica.
-#+sample: "Hace poco hice público el código de bellbird, un proxy SOCKS5 con resistencia
+#+sample: Hace poco hice público el código de bellbird, un proxy SOCKS5 con resistencia al analisis de tráfico con IA. Te enseño porque tú deberías hacer algo parecido
 #+date: 2026-04-17
 #+author: FuncProgLinux
 #+keywords: Dev, Go, Guix, SecOps, Security, Privacy
@@ -307,7 +307,7 @@ ML-KEM:   mlkem_ct, mlkem_ss = ML-KEM-768.Encapsulate(relay_mlkem_pub)
 X25519:   x25519_ss = X25519(client_kem_eph_priv, relay_static_x25519_pub)
 kem_auth_secret = HKDF-SHA256(mlkem_ss || x25519_ss, info="bellbird-v1")
 
-* Etapa 2: secreto efímero adicional para forward secrecy
+# Etapa 2: secreto efímero adicional para forward secrecy
 fs_ss = X25519(client_fs_eph_priv, relay_fs_eph_pub)
 session_root = HKDF-SHA256(kem_auth_secret || fs_ss, info="bellbird-v2 session-root")
 #+end_src
@@ -448,16 +448,16 @@ túnel PQC. El 99% de los casos de uso son ~CONNECT~ de todas formas.
 El "wire" format del handshake completo, con bytes reales:
 
 #+begin_src text
-* Greeting (cliente → relay)
+# Greeting (cliente → relay)
 05          ; VER = 5
 01          ; NMETHODS = 1
 00          ; METHOD = NO AUTHENTICATION REQUIRED
 
-* Method selection (relay → cliente)
+# Method selection (relay → cliente)
 05          ; VER = 5
 00          ; METHOD aceptado = NO AUTH
 
-* Request (cliente → relay)
+# Request (cliente → relay)
 05          ; VER = 5
 01          ; CMD = CONNECT
 00          ; RSV
@@ -466,7 +466,7 @@ El "wire" format del handshake completo, con bytes reales:
 6578616d706c652e636f6d  ; "example.com"
 01 bb       ; PORT = 443 (big-endian)
 
-* Reply (relay → cliente)
+# Reply (relay → cliente)
 05 00 00 01 ; VER REP=success RSV ATYP=IPv4
 00 00 00 00 ; BND.ADDR (no usado por bellbird)
 00 00       ; BND.PORT  (no usado por bellbird)
@@ -582,10 +582,10 @@ específicamente para aumentar el costo operacional de forma significativa.
 
 #+begin_src bash
 $ bellbird keygen --out relay
-* -> relay.pub (Entrega esto a tus clientes)
-* -> relay.key (Debe estar bien protegida)
+# -> relay.pub (Entrega esto a tus clientes)
+# -> relay.key (Debe estar bien protegida)
 
-* opcional pero recomendado
+# opcional pero recomendado
 $ printf '%s\n' 'reemplaza-esto-por-un-secreto-largo' > relay.token
 $ chmod 600 relay.token
 

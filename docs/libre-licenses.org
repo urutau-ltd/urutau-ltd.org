@@ -49,12 +49,8 @@ Este sitio web utiliza la siguiente matriz de tecnologías:
 | ~jsr:@funcproglinux/markdown-it-toc-revived~ | GNU AGPLv3+               |
 
 #+begin_quote
-*El [[https://dev.perl.org/licenses/][sitio web de Perl]] dice "either version
-#+end_quote
-#+begin_quote
+@@html:*@@El [[https://dev.perl.org/licenses/][sitio web de Perl]] dice "either version
 1, or (at your option) any later version". Se utiliza la versión posterior
-#+end_quote
-#+begin_quote
 *GPLv3+* para los _'scripts'_ de este sitio."
 #+end_quote
 
@@ -79,8 +75,6 @@ _Nyctibius Griseus_ con la descripción:
 
 #+begin_quote
 Nyctibius griseus en la Reserva para Parque Nacional San Rafael / Tekoha
-#+end_quote
-#+begin_quote
 Guasu, Paraguay. (octubre 2018)
 #+end_quote
 
@@ -89,7 +83,7 @@ la licencia
 [[https://creativecommons.org/licenses/by-sa/4.0/deed.en][Creative Commons Attribution-Share Alike 4.0
 International]]
 
-** aile.png
+* aile.png
 
 AVISO DE PROPIEDAD INTELECTUAL
 

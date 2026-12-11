@@ -219,10 +219,10 @@ $ forge-cli pr-create urutau-ltd/aile "Arregla el README" \
 Como casi todo sale en JSON, se puede filtrar:
 
 #+begin_src bash
-* Títulos de issues abiertos
+# Títulos de issues abiertos
 $ forge-cli issue-search urutau-ltd/aile --state open | jq -r '.[].title'
 
-* Número y título de los pull requests
+# Número y título de los pull requests
 $ forge-cli pr-view urutau-ltd/aile 7 | jq '{number, title, state}'
 #+end_src
 

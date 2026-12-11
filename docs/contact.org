@@ -46,7 +46,7 @@ capaces de reconstruir fragmentos locales o de ejecutar pequeños scripts.
 </div>
 #+end_export
 
-** Sin JavaScript
+* Sin JavaScript
 
 Si prefieres no ejecutar JavaScript, puedes reconstruir el desafío de forma
 manual con el prefijo ~u2.17.~ y los fragmentos en el orden indicado, luego

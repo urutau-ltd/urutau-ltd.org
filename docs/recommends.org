@@ -6,8 +6,6 @@
 
 #+begin_quote
 Esta página *no* es un espacio de publicidad. Las recomendaciones que se
-#+end_quote
-#+begin_quote
 muestran aquí son a nivel personal.
 #+end_quote
 
@@ -142,7 +140,7 @@ Aquí hay otros recursos en el internet que podrían interesarte:
 
 - [[https://distrowatch.com/][Distrowatch]]: Tracker de distribuciones Linux
 
-** Herramientas
+* Herramientas
 
 - [[https://crontab.guru/][Contrab Guru]]: Editor de crontab visual
 - [[https://regex101.com/][Regex101]]: Editor y probador de expresiones regulares

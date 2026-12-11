@@ -1,6 +1,7 @@
 #+title: Contenido no encontrado
 
 
+#+begin_export html
 <!--
     TODO:
     - Move this into a JSX layout until lume
@@ -11,6 +12,7 @@
     FIXME:
     - Using the normal layout might cause unexpected look & feel
     -->
+#+end_export
 
 * Vaya, parece que estás perdid@
 
@@ -20,12 +22,9 @@
 
 #+begin_quote
 La página o el recurso que estás buscando en este sitio cambió de dirección,
-#+end_quote
-#+begin_quote
 fue eliminado o no tienes permiso para verlo.
-#+end_quote
-#+begin_quote
-> Si crees que se trata de un error, lo sentimos, no lo es.
+
+Si crees que se trata de un error, lo sentimos, no lo es.
 #+end_quote
 
-** Vuelve a [[/][casa]] hij@, vivirás más tiempo.
+* Vuelve a [[/][casa]] hij@, vivirás más tiempo.
