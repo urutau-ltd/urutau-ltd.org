@@ -455,7 +455,30 @@ writePublic(
  * use.
  */
 const labels = tryReadPublic("assets/about/javascript.html");
-if (labels) writePublic("jslicense/index.html", labels);
+if (labels) {
+    // The plugin writes a fragment for its own outDir; serve it as a page with
+    // absolute links, the way v1's LibreJS table did.
+    const table = labels.match(/<table[\s\S]*?<\/table>/)?.[0] ?? "";
+    const fixed = table
+        .replaceAll('href="../site.js"', 'href="/assets/site.js"')
+        .replaceAll(
+            "<td></td>",
+            '<td><a href="/assets/site.js">Source</a></td>',
+        )
+        .replaceAll(
+            '<td><a href="https://www.gnu.org/licenses/agpl-3.0.html">',
+            '<td><a rel="license" href="https://www.gnu.org/licenses/agpl-3.0.html">',
+        );
+    writePublic(
+        "jslicense/index.html",
+        page(
+            "Licencias de JavaScript",
+            "Tabla de licencias que GNU LibreJS usa para verificar los scripts de este sitio.",
+            "/jslicense/",
+            fixed,
+        ),
+    );
+}
 
 /** Legacy `/wiki/projects/<name>/` aliases kept from the Lume build. */
 for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {

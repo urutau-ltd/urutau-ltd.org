@@ -17,10 +17,6 @@ const TYPES: Record<string, string> = {
 };
 const resolve = (p: string): string | undefined => {
     const clean = p.replace(/^\/+|\/+$/g, "");
-    // LibreJS table lives in the built assets; `/jslicense/` is its public URL.
-    if (clean === "jslicense") {
-        return `${ROOT}/assets/about/javascript.html`;
-    }
     for (
         const candidate of [
             `${ROOT}/${clean}`,
