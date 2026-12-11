@@ -32,14 +32,13 @@ use Pod::Usage;
 use MIME::Base64 qw(encode_base64 decode_base64);
 use POSIX qw(strftime);
 
-use Readonly;
-Readonly::Scalar my $DEFAULT_ENV_VAR => 'GENMAIL_TARGET';
-Readonly::Scalar my $CONTACT_PROMPT => 'Desafío de Contacto';
-Readonly::Scalar my $DECODE_PROMPT => 'Prueba de decoding';
-Readonly::Scalar my $VERIFY_PROMPT => 'Verificacion exitosa';
-Readonly::Scalar my $TIMESTAMP_FORMAT => '%Y-%m-%d %H:%M:%S';
-Readonly::Scalar my $CONTACT_CHALLENGE_PREFIX => 'u2';
-Readonly::Scalar my $CONTACT_MASK_SEED => 'Urutau::Contact::v2';
+my $DEFAULT_ENV_VAR = 'GENMAIL_TARGET';
+my $CONTACT_PROMPT = 'Desafío de Contacto';
+my $DECODE_PROMPT = 'Prueba de decoding';
+my $VERIFY_PROMPT = 'Verificacion exitosa';
+my $TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S';
+my $CONTACT_CHALLENGE_PREFIX = 'u2';
+my $CONTACT_MASK_SEED = 'Urutau::Contact::v2';
 
 my @V2_REORDER = (1, 3, 0, 2);
 my @V2_RESTORE = (2, 0, 3, 1);

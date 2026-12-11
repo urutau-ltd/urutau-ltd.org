@@ -86,11 +86,10 @@ my @FRONTMATTER_ORDER = qw(
   lastmod
 );
 
-use Readonly;
 
-Readonly::Scalar my $DEFAULT_AUTHOR      => 'FuncProgLinux';
-Readonly::Scalar my $DEFAULT_DESCRIPTION => 'Este artículo está en redacción temprana.';
-Readonly::Scalar my $DEFAULT_TRASH_DIR   => '.nyc-trash';
+my $DEFAULT_AUTHOR = 'FuncProgLinux';
+my $DEFAULT_DESCRIPTION = 'Este artículo está en redacción temprana.';
+my $DEFAULT_TRASH_DIR = '.nyc-trash';
 
 exit main(@ARGV);
 

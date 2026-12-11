@@ -29,15 +29,13 @@ FROM docker.io/denoland/deno:alpine-2.9.8
 
 WORKDIR /srv
 
-ENV DENO_DIR=/deno-dir
 ENV URUTAU_PORT=8000
 
 COPY --from=builder /srv/public ./public
 COPY --from=builder /srv/server.ts .
 COPY --from=builder /srv/deno.json .
-COPY --from=builder /deno-dir /deno-dir
 
-RUN chown -R deno:deno /srv /deno-dir
+RUN chown -R deno:deno /srv
 
 USER deno
 
