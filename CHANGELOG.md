@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## v2.0.0-rain-dances
+
+- Replace Lume with an Org publisher: `site.el` exports `docs/**/*.org`, and
+  `scripts/site.ts`/`scripts/publish.ts` build the shared page layout and
+  generate archives, tags, authors, feeds, sitemap, search index and OG cards
+- Build the client with Vite 8 through Deno, keeping
+  `@urutau-ltd/vite-plugin-librejs` vendored under `lib/librejs`
+- Serve the tree with `server.ts`: canonical trailing slashes, conditional
+  redirects, gzip and correct content types for RSS and XML
+- Self-host four variable font files (Lora and Intel One Mono) instead of 22
+  unicode-range subsets, with no remote font, stylesheet or script
+- Search the full text of every page, generated archives included, with accent
+  folding, prefix matching, light Spanish stemming and `<mark>` excerpts
+- Add a light/dark toggle that works with missing.css `.-dark-theme`, storing
+  the choice and applying it before first paint
+- Improve narrow and e-ink reading: stacked sidebar, 44 px tap targets, capped
+  measure, code and tables that scroll inside their blocks
+- Generate the wiki index, sort project pages, and restore the two-column wiki
+  layout with breadcrumbs, project navigation and page counts
+- Port the content checker: `bin/nyc.scm` checks the Org sources and
+  `tests/nyc-test.scm` covers it with Veritas; `make build` publishes before
+  bundling assets
+- Highlight code at build time, validate published HTML for conversion
+  artefacts, and serve the LibreJS table as a real page
+
 ## v1.5.2-first-light
 
 - Expand the wiki with documentation for Aile, Bellbird, Vexilo, forge-cli and
