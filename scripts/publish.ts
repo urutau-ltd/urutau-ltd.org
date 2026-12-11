@@ -6,8 +6,9 @@
  * One pass, in file order: every step reads what the previous step wrote, so no
  * step can be reordered without breaking the copies under `/posts/`.
  */
-import { highlightHtml } from "./highlight.ts";
+import { buildIndex, indexJson } from "./search.ts";
 import { generateOg } from "./og.ts";
+import { highlightHtml } from "./highlight.ts";
 import { latestLastmod, sitemap, type SitemapEntry } from "./sitemap.ts";
 import {
     anchorHeadings,
@@ -393,16 +394,7 @@ writePublic(
     }),
 );
 
-writePublic(
-    "search.json",
-    JSON.stringify(
-        all.map((d) => ({
-            title: d.title,
-            url: d.url,
-            description: d.description,
-        })),
-    ),
-);
+writePublic("search.json", indexJson(buildIndex(all, tryReadPublic)));
 
 /**
  * The plugin emits the LibreJS table into the built assets. Mirror it to
