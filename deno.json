@@ -32,8 +32,8 @@
         },
         "fonts": {
             "read": ["."],
-            "write": ["assets", "src/public/fonts"],
-            "net": ["urutau-ltd.org:443"]
+            "write": ["assets", "src/public/fonts", "public/fonts"],
+            "net": ["fonts.googleapis.com:443", "fonts.gstatic.com:443"]
         }
     },
     "nodeModulesDir": "manual",
