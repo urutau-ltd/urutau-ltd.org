@@ -14,9 +14,18 @@
         ".yml",
         ".yaml"
       ]
+    },
+      "sift": {
+          "command": ["sift" "format" "$FILE"],
+          "extensions": [".scm", ".el"]
+      },
+  },
+  "lsp": {
+    "sift": {
+      "command": ["sift"],
+        "extensions": [".scm", ".ss", ".sld", ".el"]
     }
   },
-  "lsp": true,
   "permissions": [
     { "action": "*", "resource": "*", "effect": "ask" },
     // DON'T GO OUTSIDE THE PROJECT!
