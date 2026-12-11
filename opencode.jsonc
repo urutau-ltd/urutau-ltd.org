@@ -19,10 +19,6 @@
     "lsp": true,
     "permissions": [
         { "action": "*", "resource": "*", "effect": "ask" },
-        /* Given our generation policy it makes more sense to pair up with the
-           robot instead of allowing it to edit the source for us. It also
-           saves tokens which not many people can afford wasting. */
-        { "action": "edit", "resource": "*", "effect": "deny" },
         // DON'T GO OUTSIDE THE PROJECT!
         { "action": "external_directory", "resource": "*", "effect": "deny" },
         /* Robots sometimes excel being asshats and attempt to read
