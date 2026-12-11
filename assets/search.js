@@ -34,13 +34,53 @@ export const fold = (value) =>
     value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /**
+ * A light Spanish stemmer for the query side only. The matcher compares word
+ * prefixes, so trimming "corriendo"/"correr" down to "corr" is enough for both
+ * to meet, without changing the indexed text or the excerpt.
+ *
+ * @param {string} word
+ * @returns {string}
+ */
+export const stem = (word) => {
+    if (word.length <= 4) return word;
+    const suffixes = [
+        "amientos",
+        "imientos",
+        "aciones",
+        "uciones",
+        "mente",
+        "iendo",
+        "ando",
+        "aron",
+        "ieron",
+        "aban",
+        "ar",
+        "er",
+        "ir",
+        "as",
+        "es",
+        "os",
+        "s",
+    ];
+    for (const suffix of suffixes) {
+        if (
+            word.endsWith(suffix) &&
+            word.length - suffix.length >= 3
+        ) {
+            return word.slice(0, -suffix.length);
+        }
+    }
+    return word;
+};
+
+/**
  * @param {string} query
  * @returns {string[]}
  */
 const terms = (query) => {
     const seen = new Set();
     for (const term of fold(query).split(/[^\p{L}\p{N}]+/u)) {
-        if (term) seen.add(term);
+        if (term) seen.add(stem(term));
     }
     return [...seen].slice(0, MAX_TERMS);
 };
