@@ -392,6 +392,30 @@ export const fixLinks = (html: string): string =>
         // ox-html turns prose `...` into an ellipsis entity; v1 kept three dots.
         .replaceAll("&hellip;", "...");
 
+/**
+ * Every table gets an accessible name from the closest heading above it; no
+ * page ships a bare `<table>` to a screen reader.
+ */
+export const labelTables = (html: string): string => {
+    const headings = [...html.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/g)]
+        .map((match) => ({
+            at: match.index ?? 0,
+            text: match[1].replace(/<[^>]+>/g, "").replace(/^§\s*/, "")
+                .trim(),
+        }));
+    return html.replace(
+        /<table\b([^>]*)>/g,
+        (match: string, attrs: string, offset: number) => {
+            if (/aria-label=/.test(match)) return match;
+            const before = headings.filter((heading) => heading.at < offset);
+            const label = before.length > 0
+                ? before[before.length - 1].text
+                : "Tabla";
+            return `<table aria-label="${esc(label)}"${attrs}>`;
+        },
+    );
+};
+
 export const textWords = (html: string): number =>
     html.replace(/<[^>]+>/g, " ").split(/\s+/).filter((w) =>
         /[\p{L}\p{N}]/u.test(w)

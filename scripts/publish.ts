@@ -21,6 +21,7 @@ import {
     fixLinks,
     groupBy,
     isPost,
+    labelTables,
     linkList,
     orgFiles,
     orgTitle,
@@ -101,7 +102,7 @@ for (const d of all) {
     }
     // Anchors run before the chrome: the sidebar contains `<h2>` inside a class
     // attribute, which the heading regex would otherwise rewrite.
-    html = highlightHtml(
+    html = labelTables(highlightHtml(
         injectToc(anchorHeadings(html))
             .replace(
                 /<pre class="src src-([^"]+)"><code>/g,
@@ -111,7 +112,7 @@ for (const d of all) {
                 /<pre class="example">([\s\S]*?)<\/pre>/g,
                 '<pre><code class="language-text">$1</code></pre>',
             ),
-    );
+    ));
     writePublic(
         file,
         wrap(html, {
@@ -172,12 +173,12 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
                 .replace(/<\/body>[\s\S]*/, "")
                 .replace("</h1>", `</h1><p>${esc(p.doc.description)}</p>`),
         );
-        const content = highlightHtml(
+        const content = labelTables(highlightHtml(
             anchorHeadings(inner, 2).replace(
                 /<pre class="src src-([^"]+)"><code>/g,
                 '<pre><code class="language-$1">',
             ),
-        );
+        ));
         const body =
             `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/projects/${project.name}/">${name}</a></li><li><span aria-current="page">${p.doc.title}</span></li></ol></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${content}</article><aside class="flex-grow:1" aria-label="Páginas del proyecto"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><nav aria-label="Navegación del proyecto"><ul>${links}</ul></nav></div></aside></section>`;
         writePublic(
@@ -201,8 +202,8 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
 }
 
 /** `/wiki/` index: one card per project, as v1 generated from its data files. */
-const projectCards = wikiProjects.map((p) =>
-    `<article class="box flex-grow:1"><h2><a href="/wiki/projects/${p.slug}/">${p.display}</a></h2><p><strong>${p.pages.length} páginas</strong></p><p>${
+const projectCards = wikiProjects.map((p, index) =>
+    `<article class="box flex-grow:1" aria-labelledby="project-${index}"><h2 id="project-${index}"><a href="/wiki/projects/${p.slug}/">${p.display}</a></h2><p><strong>${p.pages.length} páginas</strong></p><p>${
         esc(p.description)
     }</p><ul class="list-of-links">${
         p.pages.map((page) =>
@@ -228,7 +229,7 @@ for (const d of posts) {
     const source = `blog/articles/${type}/${name}.html`;
     const raw = tryReadPublic(source);
     if (!raw) continue;
-    const html = highlightHtml(
+    const html = labelTables(highlightHtml(
         injectToc(
             anchorHeadings(
                 fixLinks(wrapPost(raw, {
@@ -248,8 +249,8 @@ for (const d of posts) {
                 /<pre class="example">([\s\S]*?)<\/pre>/g,
                 '<pre><code class="language-text">$1</code></pre>',
             ),
-    );
-    // v1's readingInfo numbers, frozen at conversion time (see scripts/reading-time.ts).
+    ));
+    // v1's readingInfo numbers, frozen at conversion time (see docs/).
     const words = d.readingWords;
     const minutes = d.readingMinutes || Math.max(1, Math.ceil(words / 275));
     const tags = d.tags.map((t) =>
