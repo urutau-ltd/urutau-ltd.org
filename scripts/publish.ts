@@ -6,6 +6,7 @@
  * One pass, in file order: every step reads what the previous step wrote, so no
  * step can be reordered without breaking the copies under `/posts/`.
  */
+import { highlightHtml } from "./highlight.ts";
 import {
     anchorHeadings,
     barePage,
@@ -122,10 +123,14 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
             .replace(/[\s\S]*<body[^>]*>/, "")
             .replace(/<\/body>[\s\S]*/, "")
             .replace("</h1>", `</h1><p>${esc(p.doc.description)}</p>`);
+        const content = highlightHtml(
+            anchorHeadings(inner, 2).replace(
+                /<pre class="src src-([^"]+)"><code>/g,
+                '<pre><code class="language-$1">',
+            ),
+        );
         const body =
-            `<nav aria-label="Breadcrumb"><p><a href="/wiki/">Wiki</a> / <a href="/wiki/projects/${project.name}/">${name}</a> / <span>${p.doc.title}</span></p></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${
-                anchorHeadings(inner, 2)
-            }</article><aside class="flex-grow:1"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><ul>${links}</ul></div></aside></section>`;
+            `<nav aria-label="Breadcrumb"><p><a href="/wiki/">Wiki</a> / <a href="/wiki/projects/${project.name}/">${name}</a> / <span>${p.doc.title}</span></p></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${content}</article><aside class="flex-grow:1"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><ul>${links}</ul></div></aside></section>`;
         writePublic(
             file,
             injectToc(page(p.doc.title, p.doc.description, p.doc.url, body)),
@@ -139,22 +144,24 @@ for (const d of posts) {
     const source = `blog/articles/${type}/${name}.html`;
     const raw = tryReadPublic(source);
     if (!raw) continue;
-    const html = injectToc(
-        anchorHeadings(wrapPost(raw, {
-            title: d.title,
-            description: d.description,
-            url: d.url,
-            type: "article",
-        })),
-    )
-        .replace(
-            /<pre class="src src-([^"]+)"><code>/g,
-            '<pre><code class="language-$1">',
+    const html = highlightHtml(
+        injectToc(
+            anchorHeadings(wrapPost(raw, {
+                title: d.title,
+                description: d.description,
+                url: d.url,
+                type: "article",
+            })),
         )
-        .replace(
-            /<pre class="example">([\s\S]*?)<\/pre>/g,
-            '<pre><code class="language-text">$1</code></pre>',
-        );
+            .replace(
+                /<pre class="src src-([^"]+)"><code>/g,
+                '<pre><code class="language-$1">',
+            )
+            .replace(
+                /<pre class="example">([\s\S]*?)<\/pre>/g,
+                '<pre><code class="language-text">$1</code></pre>',
+            ),
+    );
     // v1's readingInfo numbers, frozen at conversion time (see scripts/reading-time.ts).
     const words = d.readingWords;
     const minutes = d.readingMinutes || Math.max(1, Math.ceil(words / 275));
