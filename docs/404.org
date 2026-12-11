@@ -1,0 +1,31 @@
+#+title: Contenido no encontrado
+
+
+<!--
+    TODO:
+    - Move this into a JSX layout until lume
+      understands that 404.tsx shouldn't render an empty page.
+      Or until we find a way "to-not-ask" lume if it wants to
+      render things our way.
+
+    FIXME:
+    - Using the normal layout might cause unexpected look & feel
+    -->
+
+* Vaya, parece que estás perdid@
+
+#+begin_export html
+ <figure class="container" align="center"> <img class="urutau-404" src="/img/404.jpg" loading="lazy"/> <figcaption> Nyctibius Griseus. Esta ave, perteneciente a la familia Nyctibiidae es territorial, solitaria. Suele anidar en los rincones de las ramas o los troncos rotos de los árboles. </figcaption> </figure>
+#+end_export
+
+#+begin_quote
+La página o el recurso que estás buscando en este sitio cambió de dirección,
+#+end_quote
+#+begin_quote
+fue eliminado o no tienes permiso para verlo.
+#+end_quote
+#+begin_quote
+> Si crees que se trata de un error, lo sentimos, no lo es.
+#+end_quote
+
+** Vuelve a [[/][casa]] hij@, vivirás más tiempo.

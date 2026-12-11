@@ -1,0 +1,135 @@
+#+title: Aile v2.0.0
+#+description: Notas de la versión 2.0.0 de la biblioteca Aile para servidores web.
+#+sample: Aquí puedes leer las novedades que hemos incorporado a `codeberg.org/urutau-ltd/aile`.
+#+date: 2026-03-24
+#+author: FuncProgLinux
+#+keywords: Dev, GNU, Go, Guix, Libs, Noticias
+
+
+#+begin_export html
+ <figure> <img style="height: 150px; width: 150px; padding: 10px; border-radius: 50%;" src="/img/aile.png" alt="Ilustración usada para representar el proyecto Aile"/> <figcaption> <small>La imágen del proyecto no es nuestra. Por favor refiere a la página de <a href="/libre-licenses">Licencias</a> para leer acerca del copyright de la misma.</small> </figcaption> </figure>
+#+end_export
+
+#+begin_export html
+<details> <summary>Índice:</summary> <!--TOC--> </details>
+#+end_export
+
+La última versión de [[https://codeberg.org/urutau-ltd/aile][~aile~]], la ~v2.0.0~
+por fin está lista para ser publicada en los paquetes de Go. Es un cambio de
+versión mayor, por lo que, necesitarás una rama ~staging~ o similar donde probar
+la compatibilidad con tus programas antes de actualizar la biblioteca.
+
+* Instalación
+
+Para instalar la última versión de ~aile~ ejecuta el siguiente comando en la
+raíz del proyecto donde estarás trabajando:
+
+#+begin_src bash
+$ go get -u codeberg.org/urutau-ltd/aile/v2
+#+end_src
+
+
+Vamos a ver un listado de cambios introducidos en esta nueva versión.
+
+* GNU/GUIX es ahora ciudadano de primera clase
+
+~aile~ ahora maneja un flujo de trabajo de desarrollo 100% adaptado a GNU Guix.
+Si deseas contribuir se espera que tengas instalado el gestor de paquetes
+[[https://guix.gnu.org][guix]] ya sea en tu distribución GNU/Linux favorita o en
+la forma de Guix System.
+
+Para crear un entorno de desarrollo puedes ejecutar:
+
+#+begin_src bash
+$ make guix-env
+#+end_src
+
+
+Si deseas probar si la biblioteca compila y es distribuible de forma
+reproducible, puedes ejecutar:
+
+#+begin_src bash
+$ make guix-test
+#+end_src
+
+
+Todo el desarrollo se lleva bajo la última versión de Go que esté disponible en
+Guix. Por lo que la última versión de Go podría tardar uno o dos meses en
+actualizarse a la misma disponible en [[https://go.dev/][Go]].
+
+El flujo de trabajo para desarrollo lo puedes encontrar en el repositorio de la
+herramienta.
+
+* Rutas de importación
+
+La biblioteca ahora tiene una ruta de importación nueva, deberás actualizar la
+cadena de ~import~ en tu proyecto de Go. Todos los imports mantienen el mismo
+patrón por lo que, puedes actualizar de manera trivial con ~sed~ o ~awk~ si te
+lo propones.
+
+#+begin_src go
+import "codeberg.org/urutau-ltd/aile/v2"
+
+// Lo mismo para módulos extras
+import requestid "codeberg.org/urutau-ltd/aile/v2/x/request_id"
+import secureheaders "codeberg.org/urutau-ltd/aile/v2/x/secure_headers"
+#+end_src
+
+
+* Se eliminaron los handlers con patrones "en crudo".
+
+El API que exponía ~App.Handle~ y ~App.HandleFunc~ se ha eliminado de esta
+versión de la biblioteca:
+
+#+begin_src go
+// v1.x
+app.HandleFunc("GET /users/{id}", getUser)
+app.HandleFunc("POST /users", createUser)
+
+// v2.x
+app.GET("/users/{id}", getUser)
+app.POST("/users", createUser)
+#+end_src
+
+
+Esto hace explícita la declaración de rutas, es compatible con los patrones
+soportados por ~net/http~ -> ~http.ServeMux~.
+
+* Helper de estáticos
+
+Si lo necesitas, la ~v2.0.0~ de Aile ahora tiene un helper para que puedas
+servir archivos estáticos, sea de un directorio local o de un ~embed.FS~:
+
+#+begin_src go
+if err := app.Static("/assets", assetsFS); err != nil {
+	log.Fatal(err)
+}
+#+end_src
+
+
+Para mantener la compatiblidad, si no deseas usar ~App~, puedes usar el handler
+de forma independiente:
+
+#+begin_src go
+h, err := aile.StaticHandler("/assets/", assetsFS)
+#+end_src
+
+
+Ambas utilidades son wrappers alrededor de ~http.FileServerFS~ y
+~http.StripPrefix~
+
+* Errores solucionados
+
+Algunos errores presentes en la ~v1.X~ fueron corregidos en la ~v.2.0.0~:
+
+- ~Serve~ y ~Run~ ahora se comportan de forma adecuada al hacer un ~shutdown~
+  agraciado del servidor
+- ~Serve~ cierra el listener si los hooks de inicio fallan
+- ~x/combine~ tenía un fallo donde el middleware se perdía
+- ~x/compress~ ahora funciona correctamente
+
+Pronto estaremos compartiendo una publicación como puedes hacer un stack
+sencillo con ~aile~ y otras herramientas para crear aplicaciones web fullstack,
+todo de una forma minimalista y veloz.
+
+¡Gracias por leer el blog de Urutaú Limited! 🖤🦉

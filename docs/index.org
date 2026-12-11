@@ -1,0 +1,9 @@
+#+title: ¡Bienvenid@!
+#+description: Portada de Urutaú Limited.
+Este sitio web es un espacio personal donde recopilaré diversos tipos de información, externa y propia.
+
+Consulta las [[/blog/][publicaciones del blog]] y la [[/wiki/][wiki]].
+
+#+begin_export html
+<div id="search"></div>
+#+end_export
