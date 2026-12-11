@@ -181,20 +181,23 @@ const metas = (
     description: string,
     url: string,
     type = "website",
-): string =>
-    `<title>${esc(title)}</title><meta name="title" content="${
+): string => {
+    // v1 fell back to this sentence for pages without a description.
+    const desc = description || "Una instalación perdida en tu oído";
+    return `<title>${esc(title)}</title><meta name="title" content="${
         esc(title)
     }"><meta name="robots" content="index, follow"><meta name="language" content="Spanish"><meta name="description" content="${
-        esc(description)
+        esc(desc)
     }"><meta property="og:type" content="${type}"><meta property="og:locale" content="es"><meta property="og:site_name" content="Urutaú Limited"><meta property="og:title" content="${
         esc(title)
     }"><meta property="og:description" content="${
-        esc(description)
+        esc(desc)
     }"><meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${
         ogImage(url)
     }"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${
         ogImage(url)
     }">`;
+};
 
 const schema = (title: string, description: string, url: string): string =>
     `<script type="application/ld+json">${
@@ -341,9 +344,10 @@ export const anchorHeadings = (html: string, from = 1): string =>
         (_match, level: string, inner: string) => {
             const text = inner.trim();
             const plain = text.replace(/<[^>]+>/g, "").trim();
+            // markdown-it-anchor's slugify: lowercase, spaces to hyphens, then
+            // percent-encode everything else, punctuation included.
             const id = encodeURIComponent(
-                plain.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "")
-                    .replace(/\s+/g, "-"),
+                plain.trim().toLowerCase().replace(/\s+/g, "-"),
             );
             return `<h${level} id="${id}" tabindex="-1"><a class="text-decoration-none" href="#${id}">§</a> ${text}</h${level}>`;
         },
@@ -384,7 +388,9 @@ export const fixLinks = (html: string): string =>
     html.replaceAll('href="file:///', 'href="/').replaceAll(
         'src="file:///',
         'src="/',
-    );
+    )
+        // ox-html turns prose `...` into an ellipsis entity; v1 kept three dots.
+        .replaceAll("&hellip;", "...");
 
 export const textWords = (html: string): number =>
     html.replace(/<[^>]+>/g, " ").split(/\s+/).filter((w) =>

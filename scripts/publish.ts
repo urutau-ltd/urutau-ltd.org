@@ -50,7 +50,7 @@ const injectToc = (html: string): string => {
     if (!html.includes("<!--TOC-->")) return html;
     const headings = [
         ...html.matchAll(
-            /<h([1-6])[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g,
+            /<h([2-6])[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g,
         ),
     ].map((m) => ({
         level: Number(m[1]),

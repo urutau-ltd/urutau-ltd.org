@@ -11,7 +11,14 @@
       org-html-head-include-default-style nil
       org-html-head-include-scripts nil
       org-html-preamble nil
-      org-html-postamble nil)
+      org-html-postamble nil
+      ;; v1 emitted <em>/<strong> for Markdown emphasis.
+      org-html-text-markup-alist '((bold . "<strong>%s</strong>")
+                                   (italic . "<em>%s</em>")
+                                   (underline . "<span class=\"underline\">%s</span>")
+                                   (strike-through . "<del>%s</del>")
+                                   (code . "<code>%s</code>")
+                                   (verbatim . "<code>%s</code>")))
 (setq org-publish-project-alist
       '(("site"
          :base-directory "./docs"
