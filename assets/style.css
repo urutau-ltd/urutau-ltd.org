@@ -1,0 +1,188 @@
+/*
+ * Copyright (C) 2025-2026 Urutaú Limited.
+ *
+ * This program is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU Affero General Public License as published by the
+ * Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+:root {
+    --pagefind-ui-text: #a5d8ff;
+    --main-font: "Lora", system-ui, -apple-system, Fallback, sans-serif;
+    --display-font: "Lora", system-ui, -apple-system, Fallback, sans-serif;
+    --secondary-font: "Lora", system-ui, -apple-system, Fallback, sans-serif;
+    --mono-font: "mono", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans",
+        "Helvetica Neue", sans-serif;
+    text-rendering: optimizeLegibility;
+}
+
+/*
+ * HACK:
+ * MissingCSS 1.3.0 breaks input width for this particular plugin by forcing it
+ * to have a 20ch width. Override this with !important.
+ */
+.pagefind-ui input {
+    inline-size: 100% !important;
+}
+
+.hljs {
+    background: unset;
+}
+
+html,
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+details,
+summary,
+figcaption,
+chip {
+    font-family: "Lora", system-ui, -apple-system, Fallback, sans-serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+p,
+a {
+    font-family: "Lora", system-ui, -apple-system, Fallback, sans-serif;
+    font-size: 1.13rem;
+    font-weight: 300;
+}
+
+strong {
+    font-weight: 600 !important;
+}
+
+code {
+    font-family: var(--mono-font);
+}
+
+/* Override missing.css default small sizing
+ * needs !important due to cascade order */
+small,
+small chip {
+    font-size: 0.8rem !important;
+}
+
+footer {
+    line-height: normal;
+}
+
+.urutau-logo,
+.urutau-404 {
+    border-radius: 50%;
+    width: 150px;
+    height: 150px;
+}
+
+@media (prefers-color-scheme: light) {
+    /* light */
+
+    :root {
+        --pagefind-ui-primary: #d0ebff;
+        --pagefind-ui-background: #f2f4f6;
+        --pagefind-ui-border: #a5d8ff;
+        --pagefind-ui-tag: #a5d8ff;
+    }
+
+    .hljs {
+        background: unset;
+    }
+
+    .heart-emoji {
+        text-shadow: 0 0 0 rgba(0,0,0,0.1);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    /* dark */
+
+    :root {
+        --pagefind-ui-primary: #0d375e;
+        --pagefind-ui-background: #252521;
+        --pagefind-ui-border: #a5d8ff;
+        --pagefind-ui-tag: #a5d8ff;
+    }
+
+    .hljs {
+        background: unset;
+    }
+
+    .heart-emoji {
+        filter: brightness(0.9) drop-shadow(0 0 1px rgba(255, 255, 255, 0.3));
+        color: white;
+    }
+}
+
+/* Markdown styling */
+nav.table-of-contents {
+    & ul {
+        padding-inline-start: 2rem;
+    }
+    & li::marker {
+        font-family: sans-serif;
+    }
+}
+
+/*
+ * Search box. Pagefind shipped its own UI stylesheet; the port keeps the same
+ * geometry with a plain input plus a mask icon, so the box matches the live
+ * site without the dependency.
+ */
+#search {
+    inline-size: 100%;
+    position: relative;
+}
+
+#search::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 1rem;
+    inline-size: 1rem;
+    block-size: 1rem;
+    transform: translateY(-50%);
+    background-color: var(--pagefind-ui-border, #a5d8ff);
+    opacity: 1;
+    pointer-events: none;
+    -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2718%27 height=%2718%27 viewBox=%270 0 18 18%27%3E%3Cpath d=%27M12.7549 11.255H11.9649L11.6849 10.985C12.6649 9.845 13.2549 8.365 13.2549 6.755C13.2549 3.165 10.3449 0.255 6.7549 0.255C3.1649 0.255 0.2549 3.165 0.2549 6.755C0.2549 10.345 3.1649 13.255 6.7549 13.255C8.3649 13.255 9.8449 12.665 10.9849 11.685L11.2549 11.965V12.755L16.2549 17.745L17.7449 16.255L12.7549 11.255ZM6.7549 11.255C4.2649 11.255 2.2549 9.245 2.2549 6.755C2.2549 4.265 4.2649 2.255 6.7549 2.255C9.2449 2.255 11.2549 4.265 11.2549 6.755C11.2549 9.245 9.2449 11.255 6.7549 11.255Z%27/%3E%3C/svg%3E');
+    mask-image: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2718%27 height=%2718%27 viewBox=%270 0 18 18%27%3E%3Cpath d=%27M12.7549 11.255H11.9649L11.6849 10.985C12.6649 9.845 13.2549 8.365 13.2549 6.755C13.2549 3.165 10.3449 0.255 6.7549 0.255C3.1649 0.255 0.2549 3.165 0.2549 6.755C0.2549 10.345 3.1649 13.255 6.7549 13.255C8.3649 13.255 9.8449 12.665 10.9849 11.685L11.2549 11.965V12.755L16.2549 17.745L17.7449 16.255L12.7549 11.255ZM6.7549 11.255C4.2649 11.255 2.2549 9.245 2.2549 6.755C2.2549 4.265 4.2649 2.255 6.7549 2.255C9.2449 2.255 11.2549 4.265 11.2549 6.755C11.2549 9.245 9.2449 11.255 6.7549 11.255Z%27/%3E%3C/svg%3E');
+    -webkit-mask-size: 100%;
+    mask-size: 100%;
+}
+
+#search input[type="search"] {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 3.2rem;
+    padding: 0 3.5rem 0 2.7rem;
+    background-color: var(--pagefind-ui-background, #fff);
+    color: inherit;
+    border: 2px solid var(--pagefind-ui-border, #eee);
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+#search input[type="search"]::placeholder {
+    opacity: 0.2;
+}
