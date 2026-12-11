@@ -24,6 +24,8 @@ export type Doc = {
     tags: string[];
     sample: string;
     words: number;
+    readingWords: number;
+    readingMinutes: number;
 };
 
 export const siteRoot = REPO;
@@ -131,6 +133,8 @@ export const docs = (): Doc[] =>
                 .filter(Boolean),
             sample: field(raw, "sample"),
             words: raw.split(/\s+/).length,
+            readingWords: Number(field(raw, "reading_words")) || 0,
+            readingMinutes: Number(field(raw, "reading_minutes")) || 0,
         };
     });
 
@@ -199,8 +203,43 @@ const schema = (title: string, description: string, url: string): string =>
         })
     }</script>`;
 
-export const NAV: string =
-    `<div class="sidebar-layout"><header><img class="urutau-logo" alt="Logitipo de Urutaú Limited mostrando una caricatura de un ave Nyctibius" src="/img/urutau.png" fetchpriority="high"><p class="<h2>"><strong>Urutaú Limited</strong></p><nav><ul role="list" class="list-of-links"><li></li><li><strong><a href="/" class="<button>">Inicio</a></strong></li><li></li><li><a href="/posts">Blog</a></li><li><p><b>Organización</b></p><ul role="list" class="margin"><li></li><li><a href="/about">Nosotros</a></li><li></li><li><a href="/contact">Contacto</a></li><li></li><li><a href="/recommends">Recomendados</a></li><li></li><li><a href="/wiki">Wiki</a></li><li></li><li><a href="/software">Software</a></li></ul></li><li><p><b>Legal</b></p><ul role="list" class="margin list-of-links"><li></li><li><a href="/privacy-policy">Política de Privacidad</a></li><li></li><li><a href="/libre-licenses">Licencias de código libre</a></li><li></li><li><a href="/llm-policy">Política de uso de LLM's</a></li></ul></li><li><strong><a href="https://forge.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">IT-Tools<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href="https://tool.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">CyberChef<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href="https://siren.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">Mermaid Editor<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li></ul></nav></header><div><main>`;
+/** Same rule as v1's siteNavbar.tsx: exact match, or a child path. */
+const isActive = (current: string, target: string): boolean => {
+    if (target === "/") return current === "/";
+    if (!current.startsWith(target)) return false;
+    if (current === target) return true;
+    return current.charAt(target.length) === "/";
+};
+
+const navItem = (current: string, href: string, text: string): string => {
+    const on = isActive(current, href);
+    const link = `<a href="${href}" class="${
+        on ? "<button>" : ""
+    }">${text}</a>`;
+    return `<li>${on ? `<strong>${link}</strong>` : link}</li>`;
+};
+
+const EXTERNAL: string =
+    `<li><strong><a href="https://forge.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">IT-Tools<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href="https://tool.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">CyberChef<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href="https://siren.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">Mermaid Editor<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li>`;
+
+export const nav = (current: string): string =>
+    `<div class="sidebar-layout"><header><img class="urutau-logo" alt="Logitipo de Urutaú Limited mostrando una caricatura de un ave Nyctibius" src="/img/urutau.png" fetchpriority="high"><p class="<h2>"><strong>Urutaú Limited</strong></p><nav><ul role="list" class="list-of-links"><li></li>${
+        navItem(current, "/", "Inicio")
+    }<li></li>${
+        navItem(current, "/posts", "Blog")
+    }<li><p><b>Organización</b></p><ul role="list" class="margin"><li></li>${
+        navItem(current, "/about", "Nosotros")
+    }<li></li>${navItem(current, "/contact", "Contacto")}<li></li>${
+        navItem(current, "/recommends", "Recomendados")
+    }<li></li>${navItem(current, "/wiki", "Wiki")}<li></li>${
+        navItem(current, "/software", "Software")
+    }</ul></li><li><p><b>Legal</b></p><ul role="list" class="margin list-of-links"><li></li>${
+        navItem(current, "/privacy-policy", "Política de Privacidad")
+    }<li></li>${
+        navItem(current, "/libre-licenses", "Licencias de código libre")
+    }<li></li>${
+        navItem(current, "/llm-policy", "Política de uso de LLM's")
+    }</ul></li>${EXTERNAL}</ul></nav></header><div><main style="--line-length: 60rem">`;
 
 /** Archive pages drop the sidebar for a full-width reading column. */
 export const NAVBAR: string =
@@ -211,7 +250,7 @@ export const FOOTER_INNER: string = `<footer>
 <p>Suscribirse via: <a href="/posts.rss">RSS 🔔</a> <a href="/posts.json">JSON 📣</a></p>
 <p>Excepto donde se indique lo contrario, el trabajo escrito, publicaciones, opiniones y parte del contenio visual se encuentran bajo la licencia <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.es" target="_blank" rel="noopener noreferrer">Creative Commons Atribución/Reconocimiento-SinDerivados 4.0 Internacional (CC-BY-ND 4.0)</a>.<br><br>El <a href="https://sl.urutau-ltd.org/urutau-ltd/urutau-ltd.org" target="_blank" rel="noopener noreferrer">código fuente</a> de este sitio web se encuentra bajo la licencia &nbsp; <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank" rel="noopener noreferrer">GNU Affero General Public License v3.0</a>&nbsp; o a tu elección, cualquier versión posterior de la misma licencia.</p>
 <p>Este sitio es compatible con LibreJS</p>
-<p>Hecho con <span class="heart-emoji">🧉</span> en <a href="https://gnu.org/software/emacs" target="_blank" rel="noopener noreferrer">GNU Emacs</a>, <a href="https://guix.gnu.org" target="_blank" rel="noopener noreferrer">GNU Guix</a>, Vite y missing.css.<br></p>
+<p>Hecho con <span class="heart-emoji">🧉</span> en <a href="https://gnu.org/software/emacs" target="_blank" rel="noopener noreferrer">GNU Emacs</a>, <a href="https://guix.gnu.org" target="_blank" rel="noopener noreferrer">GNU Guix</a> y missing.css.<br></p>
 </footer>`;
 
 export const page = (
@@ -222,9 +261,9 @@ export const page = (
 ): string =>
     `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">${HEAD}${
         metas(title, description, url)
-    }${
-        schema(title, description, url)
-    }</head><body>${NAV}${body}</main>${FOOTER_INNER}</div></div></body></html>`;
+    }${schema(title, description, url)}</head><body>${
+        nav(url)
+    }${body}</main>${FOOTER_INNER}</div></div></body></html>`;
 
 export const barePage = (
     title: string,
@@ -254,7 +293,7 @@ export const wrap = (
                 schema(doc.title, doc.description, doc.url)
             }</head>`,
         )
-        .replace("<body>", `<body>${NAV}`)
+        .replace("<body>", `<body>${nav(doc.url)}`)
         .replace("</body>", `</main>${FOOTER_INNER}</div></div></body>`);
 };
 
@@ -283,9 +322,9 @@ export const wrapPost = (
  * The live build anchors every section heading with a `§` link and a slug id
  * derived from the heading text, percent-encoded.
  */
-export const anchorHeadings = (html: string): string =>
+export const anchorHeadings = (html: string, from = 1): string =>
     html.replace(
-        /<h([1-6])(?:[^>]*)>([\s\S]*?)<\/h\1>/g,
+        new RegExp(`<h([${from}-6])(?:[^>]*)>([\\s\\S]*?)</h\\1>`, "g"),
         (_match, level: string, inner: string) => {
             const text = inner.trim();
             const plain = text.replace(/<[^>]+>/g, "").trim();
@@ -321,7 +360,9 @@ export const promoteHeadings = (html: string): string =>
     );
 
 export const textWords = (html: string): number =>
-    html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+    html.replace(/<[^>]+>/g, " ").split(/\s+/).filter((w) =>
+        /[\p{L}\p{N}]/u.test(w)
+    ).length;
 
 export const card = (d: Doc, i: number): string =>
     `<article class="crowded box" aria-labelledby="post-${i}"><h3 id="post-${i}"><a href="${d.url}">${

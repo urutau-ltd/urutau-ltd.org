@@ -28,7 +28,6 @@ import {
     shortDate,
     SITE,
     slug,
-    textWords,
     tryReadPublic,
     wrap,
     wrapPost,
@@ -65,6 +64,8 @@ const injectToc = (html: string): string => {
 for (const d of all) {
     const file = publishedPath(d);
     if (file.startsWith("blog/articles/")) continue;
+    // Wiki pages get their own two-column layout below.
+    if (/^wiki\/[^/]+\//.test(file)) continue;
     let html = readPublic(file);
     // Lume suppresses the title heading when the page has its own sections, and
     // promotes the first section to h1. Posts keep the title as their h1.
@@ -87,7 +88,7 @@ for (const d of all) {
     );
 }
 
-/** Per-project page list, injected under the breadcrumbs of every wiki page. */
+/** Per-project navigation and the two-column layout v1 used for wiki pages. */
 for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
     if (!project.isDirectory) continue;
     const pages = orgFiles()
@@ -101,25 +102,33 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
                 "",
             ),
             title: orgTitle(o),
+            doc: all.find((d) => d.org === `docs/${o}`)!,
         }));
-    const name = pages.find((p) => p.slug === "index")?.title ?? project.name;
-    const nav = pages.filter((p) => p.slug !== "index")
-        .map((p) =>
-            `<li><a href="/wiki/${project.name}/${p.slug}/">${p.title}</a></li>`
-        ).join("");
+    const index = pages.find((p) => p.slug === "index");
+    // v1's display name drops the trailing version suffix: "Aile v2" -> "Aile".
+    const name = (index?.title ?? project.name).replace(/\s+v\d+$/i, "");
+    const links = pages.map((p) =>
+        `<li>${
+            p.slug === "index"
+                ? `<strong><a href="/wiki/${project.name}/">${p.title}</a></strong>`
+                : `<a href="/wiki/${project.name}/${p.slug}/">${p.title}</a>`
+        }</li>`
+    ).join("");
     for (const p of pages) {
         const file = `wiki/${project.name}/${p.slug}.html`;
-        const html = tryReadPublic(file);
-        if (!html || html.includes("wiki-nav")) continue;
-        const crumbs = p.slug === "index"
-            ? `<p><a href="/wiki/">← Wiki</a></p>`
-            : `<p><a href="/wiki/">← Wiki</a> / <a href="/wiki/${project.name}/">${name}</a></p>`;
+        const raw = tryReadPublic(file);
+        if (!raw) continue;
+        const inner = raw
+            .replace(/[\s\S]*<body[^>]*>/, "")
+            .replace(/<\/body>[\s\S]*/, "")
+            .replace("</h1>", `</h1><p>${esc(p.doc.description)}</p>`);
+        const body =
+            `<nav aria-label="Breadcrumb"><p><a href="/wiki/">Wiki</a> / <a href="/wiki/projects/${project.name}/">${name}</a> / <span>${p.doc.title}</span></p></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${
+                anchorHeadings(inner, 2)
+            }</article><aside class="flex-grow:1"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><ul>${links}</ul></div></aside></section>`;
         writePublic(
             file,
-            html.replace(
-                "<main>",
-                `<main>${crumbs}<nav class="wiki-nav" aria-label="Páginas del proyecto"><ul class="list-of-links">${nav}</ul></nav>`,
-            ),
+            injectToc(page(p.doc.title, p.doc.description, p.doc.url, body)),
         );
     }
 }
@@ -137,11 +146,18 @@ for (const d of posts) {
             url: d.url,
             type: "article",
         })),
-    );
-    const words = textWords(
-        html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "",
-    );
-    const minutes = Math.max(1, Math.ceil(words / 265));
+    )
+        .replace(
+            /<pre class="src src-([^"]+)"><code>/g,
+            '<pre><code class="language-$1">',
+        )
+        .replace(
+            /<pre class="example">([\s\S]*?)<\/pre>/g,
+            '<pre><code class="language-text">$1</code></pre>',
+        );
+    // v1's readingInfo numbers, frozen at conversion time (see scripts/reading-time.ts).
+    const words = d.readingWords;
+    const minutes = d.readingMinutes || Math.max(1, Math.ceil(words / 275));
     const tags = d.tags.map((t) =>
         `<chip class="info"><a href="/tags/${slug(t)}/">${t}</a></chip>`
     ).join("");
@@ -212,7 +228,7 @@ for (const [k, list] of tags) {
     writePublic(
         `tags/${k}/index.html`,
         page(
-            title,
+            `Posts con la etiqueta: ${label}`,
             `Archivo de publicaciones etiquetadas como ${label}.`,
             `/tags/${k}/`,
             linkList(title, list),
@@ -236,23 +252,41 @@ for (const [k, list] of authors) {
 
 writePublic(
     "posts.rss",
-    `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Urutaú Limited</title><link>${SITE}/</link><atom:link xmlns:atom="http://www.w3.org/2005/Atom" href="${SITE}/posts.rss" rel="self" type="application/rss+xml"/><lastBuildDate>${
-        new Date().toUTCString()
-    }</lastBuildDate><language>es</language><author><name>FuncProgLinux</name></author>${
+    `<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/" version="2.0">
+  <channel>
+    <link>${SITE}/</link>
+    <atom:link href="${SITE}/posts.rss" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <language>es</language>
+    <generator>Emacs</generator>
+    <author>
+      <name>FuncProgLinux</name>
+    </author>${
         posts.map((d) =>
-            `<item><title>${
-                esc(d.title)
-            }</title><link>${SITE}${d.url}</link><guid isPermaLink="false">${SITE}${d.url}</guid>${
+            `<item>
+      <title>${esc(d.title)}</title>
+      <link>${SITE}${d.url}</link>
+      <guid isPermaLink="false">${SITE}${d.url}</guid>
+      ${
                 d.date
-                    ? `<pubDate>${new Date(d.date).toUTCString()}</pubDate>`
+                    ? `<pubDate>${
+                        new Date(`${d.date}T12:00:00`).toUTCString()
+                    }</pubDate>`
                     : ""
-            }<description>${
-                esc(d.description)
-            }</description><content:encoded><![CDATA[${
+            }
+      <content:encoded>
+        <![CDATA[${
                 feedBody(d)
-            }]]></content:encoded></item>`
-        ).join("")
-    }</channel></rss>`,
+                    .replaceAll('href="#', `href="${SITE}${d.url}#`)
+                    .replaceAll('src="/', `src="${SITE}/`)
+            }]]>
+      </content:encoded>
+    </item>`
+        ).join("\n    ")
+    }
+  </channel>
+</rss>`,
 );
 
 writePublic(
@@ -269,9 +303,7 @@ writePublic(
             title: d.title,
             language: "es",
             content_html: feedBody(d),
-            summary: d.description,
             date_published: d.date ? new Date(d.date).toISOString() : undefined,
-            authors: [{ name: d.author }],
             tags: d.tags,
         })),
     }),
