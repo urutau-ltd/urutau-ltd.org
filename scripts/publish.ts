@@ -7,6 +7,7 @@
  * step can be reordered without breaking the copies under `/posts/`.
  */
 import { highlightHtml } from "./highlight.ts";
+import { generateOg } from "./og.ts";
 import { latestLastmod, sitemap, type SitemapEntry } from "./sitemap.ts";
 import {
     anchorHeadings,
@@ -253,6 +254,9 @@ for (const d of posts) {
     writePublic(source, withMeta);
     writePublic(`posts/${type}/${name}/index.html`, withMeta);
 }
+
+/** OG cards for the archive and every post URL, same mark, no text. */
+await generateOg(posts);
 
 /** Article body as it ships on the page, minus the injected metadata block. */
 const feedBody = (d: Doc): string => {

@@ -166,6 +166,12 @@ export const groupBy = (
 export const HEAD: string =
     `<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name="referrer" content="no-referrer"><meta name="author" content="FuncProgLinux"><meta name="theme-color" content="#A5D8FF"><meta name="application-name" content="Urutaú Limited"><link rel="stylesheet" href="/assets/site.css"><script type="module" src="/assets/site.js"></script><script defer src="/js/register-sw.js"></script><script defer src="/js/contact-reveal.js"></script><link rel="jslicense" href="/jslicense/"><link rel="icon" sizes="32x32" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" href="/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json">`;
 
+/** Posts and the archive ship a generated card; other pages keep the site card. */
+const ogImage = (url: string): string =>
+    url === "/posts/" || /^\/posts\/[^/]+\/[^/]+\/$/.test(url)
+        ? `${SITE}${url}index.png`
+        : `${SITE}/img/urutau-ltd-og.png`;
+
 /**
  * Social and search metadata, matching what Lume's metas plugin emitted. Every
  * generated page passes its own title/description/url so og:* is never empty.
@@ -184,7 +190,11 @@ const metas = (
         esc(title)
     }"><meta property="og:description" content="${
         esc(description)
-    }"><meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${SITE}/img/urutau-ltd-og.png"><meta name="twitter:card" content="summary_large_image">`;
+    }"><meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${
+        ogImage(url)
+    }"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${
+        ogImage(url)
+    }">`;
 
 const schema = (title: string, description: string, url: string): string =>
     `<script type="application/ld+json">${
