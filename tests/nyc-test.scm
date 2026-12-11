@@ -6,6 +6,7 @@
 
 (use-modules (ice-9 format)
              (nyc)
+             (srfi srfi-1)
              (srfi srfi-64))
 
 (define (document . lines) (string-join lines "\n"))
@@ -15,6 +16,22 @@
 (test-equal "keywords are parsed case-insensitively"
   "Hola"
   (assoc-ref (parse-keywords "#+title: Hola") "title"))
+
+(test-equal "slugs drop accents and punctuation"
+  "los-taumaturgos-del-silicio"
+  (slugify "Los taumaturgos del silicio"))
+
+(test-equal "set-keyword replaces an existing value"
+  "#+title: A\n#+draft: true"
+  (set-keyword "#+title: A\n#+draft: false" "draft" "true"))
+
+(test-equal "org-body drops the keyword header"
+  "* Hola\ncuerpo"
+  (org-body "#+title: A\n#+date: 2026-01-01\n\n* Hola\ncuerpo"))
+
+(test-equal "keyword order is reported"
+  '("title" "date")
+  (keyword-order "#+title: A\n#+date: 2026-01-01"))
 
 (test-equal "keyword values are trimmed"
   "2026-07-30"
@@ -30,20 +47,24 @@
   1
   (length (check-text "docs/x.org" "sin cabecera")))
 
-(test-equal "a post without date is an issue"
-  1
-  (length (check-text "blog/articles/t/x.org" "#+title: T")))
+(let ((issues (check-text "docs/blog/articles/t/x.org" "#+title: T")))
+  (test-equal "a post without date is an error"
+    1
+    (count (lambda (item) (string=? "error" (assoc-ref item 'level)))
+           issues)))
 
 (test-equal "a clean post has no issues"
   '()
-  (check-text "blog/articles/t/x.org"
-              (document "#+title: T" "#+date: 2026-01-01")))
+  (check-text "docs/blog/articles/t/x.org"
+              (document "#+title: T" "#+description: D"
+                        "#+date: 2026-01-01")))
 
 (let ((issues (check-text "docs/x.org"
                           (document "#+title: T" "contacto: a@b.co"))))
   (test-equal "a leaked address is reported once" 1 (length issues))
   (test-assert "the leaked address is named"
-    (if (string-contains (car issues) "a@b.co") #t #f)))
+    (if (string-contains (assoc-ref (car issues) 'message) "a@b.co")
+        #t #f)))
 
 (let ((runner (test-runner-current)))
   (test-end "nyc")
