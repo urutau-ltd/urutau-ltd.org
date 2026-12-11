@@ -461,6 +461,12 @@ if (labels) {
     // The plugin writes a fragment for its own outDir; serve it as a page with
     // absolute links, the way v1's LibreJS table did.
     const table = labels.match(/<table[\s\S]*?<\/table>/)?.[0] ?? "";
+    const row = (path: string): string =>
+        `<tr><td><a href="${path}">${
+            path.split("/").pop()
+        }</a></td><td><a rel="license" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License version 3 or later</a></td><td><a href="${path}">Source</a></td></tr>`;
+    const extra = ["/js/register-sw.js", "/js/contact-reveal.js"].map(row)
+        .join("");
     const fixed = table
         .replaceAll('href="../site.js"', 'href="/assets/site.js"')
         .replaceAll(
@@ -470,7 +476,9 @@ if (labels) {
         .replaceAll(
             '<td><a href="https://www.gnu.org/licenses/agpl-3.0.html">',
             '<td><a rel="license" href="https://www.gnu.org/licenses/agpl-3.0.html">',
-        );
+        )
+        // The other two scripts are separate files, so LibreJS needs rows.
+        .replace("</tbody>", `${extra}</tbody>`);
     writePublic(
         "jslicense/index.html",
         page(
