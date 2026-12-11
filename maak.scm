@@ -69,21 +69,28 @@
                             "export TERM=xterm-256color && exec bash'"))))
 
 (define (dev)
-    "Watch the site and rebuild on changes."
+    "Publish the Org sources and serve the result."
+    ($ '("deno" "task" "publish"))
     ($ '("deno" "task" "serve")))
 
 (define (serve)
-    "Serve the built site with Lume's production server."
-    ($ '("deno" "task" "start")))
+    "Serve the published tree."
+    ($ '("deno" "task" "serve")))
 
 (define (build)
-    "Build the Lume site into output/."
+    "Publish the Org sources and build the client assets."
+    ($ '("deno" "task" "publish"))
     ($ '("deno" "task" "build")))
 
 (define (ci)
-    "Run the CI, nyc doctor plus deno check/lint/fmt/test."
-    ($ '("bin/nyc" "doctor"))
-    ($ '("deno" "check"))
+    "Run the content checks, the Guile tests and deno check/lint/fmt/test."
+    ($ '("bin/nyc.scm" "doctor"))
+    ($ '("guile" "-L" "lib" "tests/nyc-test.scm"))
+    ($ '("deno" "check" "scripts/assets.ts" "scripts/fonts.ts"
+         "scripts/highlight.ts" "scripts/og.ts" "scripts/publish.ts"
+         "scripts/search.ts" "scripts/site.ts" "scripts/sitemap.ts"
+         "scripts/validate.ts" "server.ts" "vite.config.ts"
+         "entry-client.ts"))
     ($ '("deno" "lint"))
     ($ '("deno" "fmt" "--check"))
     ($ '("deno" "test")))

@@ -3,7 +3,7 @@ name: Lume Deploy
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "v*"]
 
 permissions:
   contents: read
@@ -35,13 +35,21 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6
 
+      - name: Install Emacs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y emacs-nox
+
+      - name: Install dependencies
+        run: deno install --allow-scripts
+
       - name: Build site
         run: make build
 
       - name: Upload artifacts
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./output
+          path: ./public
 
       # - name: Generate artifact attestation
       #   uses: actions/attest-build-provenance@v3
