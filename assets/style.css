@@ -360,3 +360,53 @@ code.hljs {
     text-decoration: none;
     font-style: italic;
 }
+
+/*
+ * Narrow and e-ink: missing.css turns .sidebar-layout into a 25ch + auto grid
+ * at ~600px, leaving main 307-407px wide (27-36 characters per line) on
+ * 600-700px screens. Stack it so prose gets the full 555-655px column.
+ */
+@media (max-width: 48rem) {
+    .sidebar-layout {
+        display: block;
+    }
+
+    .sidebar-layout > header {
+        border-inline-end: none;
+        border-block-end: var(--border);
+        margin-block: var(--gap);
+        margin-inline: 0;
+    }
+
+    .sidebar-layout > :nth-child(2) {
+        --full-width: 100vi;
+        overflow: visible;
+    }
+}
+
+/*
+ * Touch widths: sidebar links were 22px tall, so give each a 44px tap target,
+ * loosen 22.4px leading to 1.55, and cap the measure at 42rem (the essay page
+ * was 755px wide at 800px, i.e. 84 cpl, without the cap).
+ */
+@media (max-width: 50rem) {
+    .sidebar-layout > header nav a {
+        display: flex;
+        align-items: center;
+        min-block-size: 44px;
+    }
+
+    main p,
+    main li {
+        line-height: 1.55;
+    }
+
+    main {
+        max-inline-size: min(var(--eff-line-length), 42rem);
+    }
+}
+
+/* v1's <small> sat inside a paragraph and inherited font-weight 300. */
+small {
+    font-weight: 300;
+}
