@@ -5,6 +5,7 @@
 (setq org-html-doctype "html5"
       org-export-default-language "es"
       org-export-with-keywords nil
+      org-html-with-latex nil
       org-html-viewport nil
       org-html-meta-tags nil
       org-html-head-include-default-style nil
