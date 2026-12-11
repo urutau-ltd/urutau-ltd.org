@@ -28,7 +28,7 @@ import type {
     IndexHtmlTransformContext,
     Plugin,
     Rollup,
-} from "npm:vite@^8.4.0";
+} from "vite";
 import { getLicense, type LicenseInfo } from "./licenses.ts";
 import { generateWeblabelsHtml, type WeblabelEntry } from "./weblabels.ts";
 

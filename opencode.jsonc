@@ -15,15 +15,15 @@
         ".yaml"
       ]
     },
-      "sift": {
-          "command": ["sift" "format" "$FILE"],
-          "extensions": [".scm", ".el"]
-      },
+    "sift": {
+      "command": ["sift", "format", "$FILE"],
+      "extensions": [".scm", ".el"]
+    }
   },
   "lsp": {
     "sift": {
       "command": ["sift"],
-        "extensions": [".scm", ".ss", ".sld", ".el"]
+      "extensions": [".scm", ".ss", ".sld", ".el"]
     }
   },
   "permissions": [

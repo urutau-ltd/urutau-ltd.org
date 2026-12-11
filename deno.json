@@ -15,6 +15,7 @@
         "@std/path": "jsr:@std/path@^1.0.0",
         "@std/regexp": "jsr:@std/regexp@^1.0.0",
         "@std/html": "jsr:@std/html@^1.0.0",
+        "@types/node": "npm:@types/node@^22.0.0",
         "$urutau/": "./",
         "$urutau/types": "./lib/types.ts",
         "lume/types.ts": "./lib/types.ts"

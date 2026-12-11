@@ -16,8 +16,13 @@ export type Data = Record<string, unknown>;
 
 declare global {
     namespace Lume {
+        interface Search {
+            values(field: string, query?: string): unknown[];
+            pages(query: string, sort?: string): Data[];
+        }
+
         interface Data extends Record<string, unknown> {
-            search?: { tags?: string[] };
+            search: Search;
         }
     }
 }
