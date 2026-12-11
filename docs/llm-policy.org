@@ -50,9 +50,11 @@ La/El hacker es responsable de:
 - Todo commit o _merge request_ debe llevar la siguiente línea en el mensaje del
   commit:
 
-  #+begin_src text
+
+#+begin_src text
   Assisted-by: Ollama
-  #+end_src
+
+#+end_src
 
 
 - Omitir esta línea cuando aplica se tomará como una contribución engañosa. Se

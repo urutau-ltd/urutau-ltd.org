@@ -50,5 +50,35 @@ enlaces. Las filas se ordenan por el nombre del archivo.
 
 La página se genera con texto fijo en inglés y ~lang="en"~. ~licensePageTitle~
 #+begin_export html
-cambia el ~<title>~, el ~<h1>~ y el texto del enlace, pero no traduce la descripción de la tabla.  * 3. Enlace de descubrimiento  En ~transformIndexHtml~, el plugin agrega al ~<body>~ de cada página:  #+begin_src html <a href="../about/javascript.html" rel="jslicense" style="font-size:0.8em;opacity:0.7" #+begin_quote JavaScript license information #+end_quote </a> #+end_src   ~rel="jslicense"~ es lo que usa LibreJS para encontrar la tabla. El ~href~ es relativo a la página HTML, así que funciona con salidas anidadas.  En modo desarrollo, Vite también ejecuta ~transformIndexHtml~, pero no los hooks de bundle. Resultado: la página servida lleva el enlace, pero no hay comentarios nuevos ni página de web labels. Eso es intencional; el plugin es de build.  * Resolución de metadata por chunk  Para cada chunk, el orden es:  1. Buscar un override en ~chunks~ por ~fileName~ exacto; si no, por ~chunk.name~. 2. Resolver el SPDX: ~chunks[].license~ o el ~license~ global. 3. Resolver el magnet: ~chunks[].magnet~, la tabla incorporada o el ~magnet~ global si el chunk sigue usando la licencia global. 4. Resolver la fuente: ~chunks[].source~ o ~sourceBase~.  La consecuencia práctica:  - ~license~ es el default. - ~chunks~ es la salida de emergencia para dependencias con otra licencia. - Una licencia desconocida en un override necesita su propio magnet. - Un ~fileName~ exacto gana sobre un ~chunk.name~.  * Compatibilidad  | Vite | Estado     | | ---- | ---------- | | 6.x  | Soportado. | | 7.x  | Soportado. | | 8.x  | Soportado. |  El plugin importa ~OutputBundle~, ~OutputChunk~, ~OutputAsset~ y ~NormalizedOutputOptions~ desde el namespace de tipos que Vite reexporta. No importa Rolldown directamente; Rolldown es una dependencia transitiva de Vite.  * Detalles que solo se ven en la salida  - Si no hay chunks de JavaScript, el plugin no emite la página de web labels. El hook retorna antes de escribir el asset cuando la lista queda vacía. - Los comentarios se agregan a todos los chunks, incluidos los de vendors. No hay una lista de exclusión. - El plugin tampoco deduplica comentarios: si otro paso ya puso un ~@license~, el chunk termina con dos bloques. Eso no rompe LibreJS, pero ensucia la salida. - ~@source~ solo aparece si hay una fuente resuelta. Un chunk sin ~sourceBase~ ni ~chunks[].source~ queda con el bloque de licencia y nada más. - El enlace del HTML y las filas de la tabla usan rutas relativas. Si sirves el sitio desde un subdirectorio, los enlaces siguen funcionando. - La página de labels se genera en inglés y con ~lang="en"~. El título se puede cambiar; el resto del texto no.  * Qué no toca  - No procesa los archivos fuente ~.ts~, ~.tsx~ o ~.jsx~; trabaja sobre los chunks emitidos. - No cambia el código ni elimina funcionalidad. - No valida que la URL de ~source~ exista. - No genera una página en español ni traduce etiquetas. - No reemplaza una revisión legal de las licencias de tus dependencias. 
+cambia el ~<title>~, el ~<h1>~ y el texto del enlace, pero no traduce la descripción de la tabla.
+#+end_export
+* 3. Enlace de descubrimiento
+En ~transformIndexHtml~, el plugin agrega al ~<body>~ de cada página:
+#+begin_src html
+<a href="../about/javascript.html" rel="jslicense" style="font-size:0.8em;opacity:0.7"
+#+begin_quote JavaScript license information
+#+end_quote
+</a>
+#+end_src
+~rel="jslicense"~ es lo que usa LibreJS para encontrar la tabla. El ~href~ es relativo a la página HTML, así que funciona con salidas anidadas.  En modo desarrollo, Vite también ejecuta ~transformIndexHtml~, pero no los hooks de bundle. Resultado: la página servida lleva el enlace, pero no hay comentarios nuevos ni página de web labels. Eso es intencional; el plugin es de build.
+* Resolución de metadata por chunk
+Para cada chunk, el orden es:  1. Buscar un override en ~chunks~ por ~fileName~ exacto; si no, por ~chunk.name~. 2. Resolver el SPDX: ~chunks[].license~ o el ~license~ global. 3. Resolver el magnet: ~chunks[].magnet~, la tabla incorporada o el ~magnet~ global si el chunk sigue usando la licencia global. 4. Resolver la fuente: ~chunks[].source~ o ~sourceBase~.  La consecuencia práctica:  - ~license~ es el default. - ~chunks~ es la salida de emergencia para dependencias con otra licencia. - Una licencia desconocida en un override necesita su propio magnet. - Un ~fileName~ exacto gana sobre un ~chunk.name~.
+* Compatibilidad
+| Vite
+| Estado
+|
+| ----
+| ----------
+|
+| 6.x
+| Soportado.
+|
+| 7.x
+| Soportado.
+|
+| 8.x  | Soportado. |  El plugin importa ~OutputBundle~, ~OutputChunk~, ~OutputAsset~ y ~NormalizedOutputOptions~ desde el namespace de tipos que Vite reexporta. No importa Rolldown directamente; Rolldown es una dependencia transitiva de Vite.
+* Detalles que solo se ven en la salida
+- Si no hay chunks de JavaScript, el plugin no emite la página de web labels. El hook retorna antes de escribir el asset cuando la lista queda vacía. - Los comentarios se agregan a todos los chunks, incluidos los de vendors. No hay una lista de exclusión. - El plugin tampoco deduplica comentarios: si otro paso ya puso un ~@license~, el chunk termina con dos bloques. Eso no rompe LibreJS, pero ensucia la salida. - ~@source~ solo aparece si hay una fuente resuelta. Un chunk sin ~sourceBase~ ni ~chunks[].source~ queda con el bloque de licencia y nada más. - El enlace del HTML y las filas de la tabla usan rutas relativas. Si sirves el sitio desde un subdirectorio, los enlaces siguen funcionando. - La página de labels se genera en inglés y con ~lang="en"~. El título se puede cambiar; el resto del texto no.
+* Qué no toca
+- No procesa los archivos fuente ~.ts~, ~.tsx~ o ~.jsx~; trabaja sobre los chunks emitidos. - No cambia el código ni elimina funcionalidad. - No valida que la URL de ~source~ exista. - No genera una página en español ni traduce etiquetas. - No reemplaza una revisión legal de las licencias de tus dependencias. 
 #+end_export

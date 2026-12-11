@@ -24,7 +24,10 @@ del editor. Los triggers cubren el buscador: el formulario puede disparar por
 * La página
 
 #+begin_src html
-<form hx-get="/providers" hx-target="#providers-body" hx-swap="innerHTML" hx-trigger="input changed delay:200ms from:#provider-search" #+begin_quote <label for="provider-search">Buscar</label> #+end_quote <input id="provider-search" name="q" type="search"> </form>
+<form hx-get="/providers" hx-target="#providers-body" hx-swap="innerHTML" hx-trigger="input changed delay:200ms from:#provider-search"
+#+begin_quote <label for="provider-search">Buscar</label>
+#+end_quote
+<input id="provider-search" name="q" type="search"> </form>
 
 <table> <thead> <tr> <th>Nombre</th> <th>Estado</th> </tr> </thead> <tbody id="providers-body"> <!-- filas iniciales --> </tbody> </table>
 

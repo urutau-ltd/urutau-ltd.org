@@ -61,9 +61,12 @@ valor negativo o construye el ~http.Server~ a mano a partir de ~Build~.
 #+begin_src go
 app := aile.MustNew(aile.WithConfig(aile.Config{
     Addr:            ":8080",
-    ReadTimeout:     3 * time.Second,
-    WriteTimeout:    15 * time.Second,
-    ShutdownTimeout: 20 * time.Second,
+    ReadTimeout:     3
+* time.Second,
+    WriteTimeout:    15
+* time.Second,
+    ShutdownTimeout: 20
+* time.Second,
 }))
 #+end_src
 
