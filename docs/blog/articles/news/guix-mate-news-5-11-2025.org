@@ -3,6 +3,8 @@
 #+date: 2025-11-05
 #+author: FuncProgLinux
 #+keywords: Noticias, MATE, Guix, Guix-MATE
+#+reading_words: 338
+#+reading_minutes: 2
 
 
 #+begin_export html

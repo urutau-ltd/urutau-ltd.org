@@ -23,7 +23,7 @@ el tráfico invisible: es subir el costo de clasificarlo.
 * Por qué cada capa
 
 | Capa                      | Para qué                                                                                              |
-| ------------------------- | ----------------------------------------------------------------------------------------------------- |
+|---+---|
 | ML-KEM-768 + X25519       | Proteger la sesión contra un adversario que graba hoy y descifra cuando tenga un computador cuántico. |
 | AES-256-GCM               | Cifrar y autenticar cada frame; cualquier byte alterado invalida el frame.                            |
 | HKDF-SHA256               | Derivar claves de sesión sin mandar la clave por la red.                                              |
@@ -36,7 +36,7 @@ también se autentica ante el cliente. Los detalles están en
 * Qué no es
 
 | Expectativa                         | Realidad                                             |
-| ----------------------------------- | ---------------------------------------------------- |
+|---+---|
 | Anonimato de red                    | Es un proxy de un salto. El relay conoce el destino. |
 | Reemplazo de Tor                    | No hay enrutamiento en cebolla ni tres saltos.       |
 | Protección de la capa de aplicación | Cookies, fingerprints y user-agent viajan igual.     |

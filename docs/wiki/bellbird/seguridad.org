@@ -12,7 +12,7 @@ revisar primero.
 El relay tiene un par de claves híbrido:
 
 | Material                                | Tamaño     |
-| --------------------------------------- | ---------- |
+|---+---|
 | Clave pública (~ML-KEM-768~ + ~X25519~) | 1216 bytes |
 | Clave privada                           | 2432 bytes |
 | Ciphertext de encapsulación             | 1120 bytes |
@@ -49,7 +49,7 @@ entregar los bytes a la aplicación.
 * Defensas de tráfico
 
 | Defensa | Qué hace                                                     |
-| ------- | ------------------------------------------------------------ |
+|---+---|
 | Padding | Lleva cada frame a un múltiplo de 512 bytes por defecto.     |
 | Jitter  | Duerme un tiempo configurable antes de enviar.               |
 | Dummies | Inyecta frames de ruido cada 50 a 200 ms, según la política. |

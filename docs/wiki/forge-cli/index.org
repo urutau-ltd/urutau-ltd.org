@@ -13,7 +13,7 @@ tenías tokens y aliases configurados, no hay que migrar nada.
 * Qué resuelve
 
 | Tarea                    | Comando                                            |
-| ------------------------ | -------------------------------------------------- |
+|---+---|
 | Ver un repositorio       | ~repo-view~                                        |
 | Triage de issues         | ~issue-search~, ~issue-edit~                       |
 | Abrir un issue           | ~issue-create~                                     |
@@ -90,7 +90,7 @@ está en [[/wiki/forge-cli/configuracion/][Configuración]].
 * Documentación
 
 | Página                                          | Qué vas a encontrar                            |
-| ----------------------------------------------- | ---------------------------------------------- |
+|---+---|
 | [[/wiki/forge-cli/comandos/][Comandos]]           | Referencia de acciones, flags y salida.        |
 | [[/wiki/forge-cli/flujos/][Flujos]]               | Triage, revisión de PR y scripting con ~jq~.   |
 | [[/wiki/forge-cli/configuracion/][Configuración]] | ~keys.json~, hosts, aliases y tokens.          |

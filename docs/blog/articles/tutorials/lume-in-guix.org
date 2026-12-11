@@ -3,6 +3,8 @@
 #+date: 2025-10-26
 #+author: FuncProgLinux
 #+keywords: Deno, TypeScript, GNU, Guix, Dev
+#+reading_words: 2068
+#+reading_minutes: 8
 
 
 #+begin_export html

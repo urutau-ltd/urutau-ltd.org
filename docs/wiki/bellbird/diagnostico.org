@@ -20,7 +20,7 @@ relay y un cliente locales, hace una conexión y verifica el flujo completo.
 * Tabla de síntomas
 
 | Síntoma                                         | Causa probable                                           | Qué hacer                                                             |
-| ----------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+|---+---+---|
 | ~relay: PrivateKey must be 2432 bytes~          | El archivo ~--key~ no es una clave privada de Bellbird.  | Vuelve a generarla con ~bell keygen --out relay~.                     |
 | ~relay: invalid auth token~                     | El cliente no manda token o el token no coincide.        | Revisa ~--token~/~--token-file~ en ambos lados.                       |
 | ~relay: local or special target address denied~ | El destino es local, loopback o link-local.              | Usa un destino público o ~--allow-local-targets~ solo en laboratorio. |

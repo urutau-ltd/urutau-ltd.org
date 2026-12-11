@@ -24,7 +24,7 @@ app.GET("/os/{id}/edit", func(w http.ResponseWriter, r *http.Request) {
 
 
 | Función                           | Devuelve                                                    |
-| --------------------------------- | ----------------------------------------------------------- |
+|---+---|
 | ~htmx.IsRequest(r)~               | ~true~ si ~HX-Request~ vale ~true~.                         |
 | ~htmx.IsBoosted(r)~               | ~true~ si ~HX-Boosted~ vale ~true~.                         |
 | ~htmx.Target(r)~                  | El valor de ~HX-Target~, sin espacios.                      |
@@ -50,7 +50,7 @@ app.POST("/os/{id}/edit", func(w http.ResponseWriter, r *http.Request) {
 
 
 | Función                                    | Cabecera                  |
-| ------------------------------------------ | ------------------------- |
+|---+---|
 | ~htmx.Redirect(w, url)~                    | ~HX-Redirect~             |
 | ~htmx.Location(w, url)~                    | ~HX-Location~             |
 | ~htmx.PushURL(w, url)~                     | ~HX-Push-Url~             |

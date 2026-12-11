@@ -32,7 +32,7 @@ type Singleton interface {
 ** Colección
 
 | Método   | Ruta              | Método del handler |
-| -------- | ----------------- | ------------------ |
+|---+---+---|
 | ~GET~    | ~/base~           | ~Index~            |
 | ~GET~    | ~/base/new~       | ~New~              |
 | ~POST~   | ~/base~           | ~Create~           |
@@ -44,7 +44,7 @@ type Singleton interface {
 ** Singleton
 
 | Método | Ruta         | Método del handler |
-| ------ | ------------ | ------------------ |
+|---+---+---|
 | ~GET~  | ~/base~      | ~Show~             |
 | ~GET~  | ~/base/edit~ | ~Edit~             |
 | ~POST~ | ~/base/edit~ | ~Update~           |

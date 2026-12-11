@@ -3,6 +3,8 @@
 #+date: 2025-11-10
 #+author: FuncProgLinux
 #+keywords: Noticias, Tuta, Guix, Bash
+#+reading_words: 242
+#+reading_minutes: 1
 
 
 #+begin_quote

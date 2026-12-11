@@ -4,6 +4,8 @@
 #+date: 2025-11-15
 #+author: FuncProgLinux
 #+keywords: SLSA, DevOps, Security, DevSecOps, Go, Podman
+#+reading_words: 4851
+#+reading_minutes: 18
 
 
 #+begin_export html
@@ -88,7 +90,7 @@ Fuente: https://slsa.dev/spec/v1.1/levels
 #+end_quote
 
 | Track/Nivel | Requerimientos                                                                                            | Enfoque                                     |
-| ----------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+|---+---+---|
 | Build L0    | (Ninguno)                                                                                                 | (n/a)                                       |
 | Build L1    | Procedencia mostrando _como_ se construyó el paquete                                                      | Errores, Documentación                      |
 | Build L2    | Procedencia _firmada_, generada por una plataforma de construcción alojada por ti mism@ o por alguien más | Adulteramiento en el tiempo de construcción |

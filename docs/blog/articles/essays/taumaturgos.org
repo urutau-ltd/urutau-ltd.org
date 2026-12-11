@@ -4,6 +4,8 @@
 #+date: 2026-07-30
 #+author: FuncProgLinux
 #+keywords: Essays, Personal, Zeitgeist
+#+reading_words: 6357
+#+reading_minutes: 24
 
 
 #+begin_export html

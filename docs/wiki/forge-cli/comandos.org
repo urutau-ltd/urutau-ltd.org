@@ -15,7 +15,7 @@ indican en la tabla.
 * Opciones globales
 
 | Opción            | Qué hace                                             |
-| ----------------- | ---------------------------------------------------- |
+|---+---|
 | ~--config PATH~   | Usa otro archivo de claves.                          |
 | ~--host HOST~     | Elige la entrada de ~hosts~ en el archivo de claves. |
 | ~--version~, ~-v~ | Imprime la versión y sale.                           |

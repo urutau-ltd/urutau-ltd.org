@@ -33,7 +33,7 @@ type Targets struct {
 
 
 | Campo              | Descripción                                                         |
-| ------------------ | ------------------------------------------------------------------- |
+|---+---|
 | ~ListBody~         | ID del ~tbody~ que se refresca out-of-band después de mutaciones    |
 | ~Editor~           | Target HTMX para peticiones al editor                               |
 | ~ListTriggerIDs~   | Valores de ~HX-Trigger~ que se tratan como peticiones de lista      |
@@ -51,7 +51,7 @@ type Update struct {
 
 
 | Campo    | Descripción                                                                        |
-| -------- | ---------------------------------------------------------------------------------- |
+|---+---|
 | ~Editor~ | HTML que se escribe como fragmento principal                                       |
 | ~List~   | HTML que se inserta como innerHTML del ~tbody~ identificado por ~Targets.ListBody~ |
 | ~OOB~    | Fragmentos OOB adicionales del llamador, añadidos después del refresh de lista     |

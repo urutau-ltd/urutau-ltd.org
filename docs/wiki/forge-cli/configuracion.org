@@ -36,7 +36,7 @@ Es un objeto donde cada clave es el nombre del host y cada valor tiene tres
 campos obligatorios:
 
 | Campo   | Tipo   | Uso                                                |
-| ------- | ------ | -------------------------------------------------- |
+|---+---+---|
 | ~type~  | string | Tipo de credencial. En la práctica, ~Application~. |
 | ~name~  | string | Nombre legible de la credencial.                   |
 | ~token~ | string | Token de la API de Forgejo.                        |

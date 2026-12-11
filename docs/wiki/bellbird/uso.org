@@ -16,7 +16,7 @@ $ bell keygen --out relay
 Produce dos archivos:
 
 | Archivo     | Contenido                         | Permisos |
-| ----------- | --------------------------------- | -------- |
+|---+---+---|
 | ~relay.pub~ | Clave pública híbrida, 1216 bytes | ~0644~   |
 | ~relay.key~ | Clave privada híbrida, 2432 bytes | ~0600~   |
 
@@ -32,7 +32,7 @@ $ bell relay --key relay.key --listen :9001
 
 
 | Flag                    | Por defecto | Qué hace                                         |
-| ----------------------- | ----------- | ------------------------------------------------ |
+|---+---+---|
 | ~--key~                 | ~relay.key~ | Ruta a la clave privada. Es obligatorio.         |
 | ~--listen~              | ~:9999~     | Dirección donde escucha el relay.                |
 | ~--token~               | vacío       | Token de autenticación en línea.                 |

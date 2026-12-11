@@ -45,7 +45,7 @@ Devuelve ~true~ únicamente cuando se cumplen todas estas condiciones:
 combinación funciona.
 
 | ~HX-Target~ header | ~target~ argumento | Resultado  |
-| ------------------ | ------------------ | ---------- |
+|---+---+---|
 | ~providers-body~   | ~providers-body~   | ✓ coincide |
 | ~#providers-body~  | ~providers-body~   | ✓ coincide |
 | ~providers-body~   | ~#providers-body~  | ✓ coincide |

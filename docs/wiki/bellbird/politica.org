@@ -12,7 +12,7 @@ distribuciones, condicionales y las funciones que trae el intérprete.
 El archivo debe definir exactamente estas tres funciones:
 
 | Función             | Devuelve | Uso                                                      |
-| ------------------- | -------- | -------------------------------------------------------- |
+|---+---+---|
 | ~(packet_delay_ms)~ | número   | Milisegundos de espera antes de enviar un frame.         |
 | ~(inject_dummy)~    | booleano | Si se inyecta un frame dummy en este tick.               |
 | ~(pad_to_size n)~   | número   | Tamaño objetivo, en bytes, para un payload de ~n~ bytes. |
@@ -25,7 +25,7 @@ cliente no arranca.
 Además de las funciones normales de Zygomys, Bellbird agrega:
 
 | Builtin             | Qué hace                                                        |
-| ------------------- | --------------------------------------------------------------- |
+|---+---|
 | ~(rand)~            | Número uniforme en ~[0, 1)~.                                    |
 | ~(rand-exp lambda)~ | Variable exponencial con tasa ~lambda~; la media es ~1/lambda~. |
 | ~(ceil x)~          | Entero más chico mayor o igual a ~x~.                           |
@@ -145,7 +145,7 @@ análisis. No hay un valor correcto para todos. Estas son las variables que
 puedes mover:
 
 | Variable          | Sube la protección                                  | Baja la latencia o el consumo     |
-| ----------------- | --------------------------------------------------- | --------------------------------- |
+|---+---+---|
 | ~packet_delay_ms~ | Esperas más largas y menos correlación por tiempos. | Esperas cortas.                   |
 | ~inject_dummy~    | Más frames de ruido.                                | Menos ancho de banda y menos CPU. |
 | ~pad_to_size~     | Bloques más grandes ocultan mejor el tamaño.        | Menos overhead por paquete.       |

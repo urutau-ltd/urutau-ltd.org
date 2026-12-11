@@ -17,7 +17,9 @@ página queda como catálogo resumido.
 
 * Nyctibius
 
+#+begin_export html
 <!-- Guix Nyctibius Channel Logo -->
+#+end_export
 
 #+begin_export html
 <img style="width: 100px; height: 100px;" src="/img/urutau.png" alt="Guix Nyctibius Channel logo" loading="lazy"/>
@@ -41,7 +43,9 @@ no hay espejo público ni wiki pública.
 
 * Aile
 
+#+begin_export html
 <!-- Urutaú Aile -->
+#+end_export
 
 #+begin_export html
 <img style="width: 100px; height: 100px;" src="/img/aile.png" alt="Aile from Megaman ZX" loading="lazy"/>
@@ -71,7 +75,9 @@ La documentación viva de este proyecto ahora vive en su
 
 * Vexilo
 
+#+begin_export html
 <!-- Urutaú Vexilo -->
+#+end_export
 
 #+begin_export html
 <img style="width: 100px; height: 100px;" src="/img/vexilo.png" alt="A group of feathers" loading="lazy"/>
@@ -162,7 +168,9 @@ La documentación viva de este proyecto ahora vive en su
 
 * Bellbird
 
+#+begin_export html
 <!-- Urutaú Vexilo -->
+#+end_export
 
 #+begin_export html
 <img style="width: 100px; height: 100px;" src="/img/bellbird.png" alt="A group of feathers" loading="lazy"/>
@@ -198,7 +206,9 @@ atención de nuestra parte.
 
 * Gavia
 
+#+begin_export html
 <!-- Urutaú Gavia -->
+#+end_export
 
 #+begin_export html
 <img style="width: 100px; height: 100px;" src="/img/gavia.png" alt="A loon" loading="lazy"/>
@@ -221,7 +231,9 @@ proyecto ya no recibe soporte ni actualizaciones.
 
 * ~guix-tuta-mail~
 
+#+begin_export html
 <!-- Guix Tuta AppImage Wrapper Logo -->
+#+end_export
 
 #+begin_export html
 <img style="width: 100px; height: 100px;" src="/img/guix-tuta.png" alt="Guix Tutanota AppImage wrapper logo" loading="lazy"/>
@@ -248,7 +260,9 @@ instalar Thunderbird desde flatpak.
 
 * Guix MATE
 
+#+begin_export html
 <!-- Guix MATE Channel Logo -->
+#+end_export
 
 #+begin_export html
 <img style="width: 100px; height: 100px;" src="/img/guix-mate.png" alt="Guix MATE Channel logo" loading="lazy"/>

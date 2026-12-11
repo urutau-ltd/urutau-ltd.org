@@ -44,7 +44,7 @@ El módulo declara Go 1.27. La versión documentada es la 1.2.1.
 * Paquetes
 
 | Paquete        | Qué resuelve                                                       |
-| -------------- | ------------------------------------------------------------------ |
+|---+---|
 | ~requeststate~ | Lee ~q~ y ~limit~ de query string o de un body de formulario.      |
 | ~htmx~         | Detecta peticiones de lista, de editor y navegación boosted.       |
 | ~fragment~     | Escribe respuestas HTML y compone fragmentos OOB.                  |
@@ -96,7 +96,7 @@ alimentes con datos de usuario sin validarlos; el paquete no los escapa.
 * Documentación
 
 | Página                                    | Qué vas a encontrar                                |
-| ----------------------------------------- | -------------------------------------------------- |
+|---+---|
 | [[/wiki/vexilo/requestate/][Request State]] | Parseo de ~q~ y ~limit~, defaults y límites.       |
 | [[/wiki/vexilo/htmx/][HTMX]]                | Detección de lista, editor y navegación boosted.   |
 | [[/wiki/vexilo/fragment/][Fragment]]        | ~Page~, ~WriteHTML~ y el caso especial de ~tbody~. |

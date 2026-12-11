@@ -140,7 +140,7 @@ handler tú.
 * Tabla rápida
 
 | Helper            | Content-Type                      | Body                                     |
-| ----------------- | --------------------------------- | ---------------------------------------- |
+|---+---+---|
 | ~aile.Text~       | ~text/plain; charset=utf-8~       | El string que pasas.                     |
 | ~aile.Status~     | No fija ninguno                   | Vacío.                                   |
 | ~aile.Error~      | ~text/plain; charset=utf-8~       | El mensaje y un salto de línea.          |

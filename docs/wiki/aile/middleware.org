@@ -51,7 +51,7 @@ de la respuesta, el ~500~ puede quedar mezclado con esos bytes.
 * Paquetes incluidos
 
 | Paquete            | Qué hace                                                 |
-| ------------------ | -------------------------------------------------------- |
+|---+---|
 | ~x/basic_auth~     | Autenticación HTTP Basic con un validador propio.        |
 | ~x/bearer_auth~    | Autenticación con token ~Bearer~.                        |
 | ~x/combine~        | Compone varios middleware en uno.                        |

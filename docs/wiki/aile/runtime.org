@@ -26,7 +26,7 @@ vienen en el paquete no fallan nunca; ~MustNew~ existe para no arrastrar el
 ** Opciones
 
 | Opción                       | Para qué sirve                                                                                       |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+|---+---|
 | ~aile.WithAddr(":8080")~     | Cambia la dirección de escucha.                                                                      |
 | ~aile.WithConfig(cfg)~       | Reemplaza la configuración completa. Los ceros se rellenan con los valores por defecto al construir. |
 | ~aile.WithMiddleware(mw...)~ | Agrega middleware durante la construcción.                                                           |
@@ -45,7 +45,7 @@ app := aile.MustNew(
 por defecto salen de ~DefaultConfig~:
 
 | Campo               | Valor por defecto |
-| ------------------- | ----------------- |
+|---+---|
 | ~Addr~              | ~:9001~           |
 | ~ReadTimeout~       | 5 s               |
 | ~ReadHeaderTimeout~ | 5 s               |
@@ -87,7 +87,7 @@ fmt.Println(st.Handler)
 ~State~ expone:
 
 | Campo     | Contenido                                                 |
-| --------- | --------------------------------------------------------- |
+|---+---|
 | ~Config~  | La configuración efectiva, ya con los defaults aplicados. |
 | ~Mux~     | El ~*http.ServeMux~ con las rutas registradas.            |
 | ~Handler~ | El mux envuelto por todo el middleware.                   |

@@ -208,7 +208,7 @@ cableado.
 ** Elegir el esqueleto
 
 | Necesitas                           | Empieza por             |
-| ----------------------------------- | ----------------------- |
+|---+---|
 | API JSON con CORS y logs            | El primer ejemplo.      |
 | Página HTML con HTMX                | El segundo, más Vexilo. |
 | Servicio que se apaga con una señal | El tercero.             |

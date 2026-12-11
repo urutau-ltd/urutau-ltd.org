@@ -4,6 +4,8 @@
 #+date: 2026-04-17
 #+author: FuncProgLinux
 #+keywords: Dev, Go, Guix, SecOps, Security, Privacy
+#+reading_words: 5327
+#+reading_minutes: 20
 
 
 #+begin_export html

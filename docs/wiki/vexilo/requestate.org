@@ -44,7 +44,7 @@ prioridad sobre la query string.
 *** Comportamiento de límites
 
 | Caso                                              | Resultado      |
-| ------------------------------------------------- | -------------- |
+|---+---|
 | ~limit~ ausente                                   | ~defaultLimit~ |
 | ~limit~ no es un entero válido                    | ~defaultLimit~ |
 | ~limit~ es ~0~ o negativo                         | ~defaultLimit~ |
