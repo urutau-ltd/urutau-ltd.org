@@ -1,9 +1,9 @@
 #+title: Aile v2.0.0
 #+description: Notas de la versión 2.0.0 de la biblioteca Aile para servidores web.
-#+sample: Aquí puedes leer las novedades que hemos incorporado a `codeberg.org/urutau-ltd/aile`.
 #+date: 2026-03-24
 #+author: FuncProgLinux
 #+keywords: Dev, GNU, Go, Guix, Libs, Noticias
+#+sample: Aquí puedes leer las novedades que hemos incorporado a `codeberg.org/urutau-ltd/aile`.
 #+reading_words: 622
 #+reading_minutes: 3
 

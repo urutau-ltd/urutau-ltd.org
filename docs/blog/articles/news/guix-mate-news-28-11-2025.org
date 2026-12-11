@@ -1,9 +1,9 @@
 #+title: Noticias Guix MATE (2025-11-28)
 #+description: Novedades del 28 de noviembre de 2025 en el canal del entorno de escritorio MATE.
-#+sample: Novedades en el canal GUIX MATE el día 28 de Noviembre del 2025. Ingresa para conocer las últimas actualizaciones y mejoras del software que tenemos ahí.
 #+date: 2025-11-28
 #+author: FuncProgLinux
 #+keywords: Noticias, MATE, Guix, Guix-MATE
+#+sample: Novedades en el canal GUIX MATE el día 28 de Noviembre del 2025. Ingresa para conocer las últimas actualizaciones y mejoras del software que tenemos ahí.
 #+reading_words: 521
 #+reading_minutes: 2
 

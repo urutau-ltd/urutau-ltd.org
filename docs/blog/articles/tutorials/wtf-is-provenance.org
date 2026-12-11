@@ -1,9 +1,9 @@
 #+title: Pruebas de procedencia ¿Qué demonios son?
 #+description: Como la verificación de redes sociales, pero con valor real.
-#+sample: "Hablaremos de SLSA, pruebas de procedencia y como puedes aplicar los conceptos aprendidos aquí como desarrollador de código libre."
 #+date: 2025-11-15
 #+author: FuncProgLinux
 #+keywords: SLSA, DevOps, Security, DevSecOps, Go, Podman
+#+sample: "Hablaremos de SLSA, pruebas de procedencia y como puedes aplicar los conceptos aprendidos aquí como desarrollador de código libre."
 #+reading_words: 4851
 #+reading_minutes: 18
 

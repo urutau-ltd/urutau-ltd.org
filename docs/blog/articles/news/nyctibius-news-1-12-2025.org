@@ -1,9 +1,9 @@
 #+title: Noticias Nyctibius (2025-11-05)
 #+description: Noticias del canal Nyctibius.
-#+sample: Descontinuación de GUIX MATE ¡Larga vida a Nyctibius Griseus!
 #+date: 2025-12-01
 #+author: FuncProgLinux
 #+keywords: Noticias, MATE, Guix, Guix-MATE, Nyctibius
+#+sample: Descontinuación de GUIX MATE ¡Larga vida a Nyctibius Griseus!
 #+reading_words: 836
 #+reading_minutes: 4
 
