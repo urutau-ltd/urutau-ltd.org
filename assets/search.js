@@ -474,20 +474,32 @@ if (container) {
         render();
     });
 
-    fetch(ENDPOINT)
-        .then((response) => {
-            if (!response.ok) throw new Error("search index unavailable");
-            return response.json();
-        })
-        .then((payload) => {
-            rows = prepare(payload);
-        })
-        .catch(() => {
-            // A missing index must look like an empty search, not like a
-            // console error.
-            rows = [];
-        })
-        .finally(() => {
-            if (input.value.trim()) update();
-        });
+    /**
+     * The index is 110 kB gzipped; fetch it on first focus or keystroke, not on
+     * page load, so visitors who never search never pay for it.
+     */
+    let started = false;
+    const load = () => {
+        if (started) return;
+        started = true;
+        fetch(ENDPOINT)
+            .then((response) => {
+                if (!response.ok) throw new Error("search index unavailable");
+                return response.json();
+            })
+            .then((payload) => {
+                rows = prepare(payload);
+            })
+            .catch(() => {
+                // A missing index must look like an empty search, not like a
+                // console error.
+                rows = [];
+            })
+            .finally(() => {
+                if (input.value.trim()) update();
+            });
+    };
+
+    input.addEventListener("focus", load);
+    input.addEventListener("input", load);
 }

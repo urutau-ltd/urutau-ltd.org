@@ -106,6 +106,21 @@ export const textOf = (html: string): string => {
                 /<(script|style|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
                 " ",
             )
+            // Chrome that lives inside <main> but is not page content: the wiki
+            // breadcrumb, the post byline, its tag list and the outline.
+            .replace(
+                /<nav\b[^>]*aria-label="Breadcrumb"[^>]*>[\s\S]*?<\/nav\s*>/gi,
+                " ",
+            )
+            .replace(/<p class="post-meta">[\s\S]*?<\/p>/gi, " ")
+            .replace(
+                /<div class="container">Etiquetas:[\s\S]*?<\/div>/gi,
+                " ",
+            )
+            .replace(
+                /<nav class="table-of-contents">[\s\S]*?<\/nav\s*>/gi,
+                " ",
+            )
             .replace(/<[^>]*>/g, " "),
     )
         // `anchorHeadings` writes a "§" link before every heading.
