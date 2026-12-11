@@ -48,7 +48,8 @@ build: ## Publishes the Org sources and builds the client assets
 
 ci: ## Checks the code quality
 	@echo "==> [SITE/CI]: Checking code quality..."
-	@bin/nyc doctor
+	@bin/nyc.scm doctor
+	@guile -L lib tests/nyc-test.scm
 	@deno check scripts/*.ts server.ts vite.config.ts entry-client.ts
 	@deno lint
 	@deno fmt --check
