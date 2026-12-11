@@ -30,24 +30,27 @@ env: ## Starts a development guix shell for this channel
 	--expose=$(DENO_BIN_DIR) \
 	-m $(DEV_ENV_MANIFEST) -- bash -c 'export PATH=$(USER_HOME)/.deno/bin:$$PATH && export TERM=xterm-256color && exec bash'
 
-dev: ## Starts a watch server for lume to show changes
-	@echo "==> [LUME/DEV]: Starting a dev loop for lume site..."
+dev: ## Publishes the Org sources and serves the result
+	@echo "==> [SITE/DEV]: Publishing Org sources..."
+	@deno task publish
 	@deno task serve
 
-serve: ## Serve the pre-built site using Lume's production server
-	@echo "==> [LUME/SERVE]: Starting production server..."
-	@deno task start
+serve: ## Serves the pre-built site
+	@echo "==> [SITE/SERVE]: Starting server..."
+	@deno task serve
 
-build: ## Builds the productive lume Site
-	@echo "==> [LUME/DEV]: Building lume site..."
+build: ## Publishes the Org sources and builds the client assets
+	@echo "==> [SITE/BUILD]: Publishing Org sources..."
+	@deno task publish
+	@echo "==> [SITE/BUILD]: Building client assets..."
 	@deno task build
-	@echo "==> [LUME/DEV]: Finished building lume site..."
+	@echo "==> [SITE/BUILD]: Finished building the site..."
 
 ci: ## Checks the code quality
-	@echo "==> [LUME/DEV]: Checking code quality..."
+	@echo "==> [SITE/CI]: Checking code quality..."
 	@bin/nyc doctor
-	@deno check
+	@deno check scripts/*.ts server.ts vite.config.ts entry-client.ts
 	@deno lint
 	@deno fmt --check
 	@deno test
-	@echo "==> [LUME/DEV]: Quality checks finished!"
+	@echo "==> [SITE/CI]: Quality checks finished!"
