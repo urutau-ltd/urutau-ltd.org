@@ -18,9 +18,9 @@
 TAG := sl.urutau-ltd.org/urutau-ltd/urutau-ltd:latest
 
 image: ## Make a runtime podman image for this site
-	@echo "==> [LUME/PODMAN]: Building podman image..."
+	@echo "==> [SITE/PODMAN]: Building podman image..."
 	podman build -t $(TAG) .
-	@echo "==> [LUME/PODMAN]: Finished building podman image!"
+	@echo "==> [SITE/PODMAN]: Finished building podman image!"
 
 compose-up: ## Bring up the podman compose services
 	podman compose up -d
@@ -33,9 +33,9 @@ compose-restart: ## Restart the podman compose services
 	@podman compose up -d
 
 oci-run: ## Test the built image locally by running it
-	@echo "==> [LUME/PODMAN-RUN]: Running site image locally on port 8000..."
+	@echo "==> [SITE/PODMAN-RUN]: Running site image locally on port 8000..."
 	podman run --rm -p 8000:8000 -e URUTAU_PORT=8000 $(TAG)
-	@echo "==> [LUME/PODMAN-RUN]: Container stopped."
+	@echo "==> [SITE/PODMAN-RUN]: Container stopped."
 
 push-image: ## Push OCI image to the container registry
 	podman push --tls-verify=false $(TAG)
