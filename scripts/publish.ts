@@ -7,6 +7,7 @@
  * step can be reordered without breaking the copies under `/posts/`.
  */
 import { highlightHtml } from "./highlight.ts";
+import { latestLastmod, sitemap, type SitemapEntry } from "./sitemap.ts";
 import {
     anchorHeadings,
     barePage,
@@ -327,13 +328,6 @@ writePublic(
     ),
 );
 
-writePublic(
-    "sitemap.xml",
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${
-        all.map((d) => `<url><loc>${SITE}${d.url}</loc></url>`).join("")
-    }</urlset>`,
-);
-
 /**
  * The plugin emits the LibreJS table into the built assets. Mirror it to
  * `/jslicense/`, which is the URL the live site and the `rel="jslicense"` link
@@ -348,6 +342,28 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
     const html = tryReadPublic(`wiki/${project.name}/index.html`);
     if (html) writePublic(`wiki/projects/${project.name}/index.html`, html);
 }
+
+/** Pages Org cannot express; lastmod is the newest document each one lists. */
+const generated: SitemapEntry[] = [
+    { url: "/posts/", lastmod: latestLastmod(posts) },
+    ...[...tags].map(([k, list]) => ({
+        url: `/tags/${k}/`,
+        lastmod: latestLastmod(list),
+    })),
+    ...[...authors].map(([k, list]) => ({
+        url: `/author/${k}/`,
+        lastmod: latestLastmod(list),
+    })),
+    ...(labels ? [{ url: "/jslicense/", lastmod: latestLastmod(all) }] : []),
+    ...all.flatMap((d) => {
+        const m = d.url.match(/^\/wiki\/([^/]+)\/$/);
+        return m
+            ? [{ url: `/wiki/projects/${m[1]}/`, lastmod: latestLastmod(all) }]
+            : [];
+    }),
+];
+
+writePublic("sitemap.xml", sitemap(all, generated));
 
 /**
  * The live site serves directory URLs, not flat files: `about/index.html`, not
