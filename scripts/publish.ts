@@ -101,7 +101,17 @@ for (const d of all) {
     }
     // Anchors run before the chrome: the sidebar contains `<h2>` inside a class
     // attribute, which the heading regex would otherwise rewrite.
-    html = injectToc(anchorHeadings(html));
+    html = highlightHtml(
+        injectToc(anchorHeadings(html))
+            .replace(
+                /<pre class="src src-([^"]+)"><code>/g,
+                '<pre><code class="language-$1">',
+            )
+            .replace(
+                /<pre class="example">([\s\S]*?)<\/pre>/g,
+                '<pre><code class="language-text">$1</code></pre>',
+            ),
+    );
     writePublic(
         file,
         wrap(html, {
@@ -123,6 +133,8 @@ const wikiProjects: Array<{
 
 for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
     if (!project.isDirectory) continue;
+    // `wiki/projects/` holds the legacy alias copies, not a project.
+    if (project.name === "projects") continue;
     const pages = orgFiles()
         .filter((o) => {
             const rest = o.slice(`wiki/${project.name}/`.length);
@@ -206,7 +218,7 @@ writePublic(
         "Wiki",
         "Bienvenid@ a la wiki de Urutaú Limited.",
         "/wiki/",
-        `<div class="margin:auto"><div id="search"></div></div><section class="flex-switch" style="--f-switch-threshold:72ch"><article><h1>Wiki</h1><p>Bienvenid@ a la wiki de Urutaú Limited.</p><p>En esta página se encuentra toda la documentación de nuestros proyectos en formato wiki. Aquí actualizaremos los instructivos o guías de uso del software que hemos publicado.</p><div class="flex-switch"><section class="box"><h2>Proyectos</h2><div class="flex-column">${projectCards}</div></section></div><h2>Cómo leer</h2><p>Cada proyecto tiene una página índice con el resumen y un mapa del resto.</p><ul><li>El menú lateral muestra las páginas del proyecto que estás leyendo.</li><li>Las páginas de referencia incluyen ejemplos y errores comunes.</li><li>Los enlaces al repositorio llevan al código que documentan.</li></ul></article></section>`,
+        `<div class="margin:auto"><div id="search"></div></div><section class="flex-switch" style="--f-switch-threshold:72ch"><article><h1>Wiki</h1><p>Bienvenid@ a la wiki de Urutaú Limited.</p><p>En esta página se encuentra toda la documentación de nuestros proyectos en formato wiki. Aquí actualizaremos los instructivos o guías de uso del software que hemos publicado.</p><div class="flex-switch"><section class="box"><h2>Proyectos</h2><div class="flex-column">${projectCards}</div></section></div></article></section>`,
     ),
 );
 
@@ -394,7 +406,48 @@ writePublic(
     }),
 );
 
-writePublic("search.json", indexJson(buildIndex(all, tryReadPublic)));
+/**
+ * v1's Pagefind indexed every published page, so a post title matched the home
+ * page, the archive, its tag pages and the author page.  Add those generated
+ * pages to the index, with their own published text.
+ */
+const archiveDocs: Doc[] = [
+    {
+        url: "/posts/",
+        title: "Archivo de publicación",
+        description:
+            "Archivo del blog de Urutaú Limited con todas las publicaciones ordenadas por fecha.",
+        tags: [],
+    },
+    ...[...tags].map(([k, list]) => ({
+        url: `/tags/${k}/`,
+        title: `Posts etiquetados como ${
+            list[0].tags.find((t) => slug(t) === k) ?? k
+        }`,
+        description: `Archivo de publicaciones etiquetadas como ${k}.`,
+        tags: [],
+    })),
+    ...[...authors].map(([k, list]) => ({
+        url: `/author/${k}/`,
+        title: `Artículos escritos por: ${list[0].author}`,
+        description: `Archivo de publicaciones escritas por ${list[0].author}.`,
+        tags: [],
+    })),
+].map((partial) => ({
+    org: "",
+    date: "",
+    author: "",
+    sample: "",
+    words: 0,
+    readingWords: 0,
+    readingMinutes: 0,
+    ...partial,
+} as Doc));
+
+writePublic(
+    "search.json",
+    indexJson(buildIndex([...all, ...archiveDocs], tryReadPublic)),
+);
 
 /**
  * The plugin emits the LibreJS table into the built assets. Mirror it to
