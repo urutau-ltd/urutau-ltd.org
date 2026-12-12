@@ -1,7 +1,7 @@
 # Codebase Search — MCP Tools
 
 The urutau MCP server exposes structured symbol lookup and lives at
-`scripts/urutau_mcp.ts`; it is wired through `opencode.jsonc` and can run
+`tools/urutau_mcp.ts`; it is wired through `opencode.jsonc` and can run
 standalone with `deno task urutau_mcp`.
 
 ## Tools
@@ -32,7 +32,7 @@ lines. Text-based, not AST.
 
 ## Scope
 
-Searches `lib/`, `scripts/`, `tests/` and `static/`; excludes `public/`,
-`_cache/`, `.git/`, `.opencode/` and dependency directories. Only `.ts`, `.tsx`,
-`.js` and `.jsx` files. Guile and Org files are read directly, not through this
-server.
+Searches `tools/lib/`, `tools/`, `tools/tests/` and `assets/static/`; excludes
+`public/`, `_cache/`, `.git/`, `.opencode/` and dependency directories. Only
+`.ts`, `.tsx`, `.js` and `.jsx` files. Guile and Org files are read directly,
+not through this server.

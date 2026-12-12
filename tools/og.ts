@@ -10,7 +10,7 @@
  * shipped, and draws the path with a small scanline filler so the build stays
  * dependency-free.
  *
- * Called by `scripts/publish.ts` once the `/posts/` copies exist, so the cards
+ * Called by `tools/publish.ts` once the `/posts/` copies exist, so the cards
  * land next to the HTML they belong to (`/posts/<type>/<slug>/index.png`) plus
  * one card for the archive itself (`/posts/index.png`).
  */

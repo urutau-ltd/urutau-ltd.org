@@ -147,7 +147,7 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
                 "",
             ),
             title: orgTitle(o),
-            doc: all.find((d) => d.org === `docs/${o}`)!,
+            doc: all.find((d) => d.org === `content/${o}`)!,
         }));
     const index = pages.find((p) => p.slug === "index");
     // v1's display name drops the trailing version suffix: "Aile v2" -> "Aile".
@@ -250,7 +250,7 @@ for (const d of posts) {
                 '<pre><code class="language-text">$1</code></pre>',
             ),
     ));
-    // v1's readingInfo numbers, frozen at conversion time (see docs/).
+    // v1's readingInfo numbers, frozen at conversion time (see content/).
     const words = d.readingWords;
     const minutes = d.readingMinutes || Math.max(1, Math.ceil(words / 275));
     const tags = d.tags.map((t) =>

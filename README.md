@@ -39,17 +39,17 @@ and nothing more interesting than that.
 
 ## Layout
 
-| Path                         | Purpose                                                        |
-| ---------------------------- | -------------------------------------------------------------- |
-| `docs/**/*.org`              | Content: posts, wiki, pages                                    |
-| `static/`                    | Committed assets: fonts, images, js, pwa, manifest, robots     |
-| `assets/`                    | Client CSS/JS source, bundled by Vite                          |
-| `scripts/`                   | Publish pipeline, search index, highlighter, OG cards, sitemap |
-| `site.el`                    | Org publisher; copies `static/` into `public/`                 |
-| `server.ts`                  | Deno static server with gzip and canonical URLs                |
-| `bin/nyc.scm`, `lib/nyc.scm` | Guile content manager and library                              |
-| `tests/`                     | SRFI-64 Guile tests and Deno tests                             |
-| `public/`                    | Generated output, never edited                                 |
+| Path                                     | Purpose                                                        |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| `content/**/*.org`                       | Content: posts, wiki, pages                                    |
+| `assets/static/`                         | Committed assets: fonts, images, js, pwa, manifest, robots     |
+| `assets/`                                | Client CSS/JS source, bundled by Vite                          |
+| `tools/`                                 | Publish pipeline, search index, highlighter, OG cards, sitemap |
+| `site.el`                                | Org publisher; copies `assets/static/` into `public/`          |
+| `server.ts`                              | Deno static server with gzip and canonical URLs                |
+| `tools/bin/nyc.scm`, `tools/lib/nyc.scm` | Guile content manager and library                              |
+| `tools/tests/`                           | SRFI-64 Guile tests and Deno tests                             |
+| `public/`                                | Generated output, never edited                                 |
 
 ## Usage
 
@@ -91,22 +91,22 @@ carry Guix.
 3. Build with `maak build`, develop with `maak dev`.
 
 Emacs with Org is what publishes the site; `deno task publish` runs Emacs in
-batch, then the TypeScript steps, then `scripts/validate.ts`, which refuses any
+batch, then the TypeScript steps, then `tools/validate.ts`, which refuses any
 page that still contains Org markers or `file:///` links.
 
 ## The `nyc` utility
 
-`bin/nyc.scm` is a Guile program that manages the Org tree. It lives in the
-repository and only needs `guile`:
+`tools/bin/nyc.scm` is a Guile program that manages the Org tree. It lives in
+the repository and only needs `guile`:
 
 ```sh
-bin/nyc.scm add post "Title" --section essays --tag Guix
-bin/nyc.scm list --type post --drafts
-bin/nyc.scm info docs/blog/articles/essays/title.org
-bin/nyc.scm draft  docs/blog/articles/essays/title.org
-bin/nyc.scm publish docs/blog/articles/essays/title.org
-bin/nyc.scm doctor
-bin/nyc.scm rm docs/blog/articles/essays/title.org
+tools/bin/nyc.scm add post "Title" --section essays --tag Guix
+tools/bin/nyc.scm list --type post --drafts
+tools/bin/nyc.scm info content/blog/articles/essays/title.org
+tools/bin/nyc.scm draft  content/blog/articles/essays/title.org
+tools/bin/nyc.scm publish content/blog/articles/essays/title.org
+tools/bin/nyc.scm doctor
+tools/bin/nyc.scm rm content/blog/articles/essays/title.org
 ```
 
 `doctor` checks titles, post dates, draft flags, canonical keyword order,
@@ -121,8 +121,8 @@ Alpine runtime serving `public/` on port 8000. `maak oci-run` starts it locally,
 
 ## The `genmail.pl` script
 
-The contact page (`docs/contact.org`) ships an encoded address assembled in the
-browser. `genmail.pl` encodes, decodes and verifies those challenges:
+The contact page (`content/contact.org`) ships an encoded address assembled in
+the browser. `genmail.pl` encodes, decodes and verifies those challenges:
 
 ```sh
 GENMAIL_TARGET=someone@example.org ./genmail.pl
@@ -137,7 +137,7 @@ For people and tools that care about policy files, the site also ships
 
 ## Browser debugging
 
-`scripts/launch-flatpak.scm` launches the ungoogled-chromium flatpak with the
+`tools/launch-flatpak.scm` launches the ungoogled-chromium flatpak with the
 Chrome DevTools Protocol endpoint on port 9222 so the `chrome-devtools` MCP
 server configured in `opencode.jsonc` can attach. It skips the launch when an
 endpoint is already listening, and removes the throwaway profile

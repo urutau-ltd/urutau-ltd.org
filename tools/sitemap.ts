@@ -22,7 +22,7 @@ export type SitemapEntry = {
  * UTC, milliseconds, `Z`. A timestamp cannot say more than "this file changed",
  * so the Org file mtime is the honest source.
  *
- * @param org - path spelled as `Doc.org` holds it, e.g. `docs/wiki/aile/routing.org`
+ * @param org - path spelled as `Doc.org` holds it, e.g. `content/wiki/aile/routing.org`
  * @returns W3C datetime, e.g. `2026-10-26T06:04:31.553Z`
  */
 export const orgMtime = (org: string): string => {
@@ -47,7 +47,7 @@ export const latestLastmod = (docs: Doc[]): string =>
 const UNLISTED: ReadonlySet<string> = new Set(["/404.html"]);
 
 /**
- * @param docs - every document under `docs/`, as `site.ts` returns them
+ * @param docs - every document under `content/`, as `site.ts` returns them
  * @param extra - generated pages, already carrying their lastmod
  * @param mtime - resolver behind the default; tests pass a fake to stay I/O free
  * @returns the complete `sitemap.xml` body, no trailing newline

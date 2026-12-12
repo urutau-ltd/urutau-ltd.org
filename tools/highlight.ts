@@ -10,7 +10,7 @@
  * when no grammar matched.
  *
  * Entirely a string transformation: no DOM, no network, deterministic. Call it
- * from `scripts/publish.ts` after the Org markup has been rewritten into
+ * from `tools/publish.ts` after the Org markup has been rewritten into
  * `<pre><code class="language-X">` blocks.
  */
 import hljs from "highlight.js";
@@ -48,7 +48,7 @@ const decodeEntities = (text: string): string =>
     );
 
 /**
- * Only the plain `language-X` form emitted by `scripts/publish.ts` matches: an
+ * Only the plain `language-X` form emitted by `tools/publish.ts` matches: an
  * already-highlighted block carries `hljs` in the class and is left untouched,
  * which keeps the function idempotent.
  */

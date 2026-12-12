@@ -3,7 +3,7 @@
  * fragments into published HTML more than once, and Org writes root-relative
  * links as `file:///path`. Catch any of them before the tree ships.
  *
- * Run: deno run -A scripts/validate.ts
+ * Run: deno run -A tools/validate.ts
  */
 import { htmlFiles, publicRoot, readPublic } from "./site.ts";
 

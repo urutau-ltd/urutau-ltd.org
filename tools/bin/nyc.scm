@@ -1,4 +1,4 @@
-#!/usr/bin/env -S guile -L . -L lib -s
+#!/usr/bin/env -S guile -L . -L tools/lib -s
 !#
 ;;; nyc.scm --- content management for the Org sources -*- mode: scheme; -*-
 ;;; SPDX-License-Identifier: AGPL-3.0-or-later
@@ -111,8 +111,8 @@
               (description (or description default-description))
               (section-parts (if section (split-slash section) '()))
               (base (if (equal? type "page")
-                        "docs"
-                        "docs/blog/articles"))
+                        "content"
+                        "content/blog/articles"))
               (dir (join-segments (append (list base) section-parts)))
               (rel (join-segments (list dir (string-append slug ".org")))))
          (if (not (member type '("post" "page") string=?))

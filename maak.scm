@@ -80,12 +80,12 @@
 
 (define (ci)
     "Run the content checks, the Guile tests and deno check/lint/fmt/test."
-    ($ '("bin/nyc.scm" "doctor"))
-    ($ '("guile" "-L" "lib" "tests/nyc-test.scm"))
-    ($ '("deno" "check" "scripts/assets.ts" "scripts/fonts.ts"
-         "scripts/highlight.ts" "scripts/og.ts" "scripts/publish.ts"
-         "scripts/search.ts" "scripts/site.ts" "scripts/sitemap.ts"
-         "scripts/validate.ts" "server.ts" "vite.config.ts"
+    ($ '("tools/bin/nyc.scm" "doctor"))
+    ($ '("guile" "-L" "tools/lib" "tools/tests/nyc-test.scm"))
+    ($ '("deno" "check" "tools/assets.ts" "tools/fonts.ts"
+         "tools/highlight.ts" "tools/og.ts" "tools/publish.ts"
+         "tools/search.ts" "tools/site.ts" "tools/sitemap.ts"
+         "tools/validate.ts" "server.ts" "vite.config.ts"
          "entry-client.ts"))
     ($ '("deno" "lint"))
     ($ '("deno" "fmt" "--check"))

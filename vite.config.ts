@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import { librejsPlugin } from "./lib/librejs/mod.ts";
+import { librejsPlugin } from "./tools/lib/librejs/mod.ts";
 
 export default defineConfig({
     plugins: [librejsPlugin({

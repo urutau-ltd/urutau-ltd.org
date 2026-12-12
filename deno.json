@@ -1,9 +1,9 @@
 {
     "tasks": {
-        "build": "deno run -P=build scripts/assets.ts",
-        "publish": "emacs -Q --batch -l ./site.el && deno run -P=publish scripts/publish.ts && deno run -P=publish scripts/validate.ts",
+        "build": "deno run -P=build tools/assets.ts",
+        "publish": "emacs -Q --batch -l ./site.el && deno run -P=publish tools/publish.ts && deno run -P=publish tools/validate.ts",
         "serve": "deno run -P=serve server.ts",
-        "fonts": "deno run -P=fonts scripts/fonts.ts"
+        "fonts": "deno run -P=fonts tools/fonts.ts"
     },
     "imports": {
         "@urutau-ltd/vite-plugin-librejs": "jsr:@urutau-ltd/vite-plugin-librejs@^1.0.6",
@@ -15,8 +15,8 @@
         "@std/path": "jsr:@std/path@^1.0.0",
         "@std/regexp": "jsr:@std/regexp@^1.0.0",
         "@types/node": "npm:@types/node@^22.0.0",
-        "$urutau/": "./",
-        "$urutau/types": "./lib/types.ts"
+        "$urutau/": "./tools/",
+        "$urutau/types": "./tools/lib/types.ts"
     },
     "permissions": {
         "build": {
@@ -39,7 +39,7 @@
         },
         "fonts": {
             "read": ["."],
-            "write": ["assets", "static/fonts", "public/fonts"],
+            "write": ["assets", "assets/static/fonts", "public/fonts"],
             "net": ["fonts.googleapis.com:443", "fonts.gstatic.com:443"]
         }
     },

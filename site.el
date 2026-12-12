@@ -1,6 +1,6 @@
 ;;; site.el --- own Org publisher for urutau-ltd.org -*- lexical-binding: t -*-
 (require 'ox-publish)
-;; All page chrome (sidebar, footer, <main>) is injected by scripts/publish.ts,
+;; All page chrome (sidebar, footer, <main>) is injected by tools/publish.ts,
 ;; so Emacs emits content only and the markup exists in exactly one place.
 (setq org-html-doctype "html5"
       org-export-default-language "es"
@@ -21,7 +21,7 @@
                                    (verbatim . "<code>%s</code>")))
 (setq org-publish-project-alist
       '(("site"
-         :base-directory "./docs"
+         :base-directory "./content"
          :base-extension "org"
          :publishing-directory "./public"
          :recursive t
@@ -30,7 +30,7 @@
          :with-toc nil
          :html-head "")))
 (org-publish-all t)
-;; static/ is the only committed asset tree; Emacs copies it into public/.
+;; assets/static/ is the only committed asset tree; Emacs copies it into public/.
 (defun site--copy-tree (from to)
     "Copy every file under FROM into TO, keeping relative paths."
     (dolist (src (directory-files-recursively from "."))
@@ -39,8 +39,8 @@
                 (make-directory (file-name-directory dst) t))
             (copy-file src dst t))))
 
-(site--copy-tree "static" "public")
-;; The old PWA layout flattened static/pwa into the site root, which is
+(site--copy-tree "assets/static" "public")
+;; The old PWA layout flattened assets/static/pwa into the site root, which is
 ;; where manifest.json expects icon-*.png, ios/ and android/.
-(site--copy-tree "static/pwa" "public")
+(site--copy-tree "assets/static/pwa" "public")
 (provide 'site)

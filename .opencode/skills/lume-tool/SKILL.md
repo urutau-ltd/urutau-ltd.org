@@ -37,7 +37,7 @@ Stop at the first rung that holds:
    `<dialog>`, grid/utility classes, theme CSS variables — before custom CSS or
    a JS component.
 4. **Does an existing publish helper or the Vite build solve it?**
-   (`scripts/site.ts`, `publish.ts`, the LibreJS plugin) Before a new script or
+   (`tools/site.ts`, `publish.ts`, the LibreJS plugin) Before a new script or
    npm/JSR dependency.
 5. **Does Deno stdlib or the browser runtime do it?** Before a library.
 6. **Can it be one line?** One line.

@@ -52,7 +52,7 @@
           "deno",
           "run",
           "-P=urutau_mcp",
-          "scripts/urutau_mcp.ts"
+          "tools/urutau_mcp.ts"
         ]
       },
       "chrome-devtools": {

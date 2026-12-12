@@ -2,7 +2,7 @@
 ;;; SPDX-License-Identifier: AGPL-3.0-or-later
 ;;; Copyright © 2024-2026 Urutau-Ltd <softwarelibre@urutau-ltd.org>
 ;;;
-;;; Run: guile -L lib tests/nyc-test.scm
+;;; Run: guile -L tools/lib tools/tests/nyc-test.scm
 
 (use-modules (ice-9 format)
              (nyc)
@@ -45,9 +45,9 @@
 
 (test-equal "a document without title is an issue"
   1
-  (length (check-text "docs/x.org" "sin cabecera")))
+  (length (check-text "content/x.org" "sin cabecera")))
 
-(let ((issues (check-text "docs/blog/articles/t/x.org" "#+title: T")))
+(let ((issues (check-text "content/blog/articles/t/x.org" "#+title: T")))
   (test-equal "a post without date is an error"
     1
     (count (lambda (item) (string=? "error" (assoc-ref item 'level)))
@@ -55,11 +55,11 @@
 
 (test-equal "a clean post has no issues"
   '()
-  (check-text "docs/blog/articles/t/x.org"
+  (check-text "content/blog/articles/t/x.org"
               (document "#+title: T" "#+description: D"
                         "#+date: 2026-01-01")))
 
-(let ((issues (check-text "docs/x.org"
+(let ((issues (check-text "content/x.org"
                           (document "#+title: T" "contacto: a@b.co"))))
   (test-equal "a leaked address is reported once" 1 (length issues))
   (test-assert "the leaked address is named"

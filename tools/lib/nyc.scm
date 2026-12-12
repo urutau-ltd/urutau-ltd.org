@@ -53,13 +53,13 @@
     "reading_words" "reading_minutes" "draft" "lastmod"))
 
 (define (post-path? path)
-  (and (string? path) (string-prefix? "docs/blog/articles/" path)
+  (and (string? path) (string-prefix? "content/blog/articles/" path)
        (string-suffix? ".org" path)))
 
 (define (protected-path? rel)
   (any (lambda (prefix) (string-prefix? prefix rel))
        '("node_modules/" "src/public/" "deno.json" "site.el"
-         "docs/index.org")))
+         "content/index.org")))
 
 ;;; ----------------------------------------------------------------- parsing
 
@@ -299,7 +299,7 @@
       issues)))
 
 (define (gather-entries root)
-  "All Org documents under ROOT/docs, paths relative to ROOT."
+  "All Org documents under ROOT/content, paths relative to ROOT."
   (map (lambda (path)
          (let* ((text (read-file path))
                 (keys (parse-keywords text))
@@ -315,7 +315,7 @@
                                (or (keyword-ref keys "draft") "false")))
                  (cons 'body (org-body text))
                  (cons 'type (if (post-path? rel) "post" "page")))))
-       (org-files (string-append root "/docs"))))
+       (org-files (string-append root "/content"))))
 
 (define (read-entry path)
   (let ((text (read-file path)))

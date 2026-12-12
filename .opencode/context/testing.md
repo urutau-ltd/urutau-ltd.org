@@ -2,19 +2,19 @@
 
 ## Two suites
 
-| Suite           | Runner                      | Location                       | Assertions |
-| --------------- | --------------------------- | ------------------------------ | ---------- |
-| Content manager | GNU Guile + SRFI-64         | `tests/nyc-test.scm`           | 13         |
-| Deno utilities  | `Deno.test` + `@std/assert` | `tests/debt_harvester.test.ts` | 8          |
+| Suite           | Runner                      | Location                             | Assertions |
+| --------------- | --------------------------- | ------------------------------------ | ---------- |
+| Content manager | GNU Guile + SRFI-64         | `tools/tests/nyc-test.scm`           | 13         |
+| Deno utilities  | `Deno.test` + `@std/assert` | `tools/tests/debt_harvester.test.ts` | 8          |
 
-`maak ci` runs both, plus `bin/nyc.scm doctor`, `deno check`, `deno lint` and
-`deno fmt --check`. The CI workflow installs `guile-3.0` and runs
+`maak ci` runs both, plus `tools/bin/nyc.scm doctor`, `deno check`, `deno lint`
+and `deno fmt --check`. The CI workflow installs `guile-3.0` and runs
 `deno install --allow-scripts` before `maak ci`.
 
 ## Guile suite
 
 ```
-guile -L lib tests/nyc-test.scm
+guile -L tools/lib tools/tests/nyc-test.scm
 ```
 
 - Import the library with `(use-modules (nyc))`; it exports the API the CLI
@@ -28,7 +28,7 @@ guile -L lib tests/nyc-test.scm
 
 ```
 deno test
-deno test tests/debt_harvester.test.ts
+deno test tools/tests/debt_harvester.test.ts
 ```
 
 - Flat `Deno.test` functions, no describe/it, no fixtures.
@@ -37,6 +37,6 @@ deno test tests/debt_harvester.test.ts
 
 ## What is not tested
 
-`scripts/search.ts`, `scripts/highlight.ts`, `scripts/og.ts` and the publish
-pipeline have no committed tests; verify them with `maak build` plus a page
-check, or add a test file under `tests/`.
+`tools/search.ts`, `tools/highlight.ts`, `tools/og.ts` and the publish pipeline
+have no committed tests; verify them with `maak build` plus a page check, or add
+a test file under `tools/tests/`.

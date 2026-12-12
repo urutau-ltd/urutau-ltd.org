@@ -10,10 +10,10 @@
 
 const REPO: URL = new URL("../", import.meta.url);
 const PUBLIC: URL = new URL("public/", REPO);
-const DOCS: URL = new URL("docs/", REPO);
+const DOCS: URL = new URL("content/", REPO);
 
 export type Doc = {
-    /** Path under `docs/`, e.g. `docs/wiki/aile/routing.org`. */
+    /** Path under `content/`, e.g. `content/wiki/aile/routing.org`. */
     org: string;
     /** Canonical URL, always with a trailing slash. */
     url: string;
@@ -85,7 +85,7 @@ export const htmlFiles = (dir = "", found: string[] = []): string[] => {
     return found;
 };
 
-/** Every `.org` file under `docs/`, relative to it. */
+/** Every `.org` file under `content/`, relative to it. */
 export const orgFiles = (dir = "", found: string[] = []): string[] => {
     for (const e of Deno.readDirSync(new URL(dir, DOCS))) {
         const p = `${dir}${e.name}`;
@@ -105,7 +105,7 @@ export const orgTitle = (org: string): string =>
     field(readOrg(org), "title") || org.replace(/\.org$/, "");
 
 /**
- * `/posts/<type>/<slug>/` is canonical; `docs/blog/articles/...` keeps the
+ * `/posts/<type>/<slug>/` is canonical; `content/blog/articles/...` keeps the
  * published HTML at its Org path so Emacs can own the writing.
  */
 const urlOf = (org: string): string => {
@@ -123,7 +123,7 @@ export const docs = (): Doc[] =>
     orgFiles().map((org) => {
         const raw = readOrg(org);
         return {
-            org: `docs/${org}`,
+            org: `content/${org}`,
             url: urlOf(org),
             title: field(raw, "title"),
             description: field(raw, "description"),
@@ -310,9 +310,9 @@ export const wrap = (
         .replace("</body>", `</main>${FOOTER_INNER}</div></div></body>`);
 };
 
-/** Where Emacs writes a document: `docs/a/b.org` → `a/b.html`. */
+/** Where Emacs writes a document: `content/a/b.org` → `a/b.html`. */
 export const publishedPath = (d: Doc): string =>
-    d.org.replace(/^docs\//, "").replace(/\.org$/, ".html");
+    d.org.replace(/^content\//, "").replace(/\.org$/, ".html");
 
 /** Articles use the same full-width chrome as the archive, not the sidebar. */
 export const wrapPost = (

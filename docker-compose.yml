@@ -17,7 +17,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./etc/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - ./tools/etc/caddy/Caddyfile:/etc/caddy/Caddyfile
     environment:
       - ACME_AGREE=true
     networks:

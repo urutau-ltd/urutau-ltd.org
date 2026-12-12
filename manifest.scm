@@ -39,37 +39,6 @@
 (define %source
   (dirname (current-filename)))
 
-(define nyc
-  (package
-    (name "nyc")
-    (version "2.0.0")
-    (source
-     (local-file %source
-                 #:recursive? #t
-                 #:select? (git-predicate %source)))
-    (build-system copy-build-system)
-    (arguments
-     (list
-      #:install-plan
-      #~'(("bin/nyc" "bin/nyc"))
-      #:phases
-      #~(modify-phases %standard-phases
-          (add-after 'install 'wrap-nyc
-            (lambda _
-              (wrap-program (string-append #$output "/bin/nyc")
-                )
-              `("PERL5LIB" ":" prefix
-                (,(getenv "PERL5LIB") ,(string-append #$output
-                                                      "/lib/perl5/site_perl"))))))))
-    (inputs (list perl))
-    (home-page "https://urutau-ltd.org")
-    (synopsis "Lume blog managing script")
-    (description
-     "nyc is a CLI made in perl used to manage this particular
-project blog. It's inspired by hugo cli and should not be used outside
-this repository!")
-    (license license:gpl3+)))
-
 (define genmail
   (package
     (name "genmail")
@@ -194,4 +163,4 @@ but it does away with a lot of the complexity that comes with its history.")
                                                         "git"
                                                         "podman"
                                                         "podman-compose"))
-                             (packages->manifest (list nyc genmail maak))))
+                             (packages->manifest (list genmail maak))))
