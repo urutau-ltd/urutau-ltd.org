@@ -1,4 +1,12 @@
 ;;; site.el --- own Org publisher for urutau-ltd.org -*- lexical-binding: t -*-
+;;
+;;; Commentary:
+;;
+;; This file contains the build script for publishing this site in Emacs Lisp.
+;; This takes org-mode files and converts them into HTML simlar to the one
+;; used in the v1-first-light of this site.
+;;
+;;; Code:
 (require 'ox-publish)
 ;; All page chrome (sidebar, footer, <main>) is injected by tools/publish.ts,
 ;; so Emacs emits content only and the markup exists in exactly one place.
@@ -43,4 +51,6 @@
 ;; The old PWA layout flattened assets/static/pwa into the site root, which is
 ;; where manifest.json expects icon-*.png, ios/ and android/.
 (site--copy-tree "assets/static/pwa" "public")
+
 (provide 'site)
+;;; site.el ends here.
