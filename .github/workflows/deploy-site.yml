@@ -3,7 +3,7 @@ name: Lume Deploy
 
 on:
   push:
-    branches: ["main", "v*"]
+    branches: ["main"]
 
 permissions:
   contents: read
