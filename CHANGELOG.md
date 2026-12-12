@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v2.0.5-rain-dances
+
+- Touch targets follow `(pointer: coarse)` as well as width: iPad Air/Pro in
+  portrait (820-834px) and touch laptops keep the 44px sidebar rows that only
+  the width rule covered below 801px.
+
 ## v2.0.4-rain-dances
 
 - Mobile sidebar uses one row model: every link is a full-width 44px row,

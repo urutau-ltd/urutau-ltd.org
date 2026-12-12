@@ -390,13 +390,6 @@ code.hljs {
  * was 755px wide at 800px, i.e. 84 cpl, without the cap).
  */
 @media (max-width: 50rem) {
-    .sidebar-layout > header nav a {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        min-block-size: 44px;
-    }
-
     main p,
     main li {
         line-height: 1.55;
@@ -404,6 +397,19 @@ code.hljs {
 
     main {
         max-inline-size: min(var(--eff-line-length), 42rem);
+    }
+}
+
+/*
+ * Touch targets follow the pointer, not only the width: an iPad Air or Pro in
+ * portrait is 820-834px wide and still needs 44px rows.
+ */
+@media (max-width: 50rem), (pointer: coarse) {
+    .sidebar-layout > header nav a {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        min-block-size: 44px;
     }
 }
 
