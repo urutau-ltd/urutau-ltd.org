@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## v2.0.1-rain-dances
+
+- Publish every canonical URL as a directory: wiki and standalone pages now land
+  in `<url>/index.html` instead of flat files, so the 25 URLs the sitemap listed
+  no longer 404 on GitHub Pages
+- Serve the navbar links with their canonical trailing slash
+- Rename `register_sw.js` and `contact_reveal.js` to the hyphenated names the
+  HTML and the service worker request, and delete the dead Pagefind init
+- Ship `/sw.js` from the site root, where `register-sw.js` registers it; bump
+  the cache version to `urutau-v2.0.1`
+- Generate `/jslicense/` after the client build, so a clean build cannot skip it
+- Validate every internal `href`/`src`, every sitemap URL and every precached
+  shell URL at build time
+
 ## v2.0.0-rain-dances
 
 - Replace Lume with an Org publisher: `site.el` exports `content/**/*.org`, and

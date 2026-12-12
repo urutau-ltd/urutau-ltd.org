@@ -73,6 +73,24 @@ const missingSitemap = (): string[] => {
         .map((url) => `sitemap.xml: ${url}`);
 };
 
+/** `/sw.js` and every shell URL it precaches must exist in the tree. */
+const missingShell = (): string[] => {
+    let sw = "";
+    try {
+        sw = readPublic("sw.js");
+    } catch {
+        return ["sw.js: missing"];
+    }
+    const block = sw.match(/const APP_SHELL_URLS = \[([\s\S]*?)\];/)?.[1] ?? "";
+    return [...block.matchAll(/"(\/[^"]*)"/g)]
+        .map((match) => match[1])
+        .filter((url) => {
+            const target = targetPath(url);
+            return !target || !exists(target);
+        })
+        .map((url) => `sw.js: ${url}`);
+};
+
 /** Every published file containing a conversion artefact or a dead link. */
 export const validatePublic = (): string[] => [
     ...htmlFiles().flatMap((file) => {
@@ -82,6 +100,7 @@ export const validatePublic = (): string[] => [
     }),
     ...missingLinks(),
     ...missingSitemap(),
+    ...missingShell(),
 ];
 
 if (import.meta.main) {
