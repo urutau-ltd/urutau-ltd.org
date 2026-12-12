@@ -80,10 +80,6 @@
     "missing-css": {
       "path": "https://missing.style/docs/",
       "description": "Canonical docs for missing.css utility classes, components and variables. Consult before using or suggesting any missing.css class"
-    },
-    "lume": {
-      "path": "https://lume.land/docs/overview/about-lume/",
-      "description": "Canonical Lume SSG docs. Consult before changing any .ts/.tsx/.js or .jsx files, plugins or page/layout behaviour."
     }
   }
 }

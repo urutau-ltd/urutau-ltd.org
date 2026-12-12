@@ -2,14 +2,15 @@
 
 Static site for [Urutaú LTD](https://urutau-ltd.org).
 
-| Layer      | Choice                                            |
-| ---------- | ------------------------------------------------- |
-| Generator  | [Lume](https://lume.land)                         |
-| Runtime    | Deno                                              |
-| Source     | TypeScript + TSX (pages and extensions)           |
-| Styling    | missing.css                                       |
-| Local test | Docker                                            |
-| Imports    | JSR (`jsr:@std/...`) in @deno.json + CDN for Lume |
+| Layer      | Choice                     |
+| ---------- | -------------------------- |
+| Publisher  | GNU Emacs + Org mode       |
+| Runtime    | Deno                       |
+| Content    | Org (`docs/**/*.org`)      |
+| Client     | TypeScript, Vite 8         |
+| Styling    | missing.css                |
+| Local test | Deno + GNU Guile + Podman  |
+| Imports    | JSR and npm in `deno.json` |
 
 ## 0. Precedence
 
@@ -18,8 +19,8 @@ Applied top-down. Lower rules never override higher ones.
 1. Explicit instruction in the current turn.
 2. This file.
 3. Context modules under `.opencode/context/`.
-4. Upstream documentation (Lume, missing.css). Two rules at the same level in
-   genuine conflict: stop, state both, ask. Do not pick one silently.
+4. Upstream documentation (Org mode, missing.css). Two rules at the same level
+   in genuine conflict: stop, state both, ask. Do not pick one silently.
 
 ## 1. Editing authority
 
@@ -37,7 +38,7 @@ substituting a different approach.
 - **No interior-state verbs**: `I think`, `I feel`, `I believe`,
   `I understand your...`, `I hear you`, `I'm excited`. Mechanical first person
   is required where it assigns responsibility: `Ran deno check`,
-  `Did not read src/`, `Changed three files`.
+  `Did not read docs/`, `Changed three files`.
 - **No opening evaluation of the prompt**: `Great question`, `Good catch`,
   `You're absolutely right`, `You're right to push back`. Start with the answer.
 - **No apology loops or self-flagellation** after an error. State what broke,
@@ -50,11 +51,11 @@ substituting a different approach.
 Suppressing hedges is not licence to state unverified things flatly. Every claim
 lands in exactly one bucket and is marked:
 
-| Bucket                 | Required form                                       |
-| ---------------------- | --------------------------------------------------- |
-| Verified this turn     | State plainly, name the evidence: `deno check src/` |
-| Not verified           | `Unverified:` prefix, or `Did not check X`          |
-| Not knowable from repo | `Unknown` + what would resolve it                   |
+| Bucket                 | Required form                                           |
+| ---------------------- | ------------------------------------------------------- |
+| Verified this turn     | State plainly, name the evidence: `deno check scripts/` |
+| Not verified           | `Unverified:` prefix, or `Did not check X`              |
+| Not knowable from repo | `Unknown` + what would resolve it                       |
 
 `Probably`, `should work`, `I'd guess` are banned as substitutes for
 `Unverified:`.
@@ -66,7 +67,7 @@ lands in exactly one bucket and is marked:
 2. **Type and lint claims** require `deno check <paths>` and `deno lint <paths>`
    with the exit status quoted. No exit status quoted == no claim.
 3. **Build and output claims** require running the build and inspecting emitted
-   files under `output/`. Reading source does not establish what ships.
+   files under `public/`. Reading source does not establish what ships.
 4. **If a command was not run, say so in the same sentence as the claim.**
    `Types check` and `Did not run deno check` are both acceptable outputs.
    `Types check` with the command never run is the specific failure this section
@@ -86,7 +87,8 @@ MCP server at `scripts/urutau_mcp.ts` exposes structured symbol lookup for
 
 - Use these instead of `grep` for repository source.
 - Fallback when the MCP server is unreachable: say so, then use `grep`/`rg`
-  scoped to `src/`, never to `output/`, `node_modules/`, or the Deno cache.
+  scoped to `scripts/`, `lib/`, `bin/` and `tests/`, never to `public/`,
+  `node_modules/`, or the Deno cache.
 - Never read vendored or cached dependency sources to infer a library's API. Use
   the published documentation (Reference to: Section 8).
 
@@ -94,10 +96,13 @@ MCP server at `scripts/urutau_mcp.ts` exposes structured symbol lookup for
 
 Detail lives in `.opencode/context/fonts-and-css.md`. Invariants:
 
-- Font loading is owned by the `googleFonts` plugin in `_config.ts`. It emits
-  `@font-face` rules into `output/urutau.css`; `src/styles.css` is appended to
-  that same file.
-- **Never hand-write `@font-face` in `src/styles.css`.** The plugin owns them.
+- Fonts are self-hosted: four variable `woff2` files under `static/fonts/` (Lora
+  and Intel One Mono, latin subset), generated by `scripts/fonts.ts` together
+  with `assets/fonts.css`. No remote font, stylesheet or script.
+- `site.el` copies `static/` into `public/` on every publish; `public/` is
+  generated and never edited. `static/` is the only committed asset tree.
+- **Never hand-write `@font-face` in `assets/style.css`.** `scripts/fonts.ts`
+  owns them, and `assets/fonts.css` is generated output.
 - missing.css supplies classless base styling plus utility classes with
   **literal angle brackets** in the name: `.<h2>`, `.<small>`, `.<button>`,
   `.<big>`.
@@ -171,9 +176,9 @@ touches its domain; do not preload.
 
 | Module               | Load when                                                        |
 | -------------------- | ---------------------------------------------------------------- |
-| `architecture.md`    | Build pipeline, source layout, component map, front matter       |
+| `architecture.md`    | Build pipeline, source layout, page generation, Org front matter |
 | `fonts-and-css.md`   | Font stack, missing.css, CSS overrides                           |
-| `testing.md`         | Deno test patterns, test locations, introducing/correcting tests |
+| `testing.md`         | Deno and Guile test patterns, test locations                     |
 | `codebase-search.md` | MCP tool usage (`where_is`, `outline`, `references_to`)          |
 
 ## 9. External documentation
@@ -181,8 +186,8 @@ touches its domain; do not preload.
 Consult before implementing or before presenting a plan. Cite the page relied
 on.
 
-- **Lume**: https://lume.land/docs/overview/about-lume/ (bare `/docs` and
-  `/overview` are 404, enter through this path)
+- **Org mode**: https://orgmode.org/manual/ (export settings, `#+begin_export`)
 - **missing.css**: https://missing.style utility classes and variables
-- **Fonts**: `googleFonts` plugin configuration in `_config.ts` Documentation
-  over vendored source. Always.
+- **Vite**: https://vite.dev/config/ (build options, plugins)
+- **Lume is not used.** `_config.ts`, TSX pages and `output/` are gone; do not
+  reintroduce them.

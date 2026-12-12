@@ -1,6 +1,6 @@
-# Lume Tool
+# Org Tool
 
-Ponytail modified to specialize on Lume + Missing.CSS which is the stack used in
+Ponytail modified to specialize on Org + Emacs + Missing.CSS, the stack used in
 this repository.
 
 Usage outside here is discouraged.

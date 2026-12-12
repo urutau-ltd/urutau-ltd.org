@@ -1,58 +1,42 @@
-# Testing — Urutaú Limited
+# Testing — Urutaú Limited (v2)
 
-## Framework
+## Two suites
 
-`Deno.test()` from Deno std.
+| Suite           | Runner                      | Location                       | Assertions |
+| --------------- | --------------------------- | ------------------------------ | ---------- |
+| Content manager | GNU Guile + SRFI-64         | `tests/nyc-test.scm`           | 13         |
+| Deno utilities  | `Deno.test` + `@std/assert` | `tests/debt_harvester.test.ts` | 8          |
 
-Assertions via `@std/assert` (`assertEquals`, `assert`).
+`make ci` runs both, plus `bin/nyc.scm doctor`, `deno check`, `deno lint` and
+`deno fmt --check`. The CI workflow installs `guile-3.0` and runs
+`deno install --allow-scripts` before `make ci`.
 
-## Location
+## Guile suite
 
-`tests/` — one file per `lib/` module:
+```
+guile -L lib tests/nyc-test.scm
+```
 
-| Test file                      | Covers                                                       |
-| ------------------------------ | ------------------------------------------------------------ |
-| `tests/debt_harvester.test.ts` | `lib/debt_harvester.ts` — regex builder, DEBT comment parser |
-| `tests/og_patcher.test.ts`     | `lib/og_patcher.ts` — OpenGraph path fixing                  |
-| `tests/taxonomy_utils.test.ts` | `lib/taxonomy_utils.ts` — taxonomy derivation                |
-| `tests/url_utils.test.ts`      | `lib/url_utils.ts` — URL helpers                             |
+- Import the library with `(use-modules (nyc))`; it exports the API the CLI
+  uses.
+- `test-begin` / `test-equal` / `test-assert` / `test-end`; exit code is the
+  failure count check on `(test-runner-current)`.
+- Cover parsing, keyword writing, slugification, body extraction, front matter
+  checks and e-mail detection.
 
-## How to run
+## Deno suite
 
 ```
 deno test
-```
-
-Target a single file:
-
-```
 deno test tests/debt_harvester.test.ts
 ```
 
-Run the full validation gate with `/lume-tool-validate` which should waste LLM
-tokens by running `deno check _config.ts`, `deno lint` and `deno test` in
-sequence.
+- Flat `Deno.test` functions, no describe/it, no fixtures.
+- Import shared helpers through `$urutau/` (mapped to the repository root) or
+  `@std/*`.
 
-## Patterns
+## What is not tested
 
-```typescript
-import { assert, assertEquals } from "@std/assert";
-import { someFunction } from "$urutau/lib/some_module.ts";
-
-Deno.test("descriptive name of what is tested", () => {
-  const result = someFunction("input");
-  assertEquals(result, "expected");
-});
-```
-
-- No describe/it blocks — flat `Deno.test` functions
-- No fixtures, no setup/teardown, no beforeEach/afterEach
-- Import from `$urutau/lib/*` or `@std/*`
-- TypeScript throughout — `.test.ts` extension
-
-## Adding tests
-
-1. Create `tests/<module_name>.test.ts`
-2. Mirror the flat `Deno.test("...", () => { ... })` pattern
-3. Import the module under test from `$urutau/lib/<module>.ts`
-4. Verify with `deno test tests/<module_name>.test.ts`
+`scripts/search.ts`, `scripts/highlight.ts`, `scripts/og.ts` and the publish
+pipeline have no committed tests; verify them with `make build` plus a page
+check, or add a test file under `tests/`.
