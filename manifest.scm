@@ -1,29 +1,28 @@
-;; manifest.scm --- Guix Shell manifest file -*- mode: scheme; -*-
-;;
-;; SPDX-License-Identifier: GPL-3.0-or-later
-;; Copyright © 2025-2026 Urutau-Ltd <softwarelibre@urutau-ltd.org>
-;;
-;;   , _ ,      _    _            _                     _ _      _
-;;  ( o o )    | |  | |          | |                   | | |    | |
-;; /'` ' `'\   | |  | |_ __ _   _| |_ __ _ _   _ ______| | |_ __| |
-;; |'''''''|   | |  | | '__| | | | __/ _` | | | |______| | __/ _` |
-;; |\\'''//|   | |__| | |  | |_| | || (_| | |_| |      | | || (_| |
-;;    """       \____/|_|   \__,_|\__\__,_|\__,_|      |_|\__\__,_|
-;;
-;; This program is free software: you can redistribute it and/or modify
-;; it under the terms of the GNU General Public License as published by
-;; the Free Software Foundation, either version 3 of the License, or (at
-;; your option) any later version.
-;;
-;; This program is distributed in the hope that it will be useful, but
-;; WITHOUT ANY WARRANTY; without even the implied warranty of
-;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
-;; General Public License for more details.
-;;
-;; You should have received a copy of the GNU General Public License
-;; along with this program. If not, see <https://www.gnu.org/licenses/>.
-(use-modules (gnu packages perl)
-             (gnu packages bash)
+;;; manifest.scm --- Guix Shell manifest file -*- mode: scheme; -*-
+;;;
+;;; SPDX-License-Identifier: GPL-3.0-or-later
+;;; Copyright © 2025-2026 Urutau-Ltd <softwarelibre@urutau-ltd.org>
+;;;
+;;;   , _ ,      _    _            _                     _ _      _
+;;;  ( o o )    | |  | |          | |                   | | |    | |
+;;; /'` ' `'\   | |  | |_ __ _   _| |_ __ _ _   _ ______| | |_ __| |
+;;; |'''''''|   | |  | | '__| | | | __/ _` | | | |______| | __/ _` |
+;;; |\\'''//|   | |__| | |  | |_| | || (_| | |_| |      | | || (_| |
+;;;    """       \____/|_|   \__,_|\__\__,_|\__,_|      |_|\__\__,_|
+;;;
+;;; This program is free software: you can redistribute it and/or modify
+;;; it under the terms of the GNU General Public License as published by
+;;; the Free Software Foundation, either version 3 of the License, or (at
+;;; your option) any later version.
+;;;
+;;; This program is distributed in the hope that it will be useful, but
+;;; WITHOUT ANY WARRANTY; without even the implied warranty of
+;;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+;;; General Public License for more details.
+;;;
+;;; You should have received a copy of the GNU General Public License
+;;; along with this program. If not, see <https://www.gnu.org/licenses/>.
+(use-modules (gnu packages bash)
              (gnu packages base)
              (gnu packages guile)
              (gnu packages linux)
@@ -39,73 +38,10 @@
 (define %source
   (dirname (current-filename)))
 
-(define nyc
-  (package
-    (name "nyc")
-    (version "2.0.0")
-    (source
-     (local-file %source
-                 #:recursive? #t
-                 #:select? (git-predicate %source)))
-    (build-system copy-build-system)
-    (arguments
-     (list
-      #:install-plan
-      #~'(("bin/nyc" "bin/nyc"))
-      #:phases
-      #~(modify-phases %standard-phases
-          (add-after 'install 'wrap-nyc
-            (lambda _
-              (wrap-program (string-append #$output "/bin/nyc")
-                )
-              `("PERL5LIB" ":" prefix
-                (,(getenv "PERL5LIB") ,(string-append #$output
-                                                      "/lib/perl5/site_perl"))))))))
-    (inputs (list perl))
-    (home-page "https://urutau-ltd.org")
-    (synopsis "Lume blog managing script")
-    (description
-     "nyc is a CLI made in perl used to manage this particular
-project blog. It's inspired by hugo cli and should not be used outside
-this repository!")
-    (license license:gpl3+)))
-
-(define genmail
-  (package
-    (name "genmail")
-    (version "1.0.0")
-    (source
-     (local-file %source
-                 #:recursive? #t
-                 #:select? (git-predicate %source)))
-    (build-system copy-build-system)
-    (arguments
-     (list
-      #:substitutable? #f
-      #:install-plan
-      #~'(("genmail.pl" "bin/genmail"))
-      #:phases
-      #~(modify-phases %standard-phases
-          (add-after 'install 'wrap-script
-            (lambda _
-              (wrap-program (string-append #$output "/bin/genmail")
-                )
-              `("PERL5LIB" ":" prefix
-                (,(getenv "PERL5LIB") ,(string-append #$output
-                                                      "/lib/perl5/site_perl"))))))))
-    (inputs (list perl))
-    (home-page "https://urutau-ltd.org")
-    (synopsis "Email obfuscation script for urutau-ltd.org website")
-    (description
-     "This tool is used to describe your contact.md email hash to prevent
-primitive crawlers/spambots to ruin your precious inbox with their nasty
-emails.")
-    (license license:gpl3+)))
-
 (define-public maak
   (package
     (name "maak")
-    (version "0.8.3")
+    (version "1.4.1")
     (source
      (origin
        (method git-fetch)
@@ -114,7 +50,7 @@ emails.")
              (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "0rlb643hqysyfpdgg91n0h6p1m78l9pmbf17xh4fqqzvsgng0dms"))))
+        (base32 "1jw90v1i8yw2vll4pki2dnx3g0bxp9vr2264x7jq8j5mfrqn3b6p"))))
     (build-system guile-build-system)
     (arguments
      (list
@@ -135,13 +71,13 @@ emails.")
           (add-after 'unpack 'fix-paths
             (lambda* (#:key inputs #:allow-other-keys)
               (for-each (match-lambda
-                          ((pattern program format-string)
+                          [(pattern program format-string)
                            (substitute* "scripts/maak"
                              ((pattern)
                               (format #f format-string
                                       (search-input-file inputs
                                                          (string-append "bin/"
-                                                                        program)))))))
+                                                                        program)))))])
                         '(("readlink -f " "readlink" "~s -f ")
                           ("realpath " "realpath" "~s ")
                           ("dirname " "dirname" "~s ")
@@ -150,17 +86,17 @@ emails.")
           (add-after 'build 'install-completions
             (lambda _
               (for-each (match-lambda
-                          ((src-file dest-dir dest-name)
+                          [(src-file dest-dir dest-name)
                            (let ((target-dir (string-append #$output dest-dir)))
                              (mkdir-p target-dir)
                              (copy-file src-file
                                         (string-append target-dir "/"
-                                                       dest-name)))))
+                                                       dest-name)))])
                         '(("scripts/maak-completion.bash"
                            "/share/bash-completion/completions" "maak"))))))))
     (native-inputs (list guile-3.0))
     (inputs (list guile-3.0 bash-minimal coreutils util-linux))
-    (home-page "https://codeberg.org/jjba23/maak")
+    (home-page "https://github.com/jjba23/maak")
     (synopsis "Command runner à la Make using Guile Scheme")
     (description
      "Maak is a command runner and control plane for your
@@ -170,30 +106,27 @@ your tasks, build steps, repetitive tasks or other automation.
 With Maak you can easily call external shell commands and integrate with
 your existing scripts and tools.  It is inspired by the GNU Make utility
 but it does away with a lot of the complexity that comes with its history.")
-    (license license:gpl3+)))
+    (license license:expat)))
 
-(concatenate-manifests (list (specifications->manifest (list "gcc-toolchain"
-                                                        "bash"
-                                                        "coreutils"
-                                                        "findutils"
-                                                        "grep"
-                                                        "sed"
-                                                        "gawk"
-                                                        "diffutils"
-                                                        "ncurses"
-                                                        "emacs"
-                                                        "emacs-evil"
-                                                        "emacs-geiser-guile"
-                                                        "emacs-paredit"
-                                                        "emacs-arei"
-                                                        "make"
-                                                        "flatpak"
-                                                        "nix"
-                                                        "perl"
-                                                        "perl-readonly"
-                                                        "perl-critic"
-                                                        "perl-tidy"
-                                                        "git"
-                                                        "podman"
-                                                        "podman-compose"))
-                             (packages->manifest (list nyc genmail maak))))
+(concatenate-manifests (list (specifications->manifest
+                              (list
+                               "gcc-toolchain"
+                               "bash"
+                               "coreutils"
+                               "findutils"
+                               "grep"
+                               "sed"
+                               "gawk"
+                               "diffutils"
+                               "ncurses"
+                               "emacs"
+                               "emacs-evil"
+                               "emacs-geiser-guile"
+                               "emacs-paredit"
+                               "emacs-arei"
+                               "flatpak"
+                               "nix"
+                               "git"
+                               "podman"
+                               "podman-compose"))
+                             (pckages->manifest (list maak))))

@@ -1,0 +1,146 @@
+#+title: Recomendaciones
+#+description: Recursos, blogs, campañas y herramientas recomendadas por el autor del sitio.
+
+
+* Recomendaciones 🦉
+
+#+begin_quote
+Esta página *no* es un espacio de publicidad. Las recomendaciones que se
+muestran aquí son a nivel personal.
+#+end_quote
+
+Aquí hay otros recursos en el internet que podrían interesarte:
+
+#+begin_export html
+<details> <summary>Índice:</summary> <!--TOC--> </details>
+#+end_export
+
+* Blogs
+
+- [[https://guix.gnu.org/en/blog/][GUIX Blog]]: Noticias oficiales de GNU Guix
+- [[https://www.phoronix.com/][Phoronix]]: Blog de hardware
+- [[https://www.gamingonlinux.com/][Gaming On Linux]]: Blog para los
+  videojugadores!
+
+* Campañas a favor del software libre, la privacidad y la soberanía digital
+
+- [[https://endsoftwarepatents.org/][Eliminen las patentes del software]]
+- [[https://www.defectivebydesign.org/][El DRM es defectuoso por diseño, lo que compras, ya no es tuyo]]
+
+* Canales de YouTube
+
+- [[https://www.youtube.com/@awesome-coding][Awesome]]: Canal de noticias, tips y
+  entretenimiento en el mundo digital. /En Inglés/.
+
+- [[https://www.youtube.com/@zariep][ItsZariep]]: Canal dedicado al conocimiento
+  de sistemas operativos UNIX y lenguajes de programación.
+
+- [[https://www.youtube.com/@entropiabinaria][Entropía Binaria]]: Canal con un
+  enfoque único en filosofía, opiniones y comunidad con respecto a los temas que
+  rodean la tecnología y políticas actuales. Buenísimo para pensar.
+
+- [[https://www.youtube.com/@LowLevelTV][Low Level]] canal enfocado principalmente
+  en review de vulnerabilidades y temas como programación de bajo nivel,
+  ingeniería inversa y ciberseguridad. /En Inglés/.
+
+- [[https://www.youtube.com/@DistroTube][DistroTube]] Canal de difusión de
+  software libre, reviews de distribuciones GNU/Linux y tutoriales del mismo.
+  /En Inglés/.
+
+- [[https://www.youtube.com/@LiveOverflow/][LiveOverflow]] Canal de
+  ciberseguridad, ing inversa y conocimiento de bajo nivel. /En Inglés/.
+
+- [[https://www.youtube.com/@JoshuaBlais][Joshua Blais]] Canal con un giro entre
+  Emacs y Filosofía. /En Inglés/.
+
+- [[https://www.youtube.com/@DriveMeca][DriveMeca]] Canal enfocado a la enseñanza
+  del software libre sin necesidad de ser un experto. Una comunidad única y un
+  ambiente a todo dar.
+
+- [[https://www.youtube.com/@perlcode6780][Dr Perl]] Canal con un montón de videos
+  para aprender el lenguaje de programacion Perl
+
+- [[https://www.youtube.com/@logiclambda][Logic Lambda]] Canal con tutoriales de
+  Python y Scheme usando Dr Racket. /En Inglés/.
+
+- [[https://www.youtube.com/@lastdragonmx][Linux con Last Dragon]] Canal con temas
+  de configuración avanzada de sistemas operativos GNU/Linux, Unix y Windows
+  Server, además de abordar temas de redes.
+
+- [[https://www.youtube.com/@NetworkChuck][Network Chuck]]: Canal de hacking
+  general enfocado en Linux, servidores, Kubernetes y todo el tooling que todo
+  S.R.E moderno necesita. /En Inglés/.
+
+* Ciberseguridad
+
+- [[https://emailselfdefense.fsf.org/es/][Defensa personal del correo electrónico]]
+- [[https://jshelter.org/][JShelter una extensión antimalware para el navegador]]
+- [[https://dl.acm.org/doi/10.1145/358198.358210][Ken Thompson: Reflections on trusting trust]]
+
+* "IA" (Generador de pendejadas)
+
+- [[https://www.gnu.org/philosophy/words-to-avoid.html#ArtificialIntelligence][GNU, words to avoid]]
+- [[https://link.springer.com/article/10.1007/s10676-024-09775-5][ChatGPT is bullshit]]
+
+* Lenguajes de programación
+
+** LISP
+
+- [[https://www.buildyourownlisp.com/][Make a LISP]]: Escribe tu propio LISP en C.
+- [[https://www.cs.cmu.edu/~dst/LispBook/][Common Lisp: A Gentle Introduction to Symbolic Computation]]
+- [[http://landoflisp.com/][Land Of Lisp]]
+  - *WARNING:* HTTP ONLY SITE!
+
+** Perl
+
+- [[https://www.modernperlbooks.com/][Modern Perl]]: Una guía para escribir Perl.
+  de forma moderna.
+
+** Scheme
+
+- [[https://lips.js.org/][LIPS]]: Un intérprete de Scheme escrito en JavaScript.
+
+- [[https://web.mit.edu/6.001/6.037/sicp.pdf][Structure and Interpretation of Computer Programs]]:
+  Libro gratuito para aprender a programar en Scheme y desarrollar tu lógica
+  como desarrollador.
+
+** Shell
+
+- [[https://explainshell.com/][ExplainShell]]: Un sitio para aprender comandos de
+  shell y su explicación
+
+* Bibliotecas de Software
+
+** Go
+
+- [[https://github.com/glycerine/zygomys][zygomys, LISP incrustable en Go]]
+
+** JavaScript (FrontEnd)
+
+- [[https://htmx.org/docs/][HTMX]]: Regresa el significado de /Hyper Texto/ en el
+  acrónimo /HTML/
+- [[https://hyperscript.org/][HyperScript]]: HTML Enhancer.
+
+** CSS (Cascading StyleSheets)
+
+- [[https://missing.style/][Missing.CSS]]: Biblioteca de CSS minimalista,
+  extensible y con clases mínimas.
+
+- [[https://picocss.com/][Pico CSS]]: Biblioteca de CSS minimalista para HTML
+  semántico
+
+* Forjas alternativas
+
+- [[https://git.securityops.co/securityops][SecurityOps Upstream]]
+- [[https://disroot.org/services/git][Disroot]]
+- [[https://codeberg.org/][Codeberg]]
+- [[https://opencommit.eu/][OpenCommit]]
+
+* GNU con Linux
+
+- [[https://distrowatch.com/][Distrowatch]]: Tracker de distribuciones Linux
+
+* Herramientas
+
+- [[https://crontab.guru/][Contrab Guru]]: Editor de crontab visual
+- [[https://regex101.com/][Regex101]]: Editor y probador de expresiones regulares

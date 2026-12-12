@@ -2,28 +2,41 @@
 name: Deno CI
 
 on:
-    push:
-        branches: ["main"]
+  push:
+    branches: ["main", "v*"]
 
 permissions:
-    contents: read
+  contents: read
 
 jobs:
-    ci:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v6
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
 
-            - name: Configure Deno
-              uses: denoland/setup-deno@v2
-              with:
-                  deno-version: v2.x
+      - name: Configure Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
 
-            - name: Install perl dependencies
-              run: |
-                  sudo apt install -y libreadonly-perl
+      - name: Install Guile
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y guile-3.0
 
-            - name: Verify code quality
-              run: make ci
-...
+      - name: Install dependencies
+        run: deno install --allow-scripts
+
+      # The same steps as `maak ci`; maak itself is only packaged for Guix.
+      - name: Verify code quality
+        run: |
+          tools/bin/nyc.scm doctor
+          guile -L tools/lib tools/tests/nyc-test.scm
+          deno check tools/assets.ts tools/fonts.ts tools/highlight.ts \
+            tools/og.ts tools/publish.ts tools/search.ts tools/site.ts \
+            tools/sitemap.ts tools/validate.ts server.ts vite.config.ts \
+            entry-client.ts
+          deno lint
+          deno fmt --check
+          deno test
