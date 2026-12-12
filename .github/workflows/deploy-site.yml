@@ -48,6 +48,8 @@ jobs:
         run: |
           deno task publish
           deno task build
+          deno task labels
+          deno task verify
 
       - name: Upload artifacts
         uses: actions/upload-pages-artifact@v3

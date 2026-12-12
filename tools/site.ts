@@ -241,19 +241,19 @@ export const nav = (current: string): string =>
     `<div class="sidebar-layout"><header><img class="urutau-logo" alt="Logitipo de Urutaú Limited mostrando una caricatura de un ave Nyctibius" src="/img/urutau.png" fetchpriority="high"><p class="<h2>"><strong>Urutaú Limited</strong></p><nav aria-label="Principal"><ul role="list" class="list-of-links"><li></li>${
         navItem(current, "/", "Inicio")
     }<li></li>${
-        navItem(current, "/posts", "Blog")
+        navItem(current, "/posts/", "Blog")
     }<li><p><b>Organización</b></p><ul role="list" class="margin"><li></li>${
-        navItem(current, "/about", "Nosotros")
-    }<li></li>${navItem(current, "/contact", "Contacto")}<li></li>${
-        navItem(current, "/recommends", "Recomendados")
-    }<li></li>${navItem(current, "/wiki", "Wiki")}<li></li>${
-        navItem(current, "/software", "Software")
+        navItem(current, "/about/", "Nosotros")
+    }<li></li>${navItem(current, "/contact/", "Contacto")}<li></li>${
+        navItem(current, "/recommends/", "Recomendados")
+    }<li></li>${navItem(current, "/wiki/", "Wiki")}<li></li>${
+        navItem(current, "/software/", "Software")
     }</ul></li><li><p><b>Legal</b></p><ul role="list" class="margin list-of-links"><li></li>${
-        navItem(current, "/privacy-policy", "Política de Privacidad")
+        navItem(current, "/privacy-policy/", "Política de Privacidad")
     }<li></li>${
-        navItem(current, "/libre-licenses", "Licencias de código libre")
+        navItem(current, "/libre-licenses/", "Licencias de código libre")
     }<li></li>${
-        navItem(current, "/llm-policy", "Política de uso de LLM's")
+        navItem(current, "/llm-policy/", "Política de uso de LLM's")
     }</ul></li>${EXTERNAL}</ul></nav></header><div><main style="--line-length: 60rem">`;
 
 /** Archive pages drop the sidebar for a full-width reading column. */

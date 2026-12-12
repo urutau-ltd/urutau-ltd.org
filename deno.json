@@ -1,7 +1,9 @@
 {
     "tasks": {
         "build": "deno run -P=build tools/assets.ts",
-        "publish": "emacs -Q --batch -l ./site.el && deno run -P=publish tools/publish.ts && deno run -P=publish tools/validate.ts",
+        "publish": "emacs -Q --batch -l ./site.el && deno run -P=publish tools/publish.ts",
+        "verify": "deno run -P=publish tools/validate.ts",
+        "labels": "deno run -P=publish tools/labels.ts",
         "serve": "deno run -P=serve server.ts",
         "fonts": "deno run -P=fonts tools/fonts.ts",
         "harvest_debt": "deno run -P=harvest_debt tools/debt_harvester.ts"

@@ -3,6 +3,10 @@
  * fragments into published HTML more than once, and Org writes root-relative
  * links as `file:///path`. Catch any of them before the tree ships.
  *
+ * It also resolves every internal `href`/`src` and every sitemap URL against
+ * `public/`, so a page that links to a file the publisher never wrote fails the
+ * build instead of shipping a 404.
+ *
  * Run: deno run -A tools/validate.ts
  */
 import { htmlFiles, publicRoot, readPublic } from "./site.ts";
@@ -14,13 +18,71 @@ const PATTERNS: Array<{ name: string; pattern: RegExp }> = [
     { name: "org subscript", pattern: /<sub>/ },
 ];
 
-/** Every published file containing a conversion artefact. */
-export const validatePublic = (): string[] =>
+const HTML_LINK = /(?:href|src)="([^"]*)"/g;
+const SITEMAP_URL = /<loc>https:\/\/urutau-ltd\.org([^<]*)<\/loc>/g;
+
+/** The file under `public/` a site-relative URL should resolve to. */
+const targetPath = (raw: string): string | undefined => {
+    if (!raw.startsWith("/") || raw.startsWith("//")) return undefined;
+    const url = raw.split("#")[0].split("?")[0];
+    if (!url) return undefined;
+    const path = decodeURIComponent(url.slice(1));
+    if (!path) return "index.html";
+    if (url.endsWith("/")) return `${path}index.html`;
+    // Canonical pages are directories; extensionless links are the same page.
+    if (/\.[a-z0-9]+$/i.test(path)) return path;
+    return `${path}/index.html`;
+};
+
+const exists = (rel: string): boolean => {
+    try {
+        return Deno.statSync(new URL(rel, publicRoot)).isFile;
+    } catch {
+        return false;
+    }
+};
+
+/** Links in published pages whose target is not in the tree. */
+const missingLinks = (): string[] =>
     htmlFiles().flatMap((file) => {
+        const html = readPublic(file);
+        const missing: string[] = [];
+        for (const match of html.matchAll(HTML_LINK)) {
+            const raw = match[1];
+            if (!raw || raw === "#" || raw.startsWith("#")) continue;
+            const target = targetPath(raw);
+            if (target && !exists(target)) missing.push(`${file}: link ${raw}`);
+        }
+        return missing;
+    });
+
+/** Sitemap entries whose URL has no published page. */
+const missingSitemap = (): string[] => {
+    let xml = "";
+    try {
+        xml = readPublic("sitemap.xml");
+    } catch {
+        return ["sitemap.xml: missing"];
+    }
+    return [...xml.matchAll(SITEMAP_URL)]
+        .map((match) => match[1])
+        .filter((url) => {
+            const target = targetPath(url);
+            return !target || !exists(target);
+        })
+        .map((url) => `sitemap.xml: ${url}`);
+};
+
+/** Every published file containing a conversion artefact or a dead link. */
+export const validatePublic = (): string[] => [
+    ...htmlFiles().flatMap((file) => {
         const html = readPublic(file);
         return PATTERNS.filter(({ pattern }) => pattern.test(html))
             .map(({ name }) => `${file}: ${name}`);
-    });
+    }),
+    ...missingLinks(),
+    ...missingSitemap(),
+];
 
 if (import.meta.main) {
     const problems = validatePublic();

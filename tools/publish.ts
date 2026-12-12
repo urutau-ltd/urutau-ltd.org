@@ -462,43 +462,9 @@ writePublic(
 );
 
 /**
- * The plugin emits the LibreJS table into the built assets. Mirror it to
- * `/jslicense/`, which is the URL the live site and the `rel="jslicense"` link
- * use.
+ * `/jslicense/` is written by `tools/labels.ts` after the client build, because
+ * the LibreJS table comes from the Vite plugin's output.
  */
-const labels = tryReadPublic("assets/about/javascript.html");
-if (labels) {
-    // The plugin writes a fragment for its own outDir; serve it as a page with
-    // absolute links, the way v1's LibreJS table did.
-    const table = labels.match(/<table[\s\S]*?<\/table>/)?.[0] ?? "";
-    const row = (path: string): string =>
-        `<tr><td><a href="${path}">${
-            path.split("/").pop()
-        }</a></td><td><a rel="license" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License version 3 or later</a></td><td><a href="${path}">Source</a></td></tr>`;
-    const extra = ["/js/register-sw.js", "/js/contact-reveal.js"].map(row)
-        .join("");
-    const fixed = table
-        .replaceAll('href="../site.js"', 'href="/assets/site.js"')
-        .replaceAll(
-            "<td></td>",
-            '<td><a href="/assets/site.js">Source</a></td>',
-        )
-        .replaceAll(
-            '<td><a href="https://www.gnu.org/licenses/agpl-3.0.html">',
-            '<td><a rel="license" href="https://www.gnu.org/licenses/agpl-3.0.html">',
-        )
-        // The other two scripts are separate files, so LibreJS needs rows.
-        .replace("</tbody>", `${extra}</tbody>`);
-    writePublic(
-        "jslicense/index.html",
-        page(
-            "Licencias de JavaScript",
-            "Tabla de licencias que GNU LibreJS usa para verificar los scripts de este sitio.",
-            "/jslicense/",
-            fixed,
-        ),
-    );
-}
 
 /** Legacy `/wiki/projects/<name>/` aliases kept from the Lume build. */
 for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
@@ -520,7 +486,7 @@ const generated: SitemapEntry[] = [
         url: `/author/${k}/`,
         lastmod: latestLastmod(list),
     })),
-    ...(labels ? [{ url: "/jslicense/", lastmod: latestLastmod(all) }] : []),
+    { url: "/jslicense/", lastmod: latestLastmod(all) },
     ...all.flatMap((d) => {
         const m = d.url.match(/^\/wiki\/([^/]+)\/$/);
         return m
@@ -548,7 +514,7 @@ for (const d of all) {
         } catch { /* already moved */ }
         continue;
     }
-    const rel = d.org.replace(/^docs\//, "").replace(/\.org$/, "");
+    const rel = d.org.replace(/^content\//, "").replace(/\.org$/, "");
     if (FLAT.has(rel) || rel.endsWith("/index")) continue;
     const flat = new URL(`${rel}.html`, publicRoot);
     try {

@@ -68,8 +68,8 @@
 ;;; Every TypeScript entry point deno check must see.
 (define %deno-sources
   '("tools/assets.ts" "tools/debt_harvester.ts" "tools/fonts.ts"
-    "tools/highlight.ts" "tools/og.ts" "tools/publish.ts" "tools/search.ts"
-    "tools/site.ts" "tools/sitemap.ts" "tools/urutau_mcp.ts"
+    "tools/highlight.ts" "tools/labels.ts" "tools/og.ts" "tools/publish.ts"
+    "tools/search.ts" "tools/site.ts" "tools/sitemap.ts" "tools/urutau_mcp.ts"
     "tools/validate.ts" "tools/lib/debt_harvester.ts"
     "tools/lib/librejs/mod.ts" "tools/lib/librejs/plugin.ts"
     "tools/lib/librejs/weblabels.ts" "tools/lib/librejs/licenses.ts"
@@ -116,6 +116,10 @@
 (define (dev)
   "Publish drafts, watch the Org sources and serve with live reload."
   (publish)
+  (log-step "BUILDING CLIENT ASSETS")
+  ($ '("deno" "task" "build"))
+  ($ '("deno" "task" "labels"))
+  ($ '("deno" "task" "verify"))
   (log-step "WATCHING content/; LIVE RELOAD ON http://127.0.0.1:8000/")
   ($ (list "sh" "-c"
            (q (string-append
@@ -139,7 +143,11 @@
   (log-step "PUBLISHING ORG SOURCES")
   ($ '("deno" "task" "publish"))
   (log-step "BUILDING CLIENT ASSETS")
-  ($ '("deno" "task" "build")))
+  ($ '("deno" "task" "build"))
+  (log-step "WRITING THE LIBREJS TABLE")
+  ($ '("deno" "task" "labels"))
+  (log-step "CHECKING LINKS AND ARTEFACTS")
+  ($ '("deno" "task" "verify")))
 
 (define (harvest)
   "List every DEBT: comment as a Markdown ledger."
