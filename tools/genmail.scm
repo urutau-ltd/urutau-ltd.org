@@ -44,17 +44,17 @@
   (if (< size 2) 0 (+ (modulo size 5) 1)))
 
 (define (rotate-right values shift)
-  (let ((length (length values)))
-    (cond ((or (< length 2) (zero? shift)) values)
+  (let ((size (length values)))
+    (cond ((or (< size 2) (zero? shift)) values)
           (else
-           (let ((k (modulo shift length)))
+           (let ((k (modulo shift size)))
              (append (take-right values k) (drop-right values k)))))))
 
 (define (rotate-left values shift)
-  (let ((length (length values)))
-    (cond ((or (< length 2) (zero? shift)) values)
+  (let ((size (length values)))
+    (cond ((or (< size 2) (zero? shift)) values)
           (else
-           (let ((k (modulo shift length)))
+           (let ((k (modulo shift size)))
              (append (drop values k) (take values k)))))))
 
 (define (transform bytes size)

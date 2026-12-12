@@ -60,8 +60,8 @@
 (define* (resolve opts path)
   "Return (values full relative), refusing paths outside the root."
   (let* ((root (assoc-ref opts 'root))
-         (rel (if (absolute-file-name? path) (substring path 1) path))
-         (rel (if (string-prefix? "./" rel) (substring rel 2) rel))
+         (raw (if (absolute-file-name? path) (substring path 1) path))
+         (rel (if (string-prefix? "./" raw) (substring raw 2) raw))
          (full (string-append root "/" rel)))
     (if (string-prefix? ".." rel)
         (die (format #f "Path '~a' escapes the root." path)))
@@ -98,7 +98,7 @@
              (author #f) (slug #f) (tags '()) (draft #t) (section #f)
              (positional '()))
     (match rest
-      (() 
+      (()
        (let* ((type (or type (and (pair? positional) (car positional)) "post"))
               (title (or title
                          (if (and type (pair? positional)
@@ -193,7 +193,7 @@
 (define (cmd-rm opts args)
   (let loop ((rest args) (permanent #f) (trash #f) (path #f))
     (match rest
-      (() 
+      (()
        (if (not path) (die "Missing path for rm."))
        (let-values (((full rel) (resolve opts path)))
          (if (not (file-exists? full))
@@ -207,10 +207,10 @@
                     (begin (delete-file full) (say "Removed '" rel "'."))))
                (else
                 (if (confirm? opts (format #f "Confirm to move '~a' to trash?" rel))
-                    (let* ((dir (or trash
-                                    (string-append (assoc-ref opts 'root)
-                                                   "/" default-trash)))
-                           (stamp (date->string (current-date) "~Y~m~d_~H~M~S")))
+                    (let ((dir (or trash
+                                   (string-append (assoc-ref opts 'root)
+                                                  "/" default-trash)))
+                          (stamp (date->string (current-date) "~Y~m~d_~H~M~S")))
                       (mkdir-p dir)
                       (let ((dest (string-append dir "/" (basename rel)
                                                  "." stamp)))
@@ -271,24 +271,24 @@
     (match rest
       (()
        (let* ((types (if (string=? type "all") '("post" "page") (list type)))
-              (entries (filter
-                        (lambda (entry)
-                          (and (member (assoc-ref entry 'type) types string=?)
-                               (or (not section)
-                                   (string-contains (assoc-ref entry 'path)
-                                                    section))))
-                        (gather-entries (assoc-ref opts 'root))))
-              (entries (cond (drafts
-                              (filter (lambda (e)
-                                        (string=? "true" (assoc-ref e 'draft)))
-                                      entries))
-                             (published
-                              (filter (lambda (e)
-                                        (not (string=? "true"
-                                                       (assoc-ref e 'draft))))
-                                      entries))
-                             (else entries)))
-              (entries (sort entries
+              (found (filter
+                      (lambda (entry)
+                        (and (member (assoc-ref entry 'type) types string=?)
+                             (or (not section)
+                                 (string-contains (assoc-ref entry 'path)
+                                                  section))))
+                      (gather-entries (assoc-ref opts 'root))))
+              (selected (cond (drafts
+                               (filter (lambda (e)
+                                         (string=? "true" (assoc-ref e 'draft)))
+                                       found))
+                              (published
+                               (filter (lambda (e)
+                                         (not (string=? "true"
+                                                        (assoc-ref e 'draft))))
+                                       found))
+                              (else found)))
+              (ordered (sort selected
                              (lambda (a b)
                                (let ((da (assoc-ref a 'date))
                                      (db (assoc-ref b 'date)))
@@ -296,9 +296,9 @@
                                      (string< (assoc-ref a 'path)
                                               (assoc-ref b 'path))
                                      (string> da db))))))
-              (entries (if (and limit (> (length entries) limit))
-                           (take entries limit)
-                           entries)))
+              (entries (if (and limit (> (length ordered) limit))
+                           (take ordered limit)
+                           ordered)))
          (if (string=? format* "json")
              (say (json-encode
                    (map (lambda (entry)
@@ -331,7 +331,9 @@
       (("-t" value . more) (loop more value format* section limit drafts published))
       (("--format" value . more) (loop more type value section limit drafts published))
       (("--section" value . more) (loop more type format* value limit drafts published))
-      (("--limit" value . more) (loop more type format* section (string->number value) drafts published))
+      (("--limit" value . more)
+       (loop more type format* section (string->number value) drafts
+             published))
       (("--drafts" . more) (loop more type format* section limit #t published))
       (("--published" . more) (loop more type format* section limit drafts #t))
       (_ (die "Invalid options for list.")))))

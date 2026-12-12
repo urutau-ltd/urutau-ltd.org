@@ -20,6 +20,10 @@
       org-html-head-include-scripts nil
       org-html-preamble nil
       org-html-postamble nil
+      ;; Code is highlighted by highlight.js in tools/publish.ts.  A nil output
+      ;; type makes Org emit plain text instead of requiring htmlize, which is
+      ;; deliberately absent from manifest.scm.
+      org-html-htmlize-output-type nil
       ;; v1 emitted <em>/<strong> for Markdown emphasis.
       org-html-text-markup-alist '((bold . "<strong>%s</strong>")
                                    (italic . "<em>%s</em>")
@@ -48,8 +52,8 @@
             (copy-file src dst t))))
 
 (site--copy-tree "assets/static" "public")
-;; The old PWA layout flattened assets/static/pwa into the site root, which is
-;; where manifest.json expects icon-*.png, ios/ and android/.
+;;; The old PWA layout flattened assets/static/pwa into the site root, which
+;;; is where manifest.json expects icon-*.png, ios/ and android/.
 (site--copy-tree "assets/static/pwa" "public")
 
 (provide 'site)

@@ -1,6 +1,6 @@
 import { walk } from "@std/fs/walk";
 import { relative } from "@std/path/relative";
-import { DebtEntry } from "$urutau/types";
+import type { DebtEntry } from "$urutau/types";
 import {
     buildSkipPattern,
     DEBT_REGEX,

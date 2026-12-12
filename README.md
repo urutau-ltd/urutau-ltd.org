@@ -59,12 +59,14 @@ repository; there is no Makefile. Inside the Guix environment:
 ```sh
 maak --list          # tasks and their documentation
 maak env             # enter the Guix shell (Deno, Emacs, Guile, Podman)
-maak build           # publish Org, build client, validate
-maak dev             # publish (drafts included) and serve on :8000
+maak build           # clean, publish Org, build client, validate
+maak dev             # publish drafts, watch and live reload on :8000
 maak watch           # republish on every Org change, drafts included
 maak publish         # republish once, drafts included
+maak clean           # remove the generated public/ tree
 maak nyc -- ...         # content manager: add, list, doctor, draft, publish
 maak genmail -- ...     # contact challenge encoder/decoder
+maak harvest         # list every DEBT: comment as a Markdown ledger
 maak ci              # nyc doctor, Guile tests, Deno check/lint/fmt/test
 maak fmt             # deno fmt
 maak lint            # deno lint
@@ -88,15 +90,25 @@ maak nyc -- add post "Title" --section essays
 $EDITOR content/blog/articles/essays/title.org
 ```
 
-The post starts as `#+draft: true`. Keep two terminals:
+The post starts as `#+draft: true`. One terminal is enough:
+
+```sh
+maak dev          # publishes with drafts, watches content/ and serves :8000
+```
+
+Save any `.org` file under `content/` or `site.el`; watchexec republishes and
+the page reloads itself when the publish finishes. `maak dev` sets
+`URUTAU_DEV=1`, which makes `server.ts` inject the reload script and open
+`/__reload`; the generated tree in `public/` is untouched.
+
+If you prefer separate processes:
 
 ```sh
 maak watch        # terminal 1: watchexec republishes on every Org change
-maak serve        # terminal 2: serves :8000 (or `maak dev` for one shot)
+maak serve        # terminal 2: serves :8000
 ```
 
-Reload `http://127.0.0.1:8000/` after the watcher prints. When the post is
-ready:
+When the post is ready:
 
 ```sh
 maak nyc -- publish content/blog/articles/essays/title.org

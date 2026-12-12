@@ -1,4 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
+import type { ParsedDebt } from "$urutau/types";
 import {
     buildSkipPattern,
     parseDebtComment,
@@ -10,16 +11,16 @@ Deno.test("buildSkipPattern escapes dir names so '.' isn't a wildcard", (): void
     assert(!re.test("/some/Xopencode/file.ts"));
 });
 
-Deno.test("parseDebtComment - simple reason only", () => {
-    const result = parseDebtComment("just a simple reason");
+Deno.test("parseDebtComment - simple reason only", (): void => {
+    const result: ParsedDebt = parseDebtComment("just a simple reason");
     assertEquals(result.reason, "just a simple reason");
     assertEquals(result.ceiling, undefined);
     assertEquals(result.upgrade, undefined);
     assertEquals(result.hasTrigger, false);
 });
 
-Deno.test("parseDebtComment - with ceiling", () => {
-    const result = parseDebtComment(
+Deno.test("parseDebtComment - with ceiling", (): void => {
+    const result: ParsedDebt = parseDebtComment(
         "Add caching. ceiling: 1000 items",
     );
     assertEquals(result.reason, "Add caching.");
@@ -28,8 +29,8 @@ Deno.test("parseDebtComment - with ceiling", () => {
     assertEquals(result.hasTrigger, false);
 });
 
-Deno.test("parseDebtComment - with upgrade", () => {
-    const result = parseDebtComment(
+Deno.test("parseDebtComment - with upgrade", (): void => {
+    const result: ParsedDebt = parseDebtComment(
         "Global lock inefficient. upgrade: per-account locking",
     );
     assertEquals(result.reason, "Global lock inefficient.");
@@ -38,8 +39,8 @@ Deno.test("parseDebtComment - with upgrade", () => {
     assertEquals(result.hasTrigger, true);
 });
 
-Deno.test("parseDebtComment - with both ceiling and upgrade", () => {
-    const result = parseDebtComment(
+Deno.test("parseDebtComment - with both ceiling and upgrade", (): void => {
+    const result: ParsedDebt = parseDebtComment(
         "Naive O(n²) scan. ceiling: 10k items. upgrade: optimize when dataset grows",
     );
     assertEquals(result.reason, "Naive O(n²) scan.");
@@ -48,15 +49,15 @@ Deno.test("parseDebtComment - with both ceiling and upgrade", () => {
     assertEquals(result.hasTrigger, true);
 });
 
-Deno.test("parseDebtComment - upgrade: empty string means no trigger", () => {
-    const result = parseDebtComment(
+Deno.test("parseDebtComment - upgrade: empty string means no trigger", (): void => {
+    const result: ParsedDebt = parseDebtComment(
         "Something. upgrade: ",
     );
     assertEquals(result.hasTrigger, false);
 });
 
-Deno.test("parseDebtComment - case-insensitive keys", () => {
-    const result = parseDebtComment(
+Deno.test("parseDebtComment - case-insensitive keys", (): void => {
+    const result: ParsedDebt = parseDebtComment(
         "Temp fix. CEILING: 5. UPGRADE: refactor later",
     );
     assertEquals(result.ceiling, "5");
@@ -64,8 +65,8 @@ Deno.test("parseDebtComment - case-insensitive keys", () => {
     assertEquals(result.hasTrigger, true);
 });
 
-Deno.test("parseDebtComment - whitespace handling", () => {
-    const result = parseDebtComment(
+Deno.test("parseDebtComment - whitespace handling", (): void => {
+    const result: ParsedDebt = parseDebtComment(
         "  Reason  .  ceiling:  spaces  .  upgrade:  also spaces  ",
     );
     assertEquals(result.reason, "Reason  .");

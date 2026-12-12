@@ -26,6 +26,17 @@ interface Hit {
     text: string;
 }
 
+/** One MCP tool as `tools/list` advertises it. */
+interface ToolDescriptor {
+    name: string;
+    description: string;
+    inputSchema: {
+        type: "object";
+        properties: Record<string, { type: string; description: string }>;
+        required: string[];
+    };
+}
+
 const ENCODER: TextEncoder = new TextEncoder();
 const DECODER: TextDecoder = new TextDecoder();
 
@@ -43,7 +54,7 @@ const SOURCE_DIRS: readonly string[] = [
     "assets/static",
 ];
 
-const TOOLS = [
+const TOOLS: readonly ToolDescriptor[] = [
     {
         name: "where_is",
         description:
@@ -411,7 +422,7 @@ const main = async (): Promise<void> => {
             if (!line) continue;
 
             try {
-                const req = JSON.parse(line);
+                const req: Record<string, unknown> = JSON.parse(line);
                 const res: Record<string, unknown> | null =
                     await processRequest(req);
 
@@ -421,7 +432,7 @@ const main = async (): Promise<void> => {
                     );
                 }
             } catch {
-                const err = {
+                const err: Record<string, unknown> = {
                     jsonrpc: "2.0",
                     id: null,
                     error: { code: -32700, message: "Parse error" },

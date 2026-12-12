@@ -29,10 +29,71 @@ const resolve = (p: string): string | undefined => {
     }
     return undefined;
 };
-Deno.serve({ port: PORT }, (req) => {
+
+// Live reload is a development convenience: `maak dev` sets URUTAU_DEV=1 and the
+// published tree stays untouched, so production never carries the script.
+const DEV: boolean = Deno.env.get("URUTAU_DEV") === "1";
+const RELOAD_PATH: string = "/__reload";
+const ENCODER: TextEncoder = new TextEncoder();
+const CLIENTS: Set<ReadableStreamDefaultController<Uint8Array>> = new Set();
+const RELOAD_SCRIPT: string =
+    `<script>new EventSource("${RELOAD_PATH}").addEventListener("message",function(){location.reload()})</script>`;
+
+const reloadStream = (): ReadableStream<Uint8Array> => {
+    let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
+    return new ReadableStream<Uint8Array>({
+        start(c: ReadableStreamDefaultController<Uint8Array>): void {
+            controller = c;
+            CLIENTS.add(c);
+        },
+        cancel(): void {
+            if (controller) CLIENTS.delete(controller);
+        },
+    });
+};
+
+const notifyReload = (): void => {
+    const payload: Uint8Array = ENCODER.encode("data: reload\n\n");
+    for (const client of CLIENTS) {
+        try {
+            client.enqueue(payload);
+        } catch {
+            CLIENTS.delete(client);
+        }
+    }
+};
+
+/** Publish writes many files in a burst; reload once the burst is over. */
+if (DEV) {
+    (async (): Promise<void> => {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        for await (const _event of Deno.watchFs(ROOT, { recursive: true })) {
+            if (timer !== undefined) clearTimeout(timer);
+            timer = setTimeout(notifyReload, 600);
+        }
+    })();
+}
+
+const withReload = (body: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> => {
+    if (!DEV) return body;
+    const text: string = new TextDecoder().decode(body);
+    if (!text.includes("</body>")) return body;
+    return ENCODER.encode(text.replace("</body>", `${RELOAD_SCRIPT}</body>`));
+};
+
+Deno.serve({ port: PORT }, (req: Request): Response => {
     const { pathname } = new URL(req.url);
-    const file = resolve(pathname);
-    const headers = new Headers({
+    if (DEV && pathname === RELOAD_PATH) {
+        return new Response(reloadStream(), {
+            headers: {
+                "content-type": "text/event-stream",
+                "cache-control": "no-store",
+                "connection": "keep-alive",
+            },
+        });
+    }
+    const file: string | undefined = resolve(pathname);
+    const headers: Headers = new Headers({
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
         "referrer-policy": "strict-origin-when-cross-origin",
@@ -48,24 +109,29 @@ Deno.serve({ port: PORT }, (req) => {
     }
     if (!file) {
         try {
-            const nf = Deno.readFileSync(`${ROOT}/404.html`);
+            const nf: Uint8Array<ArrayBuffer> = withReload(
+                Deno.readFileSync(`${ROOT}/404.html`),
+            );
             headers.set("content-type", "text/html; charset=utf-8");
             return new Response(nf, { status: 404, headers });
         } catch {
             return new Response("Not Found", { status: 404, headers });
         }
     }
-    const ext = file.slice(file.lastIndexOf("."));
+    const ext: string = file.slice(file.lastIndexOf("."));
     headers.set("content-type", TYPES[ext] ?? "application/octet-stream");
 
     // Text assets are worth compressing on the fly: search.json is 324 KiB raw
     // and 110 KiB gzipped.
-    const body = Deno.readFileSync(file);
-    const compressible = /^(text\/|application\/(json|xml|rss\+xml|javascript))/
-        .test(headers.get("content-type") ?? "");
-    const acceptsGzip = (req.headers.get("accept-encoding") ?? "").includes(
-        "gzip",
-    );
+    let body: Uint8Array<ArrayBuffer> = Deno.readFileSync(file);
+    if (DEV && ext === ".html") body = withReload(body);
+    const compressible: boolean =
+        /^(text\/|application\/(json|xml|rss\+xml|javascript))/
+            .test(headers.get("content-type") ?? "");
+    const acceptsGzip: boolean = (req.headers.get("accept-encoding") ?? "")
+        .includes(
+            "gzip",
+        );
     if (compressible && body.byteLength > 1024 && acceptsGzip) {
         headers.set("content-encoding", "gzip");
         headers.set("vary", "accept-encoding");

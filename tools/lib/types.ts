@@ -10,3 +10,11 @@ export interface DebtEntry {
     upgrade?: string;
     hasTrigger: boolean;
 }
+
+/** One `DEBT:` comment after parsing, before it is tied to file and line. */
+export interface ParsedDebt {
+    reason: string;
+    ceiling?: string;
+    upgrade?: string;
+    hasTrigger: boolean;
+}

@@ -1,9 +1,11 @@
+import type { ParsedDebt } from "$urutau/types";
 import { escape } from "@std/regexp/escape";
 
 export const SKIPPED_DIRS: string[] = [
     "node_modules",
     ".git",
     "output",
+    "public",
     "vendor",
     "_cache",
     ".opencode",
@@ -26,12 +28,7 @@ export const DEBT_REGEX: RegExp = /(?:#|\/\/)\s*DEBT:\s*(.+)$/i;
  */
 export const parseDebtComment = (
     rawComment: string,
-): {
-    reason: string;
-    ceiling?: string;
-    upgrade?: string;
-    hasTrigger: boolean;
-} => {
+): ParsedDebt => {
     let reason: string = rawComment;
     let ceiling: string | undefined;
     let upgrade: string | undefined;
