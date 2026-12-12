@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import { librejsPlugin } from "./tools/lib/librejs/mod.ts";
+import { librejsPlugin } from "$urutau/lib/librejs/mod.ts";
 
 export default defineConfig({
     plugins: [librejsPlugin({
@@ -9,7 +9,7 @@ export default defineConfig({
     build: {
         outDir: "public/assets",
         // outDir sits inside the public directory; copying it into itself put a
-        // duplicate site under /assets/. Vite 8 keeps the publicDir default even
+        // duplicate site under /assets/. Vite 8 keeps the publicDir tefault even
         // when it is set to false, so opt out of the copy instead.
         copyPublicDir: false,
         emptyOutDir: true,
