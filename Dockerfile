@@ -1,22 +1,19 @@
 # syntax=docker/dockerfile:1
 #
 # v2: Emacs publishes the Org sources, Deno builds the client with Vite, and
-# the runtime image only serves public/ with server.ts.  The builder is Debian
-# because Emacs is not available in the Deno Alpine image.
+# the runtime image only serves public/ with server.ts.  The builder is Deno's
+# Debian image, which carries the same Deno version as the runtime and lets apt
+# install Emacs.
 #
 # === BUILD STAGE ===
-FROM docker.io/library/debian:stable-slim AS builder
+FROM docker.io/denoland/deno:debian-2.9.8 AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive
-ENV DENO_INSTALL=/deno-dir
-ENV PATH=/deno-dir/bin:$PATH
 WORKDIR /srv
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        ca-certificates curl unzip make emacs-nox libstdc++6 && \
-    rm -rf /var/lib/apt/lists/* && \
-    curl -fsSL https://deno.land/install.sh | sh -s -- -y
+    apt-get install -y --no-install-recommends emacs-nox ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY . .
 

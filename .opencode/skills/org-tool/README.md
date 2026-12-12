@@ -15,7 +15,7 @@ will roleplay to hell and beyond that it's a "Senior Dev" but with a few
 
 - Commands live under `.opencode/command`
 
-- The `lume-tool-debt` command is mostly useless as you can run the script
+- The `org-tool-debt` command is mostly useless as you can run the script
   yourself. Unless you are way too lazy or have money to gift to your token
   sellers.
 

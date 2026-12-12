@@ -160,9 +160,9 @@ it too. `--dry-run`, `--yes`, `--root` and `--json` are available.
 
 ## Building on Podman
 
-`maak image` builds the runtime image: Debian builder with Emacs and Deno,
-Alpine runtime serving `public/` on port 8000. `maak oci-run` starts it locally,
-`maak compose-up` brings up the stack with Caddy.
+`maak image` builds the runtime image: Deno's Debian image with Emacs as
+builder, an Alpine runtime serving `public/` on port 8000. `maak oci-run` starts
+it locally, and `maak compose-up` brings up the stack with Caddy.
 
 ## The `genmail` tool
 
