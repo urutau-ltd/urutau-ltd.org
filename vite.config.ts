@@ -3,7 +3,7 @@ import { librejsPlugin } from "$urutau/lib/librejs/mod.ts";
 
 export default defineConfig({
     plugins: [librejsPlugin({
-        license: "AGPL-3.0-or-later",
+        license: "AGPL-3.0",
         injectLicenseLink: false,
     })],
     build: {

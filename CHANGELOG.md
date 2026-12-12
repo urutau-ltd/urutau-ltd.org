@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v2.0.6-rain-dances
+
+- Add `<link rel="canonical">` to every page
+- Declare `og:image:width` (1200), `og:image:height` (600) and `og:image:type`
+  so social platforms render the card without a probe
+- Move the theme bootstrap out of an inline `<script>` into licensed
+  `/js/theme-init.js`; LibreJS no longer flags `localStorage`
+- Tag the scripts as `AGPL-3.0`, the identifier LibreJS recognizes, instead of
+  `AGPL-3.0-or-later`; list `theme-init.js` in `/jslicense/`
+
 ## v2.0.5-rain-dances
 
 - Touch targets follow `(pointer: coarse)` as well as width: iPad Air/Pro in

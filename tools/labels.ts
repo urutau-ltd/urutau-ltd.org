@@ -20,7 +20,11 @@ export const writeLabels = (): boolean => {
         `<tr><td><a href="${path}">${
             path.split("/").pop()
         }</a></td><td><a rel="license" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License version 3 or later</a></td><td><a href="${path}">Source</a></td></tr>`;
-    const extra = ["/js/register-sw.js", "/js/contact-reveal.js"].map(row)
+    const extra = [
+        "/js/theme-init.js",
+        "/js/register-sw.js",
+        "/js/contact-reveal.js",
+    ].map(row)
         .join("");
     const fixed = table
         .replaceAll('href="../site.js"', 'href="/assets/site.js"')
