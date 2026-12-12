@@ -42,11 +42,31 @@
     #:declarative? #t
     #:use-module (maak maak))
 
+;;; maak logs plainly; these are the only colours this file needs, and
+;;; NO_COLOR turns them off.
+(define %color-enabled? (not (getenv "NO_COLOR")))
+
+(define (paint code)
+    (if %color-enabled? code ""))
+
+(define (log-step message . args)
+    "Log one step of a task in green."
+    (apply log-info
+           (string-append (paint "\x1b[1;32m") message (paint "\x1b[0m"))
+           args))
+
 (define %image-tag
     "sl.urutau-ltd.org/urutau-ltd/urutau-ltd:latest")
 
 (define %deno-dir
     (string-append (getenv "HOME") "/.deno/bin"))
+
+;;; Every TypeScript entry point deno check must see.
+(define %deno-sources
+    '("tools/assets.ts" "tools/fonts.ts" "tools/highlight.ts"
+      "tools/og.ts" "tools/publish.ts" "tools/search.ts" "tools/site.ts"
+      "tools/sitemap.ts" "tools/validate.ts" "server.ts" "vite.config.ts"
+      "entry-client.ts"))
 
 (define (default)
     "List the available tasks."
@@ -66,10 +86,12 @@
 
 (define (publish)
     "Publish the Org sources including drafts, for local preview."
+    (log-step "PUBLISHING ORG SOURCES WITH DRAFTS")
     ($ '("env" "URUTAU_DRAFTS=include" "deno" "task" "publish")))
 
 (define (watch)
     "Republish on every Org change, drafts included."
+    (log-step "WATCHING content/ AND site.el")
     ($ '("watchexec" "-e" "org,el" "-w" "content" "-w" "site.el"
          "--" "env" "URUTAU_DRAFTS=include" "deno" "task" "publish")))
 
@@ -84,28 +106,34 @@
 (define (dev)
     "Publish the Org sources including drafts and serve the result."
     (publish)
+    (log-step "SERVING public/ ON :8000")
     ($ '("deno" "task" "serve")))
 
 (define (serve)
     "Serve the published tree."
+    (log-step "SERVING public/ ON :8000")
     ($ '("deno" "task" "serve")))
 
 (define (build)
     "Publish the Org sources without drafts and build the client assets."
+    (log-step "PUBLISHING ORG SOURCES")
     ($ '("deno" "task" "publish"))
+    (log-step "BUILDING CLIENT ASSETS")
     ($ '("deno" "task" "build")))
 
 (define (ci)
     "Run the content checks, the Guile tests and deno check/lint/fmt/test."
+    (log-step "CHECKING CONTENT")
     ($ '("tools/bin/nyc.scm" "doctor"))
+    (log-step "TESTING THE GUILECODE")
     ($ '("guile" "-L" "tools/lib" "tools/tests/nyc-test.scm"))
-    ($ '("deno" "check" "tools/assets.ts" "tools/fonts.ts"
-         "tools/highlight.ts" "tools/og.ts" "tools/publish.ts"
-         "tools/search.ts" "tools/site.ts" "tools/sitemap.ts"
-         "tools/validate.ts" "server.ts" "vite.config.ts"
-         "entry-client.ts"))
+    (log-step "CHECKING TYPES")
+    ($ (cons "deno" (cons "check" %deno-sources)))
+    (log-step "LINTING")
     ($ '("deno" "lint"))
+    (log-step "CHECKING FORMATTING")
     ($ '("deno" "fmt" "--check"))
+    (log-step "RUNNING TESTS")
     ($ '("deno" "test")))
 
 (define (fmt)
@@ -118,14 +146,17 @@
 
 (define (image)
     "Build the runtime podman image for this site."
+    (log-step "BUILDING ~a" %image-tag)
     ($ '("podman" "build" "-t" %image-tag ".")))
 
 (define (compose-up)
     "Bring up the podman compose services."
+    (log-step "STARTING THE COMPOSE STACK")
     ($ '("podman" "compose" "up" "-d")))
 
 (define (compose-down)
     "Take down the podman compose services."
+    (log-step "STOPPING THE COMPOSE STACK")
     ($ '("podman" "compose" "down")))
 
 (define (compose-restart)
@@ -135,10 +166,12 @@
 
 (define (oci-run)
     "Run the built image locally on port 8000."
+    (log-step "RUNNING ~a ON :8000" %image-tag)
     ($ '("podman" "run" "--rm" "-p" "8000:8000"
          "-e" "URUTAU_PORT=8000" %image-tag)))
 
 (define (push-image)
     "Push the OCI image to the registry (no TLS verify)."
+    (log-step "PUSHING ~a" %image-tag)
     ($ '("podman" "push" "--tls-verify=false" %image-tag)))
 ;;; maak.scm ends here.
