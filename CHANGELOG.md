@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v2.0.2-rain-dances
+
+- Footer version follows the release again
+- `/wiki/projects/<name>/` aliases render v1's index page (title, intro and page
+  list) instead of copying the project landing page
+- `/jslicense/` uses v1's title, heading and description
+
 ## v2.0.1-rain-dances
 
 - Publish every canonical URL as a directory: wiki and standalone pages now land

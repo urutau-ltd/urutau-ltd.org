@@ -467,10 +467,22 @@ writePublic(
  */
 
 /** Legacy `/wiki/projects/<name>/` aliases kept from the Lume build. */
-for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
-    if (!project.isDirectory) continue;
-    const html = tryReadPublic(`wiki/${project.name}/index.html`);
-    if (html) writePublic(`wiki/projects/${project.name}/index.html`, html);
+for (const project of wikiProjects) {
+    const title = `Wiki del proyecto: ${project.display}`;
+    const description =
+        `Índice de páginas wiki disponibles para ${project.display}.`;
+    const list = project.pages
+        .map((p) => `<li><a href="${p.url}">${esc(p.title)}</a></li>`)
+        .join("");
+    writePublic(
+        `wiki/projects/${project.slug}/index.html`,
+        page(
+            title,
+            description,
+            `/wiki/projects/${project.slug}/`,
+            `<h1>${esc(title)}</h1><p>${esc(description)}</p><ul>${list}</ul>`,
+        ),
+    );
 }
 
 /** Pages Org cannot express; lastmod is the newest document each one lists. */

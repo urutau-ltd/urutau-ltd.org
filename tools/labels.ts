@@ -37,10 +37,10 @@ export const writeLabels = (): boolean => {
     writePublic(
         "jslicense/index.html",
         page(
-            "Licencias de JavaScript",
-            "Tabla de licencias que GNU LibreJS usa para verificar los scripts de este sitio.",
+            "JavaScript License Information",
+            "Información de licencias y código fuente de los archivos JavaScript usados en el sitio.",
             "/jslicense/",
-            fixed,
+            `<h1>JavaScript License Information</h1>${fixed}`,
         ),
     );
     return true;
