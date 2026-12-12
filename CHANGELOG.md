@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v2.0.10-rain-dances
+
+- Highlight code with the Modus palettes: Modus Operandi in light mode and Modus
+  Vivendi in dark mode, via `light-dark()`, still following the theme toggle
+
 ## v2.0.9-rain-dances
 
 - Normalise both Org source-block shapes: local Emacs 31 wraps the body in
