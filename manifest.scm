@@ -39,38 +39,6 @@
 (define %source
   (dirname (current-filename)))
 
-(define genmail
-  (package
-    (name "genmail")
-    (version "1.0.0")
-    (source
-     (local-file %source
-                 #:recursive? #t
-                 #:select? (git-predicate %source)))
-    (build-system copy-build-system)
-    (arguments
-     (list
-      #:substitutable? #f
-      #:install-plan
-      #~'(("genmail.pl" "bin/genmail"))
-      #:phases
-      #~(modify-phases %standard-phases
-          (add-after 'install 'wrap-script
-            (lambda _
-              (wrap-program (string-append #$output "/bin/genmail")
-                )
-              `("PERL5LIB" ":" prefix
-                (,(getenv "PERL5LIB") ,(string-append #$output
-                                                      "/lib/perl5/site_perl"))))))))
-    (inputs (list perl))
-    (home-page "https://urutau-ltd.org")
-    (synopsis "Email obfuscation script for urutau-ltd.org website")
-    (description
-     "This tool is used to describe your contact.md email hash to prevent
-primitive crawlers/spambots to ruin your precious inbox with their nasty
-emails.")
-    (license license:gpl3+)))
-
 (define-public maak
   (package
     (name "maak")
@@ -157,10 +125,7 @@ but it does away with a lot of the complexity that comes with its history.")
                                                         "emacs-arei"
                                                         "flatpak"
                                                         "nix"
-                                                        "perl"
-                                                        "perl-critic"
-                                                        "perl-tidy"
                                                         "git"
                                                         "podman"
                                                         "podman-compose"))
-                             (packages->manifest (list genmail maak))))
+                             (packages->manifest (list maak))))

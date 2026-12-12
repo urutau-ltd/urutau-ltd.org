@@ -16,8 +16,8 @@ assets/ + entry-client.ts ──Vite──▶ public/assets/site.{css,js}
 ```
 
 `maak build` runs `deno task publish` (Emacs + publish.ts + validate.ts) and
-then `deno task build` (Vite). `maak ci` runs `tools/bin/nyc.scm doctor`, the
-Guile tests, `deno check`, lint, fmt and `deno test`.
+then `deno task build` (Vite). `maak ci` runs `maak nyc doctor`, the Guile
+tests, `deno check`, lint, fmt and `deno test`.
 
 ## Source tree
 
@@ -80,10 +80,10 @@ Top-level sections use `*` (the first becomes the page `h1`), subsections `**`.
 
 ## Commands
 
-| Command                              | Effect                                            |
-| ------------------------------------ | ------------------------------------------------- |
-| `maak build`                         | Publish Org, build client, validate               |
-| `maak dev` / `maak publish`          | Publish with drafts, serve `public/` on `:8000`   |
-| `maak ci`                            | nyc doctor, Guile tests, Deno check/lint/fmt/test |
-| `maak image`                         | Podman image (Debian builder + Alpine runtime)    |
-| `tools/bin/nyc.scm add post "Title"` | New Org post                                      |
+| Command                     | Effect                                            |
+| --------------------------- | ------------------------------------------------- |
+| `maak build`                | Publish Org, build client, validate               |
+| `maak dev` / `maak publish` | Publish with drafts, serve `public/` on `:8000`   |
+| `maak ci`                   | nyc doctor, Guile tests, Deno check/lint/fmt/test |
+| `maak image`                | Podman image (Debian builder + Alpine runtime)    |
+| `maak nyc add post "Title"` | New Org post                                      |

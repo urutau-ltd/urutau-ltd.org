@@ -1,5 +1,5 @@
-const ROOT = `${import.meta.dirname}/public`;
-const PORT = Number(Deno.env.get("URUTAU_PORT") ?? "8000");
+const ROOT: string = `${import.meta.dirname}/public`;
+const PORT: number = Number(Deno.env.get("URUTAU_PORT") ?? "8000");
 const TYPES: Record<string, string> = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css",
@@ -16,7 +16,7 @@ const TYPES: Record<string, string> = {
     ".webp": "image/webp",
 };
 const resolve = (p: string): string | undefined => {
-    const clean = p.replace(/^\/+|\/+$/g, "");
+    const clean: string = p.replace(/^\/+|\/+$/g, "");
     for (
         const candidate of [
             `${ROOT}/${clean}`,

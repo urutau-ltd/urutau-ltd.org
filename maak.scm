@@ -68,6 +68,19 @@
     "Publish the Org sources including drafts, for local preview."
     ($ '("env" "URUTAU_DRAFTS=include" "deno" "task" "publish")))
 
+(define (watch)
+    "Republish on every Org change, drafts included."
+    ($ '("watchexec" "-e" "org,el" "-w" "content" "-w" "site.el"
+         "--" "env" "URUTAU_DRAFTS=include" "deno" "task" "publish")))
+
+(define (nyc . args)
+    "Run the Guile content manager: maak nyc -- add post \"Title\"."
+    ($ (append (list "tools/bin/nyc.scm") args)))
+
+(define (genmail . args)
+    "Encode, decode or verify a contact challenge with the Guile tool."
+    ($ (append (list "tools/genmail.scm") args)))
+
 (define (dev)
     "Publish the Org sources including drafts and serve the result."
     (publish)
@@ -100,8 +113,7 @@
     ($ '("deno" "fmt")))
 
 (define (lint)
-    "Lint the Perl encoder and the Deno sources."
-    ($ '("perlcritic" "--statistics" "genmail.pl"))
+    "Lint the Deno sources."
     ($ '("deno" "lint")))
 
 (define (image)

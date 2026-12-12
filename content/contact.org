@@ -40,7 +40,7 @@ capaces de reconstruir fragmentos locales o de ejecutar pequeños scripts.
     </p>
     <noscript>
         <p>
-            JavaScript está desactivado. Reconstruye el correo con <code>genmail.pl</code> como se explica en la sección inferior.
+            JavaScript está desactivado. Reconstruye el correo con <code>tools/genmail.scm</code> como se explica en la sección inferior.
         </p>
     </noscript>
 </div>
@@ -53,5 +53,5 @@ manual con el prefijo ~u2.17.~ y los fragmentos en el orden indicado, luego
 ejecutar:
 
 #+begin_src bash
-./genmail.pl --decode --challenge 'u2.17.<frag-2>.<frag-4>.<frag-1>.<frag-3>'
+tools/genmail.scm --decode --challenge 'u2.17.<frag-2>.<frag-4>.<frag-1>.<frag-3>'
 #+end_src

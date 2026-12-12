@@ -7,8 +7,8 @@
 | Content manager | GNU Guile + SRFI-64         | `tools/tests/nyc-test.scm`           | 13         |
 | Deno utilities  | `Deno.test` + `@std/assert` | `tools/tests/debt_harvester.test.ts` | 8          |
 
-`maak ci` runs both, plus `tools/bin/nyc.scm doctor`, `deno check`, `deno lint`
-and `deno fmt --check`. The CI workflow installs `guile-3.0` and runs
+`maak ci` runs both, plus `maak nyc doctor`, `deno check`, `deno lint` and
+`deno fmt --check`. The CI workflow installs `guile-3.0` and runs
 `deno install --allow-scripts` before `maak ci`.
 
 ## Guile suite

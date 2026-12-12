@@ -61,10 +61,13 @@ maak --list          # tasks and their documentation
 maak env             # enter the Guix shell (Deno, Emacs, Guile, Podman)
 maak build           # publish Org, build client, validate
 maak dev             # publish (drafts included) and serve on :8000
-maak publish         # republish after edits, drafts included
+maak watch           # republish on every Org change, drafts included
+maak publish         # republish once, drafts included
+maak nyc -- ...         # content manager: add, list, doctor, draft, publish
+maak genmail -- ...     # contact challenge encoder/decoder
 maak ci              # nyc doctor, Guile tests, Deno check/lint/fmt/test
 maak fmt             # deno fmt
-maak lint            # perlcritic genmail.pl + deno lint
+maak lint            # deno lint
 maak image           # Podman image
 maak oci-run         # run the image on port 8000
 maak compose-up      # Podman compose stack with Caddy
@@ -81,29 +84,30 @@ carry Guix.
 
 ```
 maak env                                          # once per session
-tools/bin/nyc.scm add post "Title" --section essays
+maak nyc -- add post "Title" --section essays
 $EDITOR content/blog/articles/essays/title.org
 ```
 
 The post starts as `#+draft: true`. Keep two terminals:
 
 ```sh
-maak dev          # terminal 1: publishes drafts and serves :8000
-maak publish      # terminal 2: after each edit, republish with drafts
+maak watch        # terminal 1: watchexec republishes on every Org change
+maak serve        # terminal 2: serves :8000 (or `maak dev` for one shot)
 ```
 
-Reload `http://127.0.0.1:8000/` to see the change; there is no file watcher.
-When the post is ready:
+Reload `http://127.0.0.1:8000/` after the watcher prints. When the post is
+ready:
 
 ```sh
-tools/bin/nyc.scm publish content/blog/articles/essays/title.org
+maak nyc -- publish content/blog/articles/essays/title.org
 maak build        # production tree; #+draft: true is excluded
 maak ci
 git add content tools ... && git commit && git push
 ```
 
 `#+draft: true` is excluded from `maak build`, the sitemap, the feeds and the
-search index; only `maak publish`/`maak dev` include it for local preview.
+search index; `maak watch`, `maak publish` and `maak dev` include it for local
+preview.
 
 ## Usage with Guix
 
@@ -125,17 +129,17 @@ page that still contains Org markers or `file:///` links.
 
 ## The `nyc` utility
 
-`tools/bin/nyc.scm` is a Guile program that manages the Org tree. It lives in
-the repository and only needs `guile`:
+`maak nyc` runs the Guile content manager (`tools/bin/nyc.scm`), which only
+needs `guile`:
 
 ```sh
-tools/bin/nyc.scm add post "Title" --section essays --tag Guix
-tools/bin/nyc.scm list --type post --drafts
-tools/bin/nyc.scm info content/blog/articles/essays/title.org
-tools/bin/nyc.scm draft  content/blog/articles/essays/title.org
-tools/bin/nyc.scm publish content/blog/articles/essays/title.org
-tools/bin/nyc.scm doctor
-tools/bin/nyc.scm rm content/blog/articles/essays/title.org
+maak nyc -- add post "Title" --section essays --tag Guix
+maak nyc -- list --type post --drafts
+maak nyc -- info content/blog/articles/essays/title.org
+maak nyc -- draft   content/blog/articles/essays/title.org
+maak nyc -- publish content/blog/articles/essays/title.org
+maak nyc -- doctor
+maak nyc -- rm content/blog/articles/essays/title.org
 ```
 
 `doctor` checks titles, post dates, draft flags, canonical keyword order,
@@ -148,16 +152,17 @@ it too. `--dry-run`, `--yes`, `--root` and `--json` are available.
 Alpine runtime serving `public/` on port 8000. `maak oci-run` starts it locally,
 `maak compose-up` brings up the stack with Caddy.
 
-## The `genmail.pl` script
+## The `genmail` tool
 
 The contact page (`content/contact.org`) ships an encoded address assembled in
-the browser. `genmail.pl` encodes, decodes and verifies those challenges:
+the browser. `tools/genmail.scm` encodes, decodes and verifies those challenges;
+`maak genmail` forwards its arguments:
 
 ```sh
-GENMAIL_TARGET=someone@example.org ./genmail.pl
-./genmail.pl --email someone@example.org
-./genmail.pl --decode --challenge 'u2.17.part1.part2.part3.part4'
-./genmail.pl --verify-challenge --challenge 'u2.17.part1.part2.part3.part4' \
+GENMAIL_TARGET=someone@example.org maak genmail
+maak genmail --email someone@example.org
+maak genmail --decode --challenge 'u2.17.part1.part2.part3.part4'
+maak genmail --verify-challenge --challenge 'u2.17.part1.part2.part3.part4' \
   --email someone@example.org
 ```
 
