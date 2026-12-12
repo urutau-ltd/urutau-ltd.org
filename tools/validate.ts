@@ -16,6 +16,7 @@ const PATTERNS: Array<{ name: string; pattern: RegExp }> = [
     { name: "inline export marker", pattern: /@@html:|@@[^@\s]+@@/ },
     { name: "file:// link", pattern: /(?:href|src)="file:\/\// },
     { name: "org subscript", pattern: /<sub>/ },
+    { name: "raw org source block", pattern: /<pre class="src src-/ },
 ];
 
 const HTML_LINK: RegExp = /(?:href|src)="([^"]*)"/g;

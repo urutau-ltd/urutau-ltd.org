@@ -48,6 +48,24 @@ const decodeEntities = (text: string): string =>
     );
 
 /**
+ * Org emits two shapes: Emacs 31 wraps the body in `<code>`, Emacs 30 does
+ * not. Normalise both into the `<pre><code class="language-X">` block that
+ * `highlightHtml` rewrites.
+ */
+export const orgCodeBlocks = (html: string): string =>
+    html
+        .replace(
+            /<pre class="src src-([^"]+)">\s*<code>([\s\S]*?)<\/code><\/pre>/g,
+            (_match: string, language: string, code: string): string =>
+                `<pre><code class="language-${language}">${code}</code></pre>`,
+        )
+        .replace(
+            /<pre class="src src-([^"]+)">([\s\S]*?)<\/pre>/g,
+            (_match: string, language: string, code: string): string =>
+                `<pre><code class="language-${language}">${code}</code></pre>`,
+        );
+
+/**
  * Only the plain `language-X` form emitted by `tools/publish.ts` matches: an
  * already-highlighted block carries `hljs` in the class and is left untouched,
  * which keeps the function idempotent.

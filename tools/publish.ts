@@ -8,7 +8,7 @@
  */
 import { buildIndex, indexJson } from "./search.ts";
 import { generateOg } from "./og.ts";
-import { highlightHtml } from "./highlight.ts";
+import { highlightHtml, orgCodeBlocks } from "./highlight.ts";
 import { latestLastmod, sitemap, type SitemapEntry } from "./sitemap.ts";
 import {
     anchorHeadings,
@@ -104,11 +104,7 @@ for (const d of all) {
     // Anchors run before the chrome: the sidebar contains `<h2>` inside a class
     // attribute, which the heading regex would otherwise rewrite.
     html = labelTables(highlightHtml(
-        injectToc(anchorHeadings(html))
-            .replace(
-                /<pre class="src src-([^"]+)"><code>/g,
-                '<pre><code class="language-$1">',
-            )
+        orgCodeBlocks(injectToc(anchorHeadings(html)))
             .replace(
                 /<pre class="example">([\s\S]*?)<\/pre>/g,
                 '<pre><code class="language-text">$1</code></pre>',
@@ -175,10 +171,7 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
                 .replace("</h1>", `</h1><p>${esc(p.doc.description)}</p>`),
         );
         const content = labelTables(highlightHtml(
-            anchorHeadings(inner, 2).replace(
-                /<pre class="src src-([^"]+)"><code>/g,
-                '<pre><code class="language-$1">',
-            ),
+            orgCodeBlocks(anchorHeadings(inner, 2)),
         ));
         const body =
             `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/projects/${project.name}/">${name}</a></li><li><span aria-current="page">${p.doc.title}</span></li></ol></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${content}</article><aside class="flex-grow:1" aria-label="Páginas del proyecto"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><nav aria-label="Navegación del proyecto"><ul>${links}</ul></nav></div></aside></section>`;
@@ -231,21 +224,19 @@ for (const d of posts) {
     const raw = tryReadPublic(source);
     if (!raw) continue;
     const html = labelTables(highlightHtml(
-        injectToc(
-            anchorHeadings(
-                fixLinks(wrapPost(raw, {
-                    title: d.title,
-                    description: d.description,
-                    url: d.url,
-                    type: "article",
-                })),
-                2,
+        orgCodeBlocks(
+            injectToc(
+                anchorHeadings(
+                    fixLinks(wrapPost(raw, {
+                        title: d.title,
+                        description: d.description,
+                        url: d.url,
+                        type: "article",
+                    })),
+                    2,
+                ),
             ),
         )
-            .replace(
-                /<pre class="src src-([^"]+)"><code>/g,
-                '<pre><code class="language-$1">',
-            )
             .replace(
                 /<pre class="example">([\s\S]*?)<\/pre>/g,
                 '<pre><code class="language-text">$1</code></pre>',

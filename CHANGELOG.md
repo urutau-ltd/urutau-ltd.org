@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v2.0.9-rain-dances
+
+- Normalise both Org source-block shapes: local Emacs 31 wraps the body in
+  `<code>`, the Debian Emacs 30 used by CI does not, so the live site was
+  shipping raw `<pre class="src src-go">` blocks without highlighting
+- `validate.ts` rejects any surviving `<pre class="src src-` block
+
 ## v2.0.8-rain-dances
 
 - Use missing.css's own `js/feed.js` module for the blog feed instead of a
