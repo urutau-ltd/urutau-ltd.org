@@ -1,3 +1,4 @@
 *.json linguist-detectable
 *.jsonc linguist-detectable
 *.md linguist-detectable
+*.org linguist-detectable
