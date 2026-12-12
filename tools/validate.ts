@@ -65,17 +65,17 @@ const missingSitemap = (): string[] => {
         return ["sitemap.xml: missing"];
     }
     return [...xml.matchAll(SITEMAP_URL)]
-        .map((match) => match[1])
-        .filter((url) => {
+        .map((match: RegExpExecArray): string => match[1])
+        .filter((url: string): boolean => {
             const target = targetPath(url);
             return !target || !exists(target);
         })
-        .map((url) => `sitemap.xml: ${url}`);
+        .map((url: string): string => `sitemap.xml: ${url}`);
 };
 
 /** `/sw.js` and every shell URL it precaches must exist in the tree. */
 const missingShell = (): string[] => {
-    let sw = "";
+    let sw: string = "";
     try {
         sw = readPublic("sw.js");
     } catch {
@@ -83,18 +83,18 @@ const missingShell = (): string[] => {
     }
     const block = sw.match(/const APP_SHELL_URLS = \[([\s\S]*?)\];/)?.[1] ?? "";
     return [...block.matchAll(/"(\/[^"]*)"/g)]
-        .map((match) => match[1])
-        .filter((url) => {
+        .map((match: RegExpExecArray): string => match[1])
+        .filter((url: string): boolean => {
             const target = targetPath(url);
             return !target || !exists(target);
         })
-        .map((url) => `sw.js: ${url}`);
+        .map((url: string): string => `sw.js: ${url}`);
 };
 
 /** Every published file containing a conversion artefact or a dead link. */
 export const validatePublic = (): string[] => [
     ...htmlFiles().flatMap((file) => {
-        const html = readPublic(file);
+        const html: string = readPublic(file);
         return PATTERNS.filter(({ pattern }) => pattern.test(html))
             .map(({ name }) => `${file}: ${name}`);
     }),
@@ -104,7 +104,7 @@ export const validatePublic = (): string[] => [
 ];
 
 if (import.meta.main) {
-    const problems = validatePublic();
+    const problems: string[] = validatePublic();
     if (problems.length > 0) {
         console.error(problems.join("\n"));
         console.error(

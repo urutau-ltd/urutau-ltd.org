@@ -129,4 +129,4 @@ but it does away with a lot of the complexity that comes with its history.")
                                "git"
                                "podman"
                                "podman-compose"))
-                             (pckages->manifest (list maak))))
+                             (packages->manifest (list maak))))

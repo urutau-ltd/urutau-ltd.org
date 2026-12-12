@@ -38,7 +38,7 @@ tools/                  Deno/TypeScript generation
 │   validate.ts           Publish guard
 │   assets.ts             Vite API entry
 │   fonts.ts              Regenerates assets/static/fonts and assets/fonts.css
-assets/                   site.css, fonts.css, search.js, feed.js, theme.js
+assets/                   site.css, fonts.css, search.js, theme.js
 entry-client.ts           Vite entry
 vite.config.ts            Vite 8, outDir public/assets, LibreJS plugin
 tools/lib/librejs/              Vendored LibreJS Vite plugin

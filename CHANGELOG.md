@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v2.0.8-rain-dances
+
+- Use missing.css's own `js/feed.js` module for the blog feed instead of a
+  hand-ported copy; delete `assets/feed.js` and keep missing.css's BSD-2-Clause
+  notice in the bundled `site.js`
+- Syntax highlighting follows the theme toggle: the Atom One palette uses
+  `light-dark()` instead of `prefers-color-scheme` alone
+
 ## v2.0.7-rain-dances
 
 - Keep the footer release chip on one line: add a space after "reservados." and
