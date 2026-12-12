@@ -40,7 +40,8 @@ import {
     writePublic,
 } from "./site.ts";
 
-const all: Doc[] = docs();
+const includeDrafts = Deno.env.get("URUTAU_DRAFTS") === "include";
+const all: Doc[] = docs().filter((doc) => includeDrafts || !doc.draft);
 const posts: Doc[] = all.filter(isPost).sort(byDateDesc);
 
 /** Every post fits on one page; the live archive prints this line anyway. */
@@ -448,6 +449,7 @@ const archiveDocs: Doc[] = [
     date: "",
     author: "",
     sample: "",
+    draft: false,
     words: 0,
     readingWords: 0,
     readingMinutes: 0,

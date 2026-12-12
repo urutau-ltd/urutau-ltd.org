@@ -64,9 +64,13 @@
              (string-append "'export PATH=" %deno-dir ":$PATH && "
                             "export TERM=xterm-256color && exec bash'"))))
 
+(define (publish)
+    "Publish the Org sources including drafts, for local preview."
+    ($ '("env" "URUTAU_DRAFTS=include" "deno" "task" "publish")))
+
 (define (dev)
-    "Publish the Org sources and serve the result."
-    ($ '("deno" "task" "publish"))
+    "Publish the Org sources including drafts and serve the result."
+    (publish)
     ($ '("deno" "task" "serve")))
 
 (define (serve)
@@ -74,7 +78,7 @@
     ($ '("deno" "task" "serve")))
 
 (define (build)
-    "Publish the Org sources and build the client assets."
+    "Publish the Org sources without drafts and build the client assets."
     ($ '("deno" "task" "publish"))
     ($ '("deno" "task" "build")))
 

@@ -30,7 +30,8 @@
         },
         "publish": {
             "read": ["."],
-            "write": ["public"]
+            "write": ["public"],
+            "env": ["URUTAU_DRAFTS"]
         },
         "serve": {
             "read": ["public"],

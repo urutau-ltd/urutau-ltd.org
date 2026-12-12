@@ -60,7 +60,8 @@ repository; there is no Makefile. Inside the Guix environment:
 maak --list          # tasks and their documentation
 maak env             # enter the Guix shell (Deno, Emacs, Guile, Podman)
 maak build           # publish Org, build client, validate
-maak dev             # publish and serve on http://127.0.0.1:8000/
+maak dev             # publish (drafts included) and serve on :8000
+maak publish         # republish after edits, drafts included
 maak ci              # nyc doctor, Guile tests, Deno check/lint/fmt/test
 maak fmt             # deno fmt
 maak lint            # perlcritic genmail.pl + deno lint
@@ -75,6 +76,34 @@ maak push-image
 `maak` is packaged for Guix inside `manifest.scm`. The CI workflows run the same
 underlying steps directly from the table above, because GitHub runners do not
 carry Guix.
+
+## Development loop
+
+```
+maak env                                          # once per session
+tools/bin/nyc.scm add post "Title" --section essays
+$EDITOR content/blog/articles/essays/title.org
+```
+
+The post starts as `#+draft: true`. Keep two terminals:
+
+```sh
+maak dev          # terminal 1: publishes drafts and serves :8000
+maak publish      # terminal 2: after each edit, republish with drafts
+```
+
+Reload `http://127.0.0.1:8000/` to see the change; there is no file watcher.
+When the post is ready:
+
+```sh
+tools/bin/nyc.scm publish content/blog/articles/essays/title.org
+maak build        # production tree; #+draft: true is excluded
+maak ci
+git add content tools ... && git commit && git push
+```
+
+`#+draft: true` is excluded from `maak build`, the sitemap, the feeds and the
+search index; only `maak publish`/`maak dev` include it for local preview.
 
 ## Usage with Guix
 

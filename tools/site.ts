@@ -23,6 +23,7 @@ export type Doc = {
     author: string;
     tags: string[];
     sample: string;
+    draft: boolean;
     words: number;
     readingWords: number;
     readingMinutes: number;
@@ -132,6 +133,7 @@ export const docs = (): Doc[] =>
             tags: field(raw, "keywords").split(",").map((t) => t.trim())
                 .filter(Boolean),
             sample: field(raw, "sample"),
+            draft: field(raw, "draft").toLowerCase() === "true",
             words: raw.split(/\s+/).length,
             readingWords: Number(field(raw, "reading_words")) || 0,
             readingMinutes: Number(field(raw, "reading_minutes")) || 0,

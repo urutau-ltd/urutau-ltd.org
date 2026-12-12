@@ -83,7 +83,7 @@ Top-level sections use `*` (the first becomes the page `h1`), subsections `**`.
 | Command                              | Effect                                            |
 | ------------------------------------ | ------------------------------------------------- |
 | `maak build`                         | Publish Org, build client, validate               |
-| `maak dev` / `maak serve`            | Publish + serve `public/` on `:8000`              |
+| `maak dev` / `maak publish`          | Publish with drafts, serve `public/` on `:8000`   |
 | `maak ci`                            | nyc doctor, Guile tests, Deno check/lint/fmt/test |
 | `maak image`                         | Podman image (Debian builder + Alpine runtime)    |
 | `tools/bin/nyc.scm add post "Title"` | New Org post                                      |
