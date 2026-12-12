@@ -28,7 +28,7 @@ const FAMILIES: Array<{ family: string; slug: string; query: string }> = [
     },
 ];
 
-const FONTS = new URL("../src/public/fonts/", import.meta.url);
+const FONTS = new URL("../static/fonts/", import.meta.url);
 const KEEP = new Set<string>();
 
 const latinFaces = (css: string): string[] =>

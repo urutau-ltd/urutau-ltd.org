@@ -30,7 +30,7 @@
          :with-toc nil
          :html-head "")))
 (org-publish-all t)
-;; Lume copied src/public verbatim into the build; Emacs now owns that step.
+;; static/ is the only committed asset tree; Emacs copies it into public/.
 (defun site--copy-tree (from to)
     "Copy every file under FROM into TO, keeping relative paths."
     (dolist (src (directory-files-recursively from "."))
@@ -39,8 +39,8 @@
                 (make-directory (file-name-directory dst) t))
             (copy-file src dst t))))
 
-(site--copy-tree "src/public" "public")
-;; The Lume PWA plugin flattened src/public/pwa into the site root, which is
+(site--copy-tree "static" "public")
+;; The old PWA layout flattened static/pwa into the site root, which is
 ;; where manifest.json expects icon-*.png, ios/ and android/.
-(site--copy-tree "src/public/pwa" "public")
+(site--copy-tree "static/pwa" "public")
 (provide 'site)

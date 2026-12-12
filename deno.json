@@ -14,11 +14,9 @@
         "@std/fs": "jsr:@std/fs@^1.0.0",
         "@std/path": "jsr:@std/path@^1.0.0",
         "@std/regexp": "jsr:@std/regexp@^1.0.0",
-        "@std/html": "jsr:@std/html@^1.0.0",
         "@types/node": "npm:@types/node@^22.0.0",
         "$urutau/": "./",
-        "$urutau/types": "./lib/types.ts",
-        "lume/types.ts": "./lib/types.ts"
+        "$urutau/types": "./lib/types.ts"
     },
     "permissions": {
         "build": {
@@ -41,7 +39,7 @@
         },
         "fonts": {
             "read": ["."],
-            "write": ["assets", "src/public/fonts", "public/fonts"],
+            "write": ["assets", "static/fonts", "public/fonts"],
             "net": ["fonts.googleapis.com:443", "fonts.gstatic.com:443"]
         }
     },

@@ -36,7 +36,7 @@ const SOURCE_EXTENSIONS: string[] = [
     ".jsx",
 ];
 
-const SOURCE_DIRS: readonly string[] = ["lib", "src", "scripts", "tests"];
+const SOURCE_DIRS: readonly string[] = ["lib", "scripts", "tests", "static"];
 
 const TOOLS = [
     {
