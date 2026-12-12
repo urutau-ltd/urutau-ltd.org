@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v2.0.4-rain-dances
+
+- Mobile sidebar uses one row model: every link is a full-width 44px row,
+  aligned left; the active page is the same row with the button surface instead
+  of a centred bar.
+
 ## v2.0.3-rain-dances
 
 - Load missing.css 1.3.0 as its own stylesheet instead of bundling it through

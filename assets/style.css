@@ -391,8 +391,9 @@ code.hljs {
  */
 @media (max-width: 50rem) {
     .sidebar-layout > header nav a {
-        display: inline-flex;
+        display: flex;
         align-items: center;
+        justify-content: flex-start;
         min-block-size: 44px;
     }
 

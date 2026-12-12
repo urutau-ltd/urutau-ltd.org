@@ -1,6 +1,6 @@
 # Urutaú Limited Website
 
-> v2.0.3 (Rain Dances)
+> v2.0.4 (Rain Dances)
 
 Here lies the source code of the _Urutaú Limited_ pseudo-organization. This
 website acts just as a _"formal"_ presentation card and it's used for blogging
