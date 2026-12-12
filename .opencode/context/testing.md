@@ -7,9 +7,9 @@
 | Content manager | GNU Guile + SRFI-64         | `tests/nyc-test.scm`           | 13         |
 | Deno utilities  | `Deno.test` + `@std/assert` | `tests/debt_harvester.test.ts` | 8          |
 
-`make ci` runs both, plus `bin/nyc.scm doctor`, `deno check`, `deno lint` and
+`maak ci` runs both, plus `bin/nyc.scm doctor`, `deno check`, `deno lint` and
 `deno fmt --check`. The CI workflow installs `guile-3.0` and runs
-`deno install --allow-scripts` before `make ci`.
+`deno install --allow-scripts` before `maak ci`.
 
 ## Guile suite
 
@@ -38,5 +38,5 @@ deno test tests/debt_harvester.test.ts
 ## What is not tested
 
 `scripts/search.ts`, `scripts/highlight.ts`, `scripts/og.ts` and the publish
-pipeline have no committed tests; verify them with `make build` plus a page
+pipeline have no committed tests; verify them with `maak build` plus a page
 check, or add a test file under `tests/`.

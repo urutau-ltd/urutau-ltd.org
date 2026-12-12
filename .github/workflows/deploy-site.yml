@@ -43,8 +43,11 @@ jobs:
       - name: Install dependencies
         run: deno install --allow-scripts
 
+      # The same steps as `maak build`; maak itself is only packaged for Guix.
       - name: Build site
-        run: make build
+        run: |
+          deno task publish
+          deno task build
 
       - name: Upload artifacts
         uses: actions/upload-pages-artifact@v3

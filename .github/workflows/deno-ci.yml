@@ -28,6 +28,15 @@ jobs:
       - name: Install dependencies
         run: deno install --allow-scripts
 
+      # The same steps as `maak ci`; maak itself is only packaged for Guix.
       - name: Verify code quality
-        run: make ci
-...
+        run: |
+          bin/nyc.scm doctor
+          guile -L lib tests/nyc-test.scm
+          deno check scripts/assets.ts scripts/fonts.ts scripts/highlight.ts \
+            scripts/og.ts scripts/publish.ts scripts/search.ts scripts/site.ts \
+            scripts/sitemap.ts scripts/validate.ts server.ts vite.config.ts \
+            entry-client.ts
+          deno lint
+          deno fmt --check
+          deno test

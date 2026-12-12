@@ -1,6 +1,6 @@
 # Urutaú Limited Website
 
-> v1.5.2 (First Light)
+> v2.0.0 (Rain Dances)
 
 Here lies the source code of the _Urutaú Limited_ pseudo-organization. This
 website acts just as a _"formal"_ presentation card and it's used for blogging
@@ -23,54 +23,58 @@ and nothing more interesting than that.
 
 ## Features
 
-- `missing.css` as minimalistic CSS library
-- Almost [slow types](https://jsr.io/docs/about-slow-types) free
+- **Org mode** as the only content format, published by GNU Emacs (`site.el`)
+- Vite 8 + TypeScript for the client bundle, built through Deno
+- `missing.css` as the only CSS library, with a light/dark toggle
+- Self-hosted variable fonts (Lora and Intel One Mono); no remote font,
+  stylesheet or script
+- Full-text search over a JSON index, with accent folding, prefix matching and
+  light Spanish stemming; no Pagefind, no WASM
 - **ZERO** tracking
 - Licensed AGPL-3.0+ (where applicable) to ensure your freedom ;)
-- Browser screenreader friendly
-- Partial LibreJS compatibility through `/jslicense/`
+- Browser screenreader friendly, including labelled tables and landmarks
+- LibreJS compatible through `/jslicense/`
   - Yes, you can read and audit and learn from most application logic! Enforce
     your rights!
 
+## Layout
+
+| Path                         | Purpose                                                        |
+| ---------------------------- | -------------------------------------------------------------- |
+| `docs/**/*.org`              | Content: posts, wiki, pages                                    |
+| `static/`                    | Committed assets: fonts, images, js, pwa, manifest, robots     |
+| `assets/`                    | Client CSS/JS source, bundled by Vite                          |
+| `scripts/`                   | Publish pipeline, search index, highlighter, OG cards, sitemap |
+| `site.el`                    | Org publisher; copies `static/` into `public/`                 |
+| `server.ts`                  | Deno static server with gzip and canonical URLs                |
+| `bin/nyc.scm`, `lib/nyc.scm` | Guile content manager and library                              |
+| `tests/`                     | SRFI-64 Guile tests and Deno tests                             |
+| `public/`                    | Generated output, never edited                                 |
+
 ## Usage
 
-Run `make` to see targets and their documentation
+There is one build system: `maak.scm`. It is the only task file in the
+repository; there is no Makefile. Inside the Guix environment:
 
-```bash
-=== [URUTAU LIMITED GNU MAKEFILE + PERL BUILD SYSTEM v1.5.2] ===
-
-Usage:
-  make [target] [variables]
-
-Target(s):
-  build                         Builds the productive lume Site
-  ci                            Checks the code quality
-  compose-down                  Take down the podman compose services
-  compose-restart               Restart the podman compose services
-  compose-up                    Bring up the podman compose services
-  dev                           Starts a watch server for lume to show changes
-  env                           Starts a development guix shell for this channel
-  fmt                           Format the source code with deno fmt
-  image                         Make a runtime podman image for this site
-  lint                          Lint source code across the repository
-  oci-run                       Test the built image locally by running it
-  push-image                    Push OCI image to the container registry
-  serve                         Serve the pre-built site using Lume's production server
-
-Variable(s):
-  MAKE_DIR                      The directory where the build system Makefiles are stored (default: build-system)
-  USER_HOME                      (default: $${HOME})
-  DENO_BIN_DIR                   (default: $(USER_HOME)/.deno/bin)
-  TAG                            (default: sl.urutau-ltd.org/urutau-ltd/urutau-ltd:latest)
-
-Example(s):
-  make dev
-  make fmt
+```sh
+maak --list          # tasks and their documentation
+maak env             # enter the Guix shell (Deno, Emacs, Guile, Podman)
+maak build           # publish Org, build client, validate
+maak dev             # publish and serve on http://127.0.0.1:8000/
+maak ci              # nyc doctor, Guile tests, Deno check/lint/fmt/test
+maak fmt             # deno fmt
+maak lint            # perlcritic genmail.pl + deno lint
+maak image           # Podman image
+maak oci-run         # run the image on port 8000
+maak compose-up      # Podman compose stack with Caddy
+maak compose-down
+maak compose-restart
+maak push-image
 ```
 
-There's also an experimental [maak](https://codeberg.org/jjba23/maak) port of
-the same build automation; run `maak --list` to see the tasks. The Makefiles
-remain authoritative.
+`maak` is packaged for Guix inside `manifest.scm`. The CI workflows run the same
+underlying steps directly from the table above, because GitHub runners do not
+carry Guix.
 
 ## Usage with Guix
 
@@ -80,148 +84,52 @@ remain authoritative.
 > ideal, it was the only way to use Deno without resorting to the nonfree
 > channel.
 
-This being said, take in mind that VSCode-based editors and JS/TS in general are
-pretty dogshit-tier technologies on non FHS-systems.
+1. You **must** have a `deno` installation in your home directory. Any other
+   directory than `$HOME/.deno/bin` won't work. See
+   [this issue](https://github.com/denoland/deno/issues/2630) for details.
+2. Open the development shell with `maak env`.
+3. Build with `maak build`, develop with `maak dev`.
 
-Which is to be expected from everything touched by Microslop or Web Developers
-in general.
+Emacs with Org is what publishes the site; `deno task publish` runs Emacs in
+batch, then the TypeScript steps, then `scripts/validate.ts`, which refuses any
+page that still contains Org markers or `file:///` links.
 
-1. You **must** have a `deno` installation on your home directory. Any other
-   directory other than `$HOME/.deno/bin` won't work. See
-   [this issue](https://github.com/denoland/deno/issues/2630) for more details.
+## The `nyc` utility
 
-Run commands with the provided Makefile + Perl build system:
+`bin/nyc.scm` is a Guile program that manages the Org tree. It lives in the
+repository and only needs `guile`:
 
-1. Open a new Guix shell development environment
-
-```shell
-$ make env
+```sh
+bin/nyc.scm add post "Title" --section essays --tag Guix
+bin/nyc.scm list --type post --drafts
+bin/nyc.scm info docs/blog/articles/essays/title.org
+bin/nyc.scm draft  docs/blog/articles/essays/title.org
+bin/nyc.scm publish docs/blog/articles/essays/title.org
+bin/nyc.scm doctor
+bin/nyc.scm rm docs/blog/articles/essays/title.org
 ```
 
-> [!NOTE]
-> The shell environment doesn't persist changes by default to build things in a
-> docker --no-cache kind of way. If you wish to change this, make sure to add
-> `--expose=$HOME/.cache/` to the `Makefile.dev` file inside the `build-system/`
-> directory.
-
-2. Now you can run other `make` targets for development:
-
-```shell
-fplinux@funguix make fmt
-==> [LUME/FMT]: Formatting source code...
-deno fmt
-/home/fplinux/src/urutau-ltd.org/README.md
-Checked 18 files
-==> [LUME/FMT]: Finished formatting source code!
-```
-
-3. Open a development server
-
-```shell
-bash-5.2$ ~/src/urutau-ltd.org [env]$ make dev
-==> [LUME/DEV]: Starting a dev loop for lume site...
-Task serve deno task lume -s
-Task lume deno run -P=lume lume/cli.ts "-s"
-Warning Permissions in the config file is an experimental feature and may change in the future.
-A new release of Deno is available: 2.5.4 → 2.5.5 Run `deno upgrade` to install it.
-Loading config file file:///home/fplinux/src/urutau-ltd.org/_config.ts
-6 pages found with SEO errors!
-🔥 /fonts/sen-normal-400-800-latin-ext.woff2 <- (generated)
-🔥 /fonts/sen-normal-400-800-latin.woff2 <- (generated)
-🔥 /about/ <- /about/index.md
-🔥 /404.html <- /404.md
-🔥 /posts/hello-lume/ <- /posts/hello-lume.md
-🔥 /posts/guix-appimages/ <- /posts/guix-appimages.md
-🔥 / <- /index.page.tsx
-🔥 /privacy-policy/ <- /privacy-policy/index.md
-🔥 /recommends/ <- /recommends.md
-🔥 /urutau.css <- /styles.css
-🔥 /style.css <- (generated)
-🔥 /sitemap.xml <- (generated)
-🔥 /robots.txt <- (generated)
-🔥 /posts.rss <- (generated)
-🔥 /posts.json <- (generated)
-🔥 /missing.css <- /missing.css
-🔥 /manifest.json <- /public/manifest.json
-🍾 Site built into ./output
-  17 files generated in 0.29 seconds
-
-  Server started at:
-  http://localhost:3001/ (local)
-  http://192.168.68.117:3001/ (network)
-```
-
-4. Same for building the site
-
-```shell
-bash-5.2$ make build
-Task build deno task lume
-Task lume deno run -P=lume lume/cli.ts
-Warning Permissions in the config file is an experimental feature and may change in the future.
-Loading config file file:///home/fplinux/src/urutau-ltd.org/_config.ts
-6 pages found with SEO errors!
-🔥 /fonts/sen-normal-400-800-latin-ext.woff2 <- (generated)
-🔥 /fonts/sen-normal-400-800-latin.woff2 <- (generated)
-🔥 /about/ <- /about/index.md
-🔥 /404.html <- /404.md
-🔥 /posts/hello-lume/ <- /posts/hello-lume.md
-🔥 /posts/guix-appimages/ <- /posts/guix-appimages.md
-🔥 / <- /index.page.tsx
-🔥 /privacy-policy/ <- /privacy-policy/index.md
-🔥 /recommends/ <- /recommends.md
-🔥 /urutau.css <- /styles.css
-🔥 /missing.css <- /missing.css
-🔥 /style.css <- (generated)
-🔥 /sitemap.xml <- (generated)
-🔥 /robots.txt <- (generated)
-🔥 /posts.rss <- (generated)
-🔥 /posts.json <- (generated)
-🔥 /manifest.json <- /public/manifest.json
-🍾 Site built into ./output
-  17 files generated in 8.03 seconds
-```
-
-### The `nyc` utility
-
-This repository comes with a Perl script called `nyc`. It's only available
-inside the `guix shell` environment because it's package declaration lives
-inside the `manifest.scm` file. It's inspired by the `hugo` cli but it does a
-much simpler jobset, it's meant to be used in this repository **only** so, if
-you need features make use of your freedoms 1 and 3.
-
-Inside the guix shell environment you can consult the usage of this tool by
-running `nyc --help`.
-
-One useful command lately is `nyc doctor`. It checks front matter, taxonomy URL
-collisions, weird OG metadata mistakes and obvious public email leaks before
-they waste your time. `make ci` runs it too.
+`doctor` checks titles, post dates, draft flags, canonical keyword order,
+description presence, plaintext e-mails and taxonomy collisions. `maak ci` runs
+it too. `--dry-run`, `--yes`, `--root` and `--json` are available.
 
 ## Building on Podman
 
-Run `make image` to build the runtime Podman image.
-
-Run `make oci-run` to run it locally on port 8000.
+`maak image` builds the runtime image: Debian builder with Emacs and Deno,
+Alpine runtime serving `public/` on port 8000. `maak oci-run` starts it locally,
+`maak compose-up` brings up the stack with Caddy.
 
 ## The `genmail.pl` script
 
-For the `contact.md` page you can generate an encoded email to prevent basic
-bots and crawlers from extracting your address for spam. The Perl rewrite still
-uses a reversible challenge, but it now ships a complete CLI so you can encode,
-decode, or verify challenge strings without touching additional tools.
+The contact page (`docs/contact.org`) ships an encoded address assembled in the
+browser. `genmail.pl` encodes, decodes and verifies those challenges:
 
-You can feed it through the `GENMAIL_TARGET` environment variable or pass
-`--email` explicitly:
-
-```bash
-GENMAIL_TARGET=greenscreenmother@email.com ./genmail.pl
-./genmail.pl --email greenscreenmother@email.com
-```
-
-When auditing existing entries the new options come in handy:
-
-```bash
+```sh
+GENMAIL_TARGET=someone@example.org ./genmail.pl
+./genmail.pl --email someone@example.org
 ./genmail.pl --decode --challenge 'u2.17.part1.part2.part3.part4'
-./genmail.pl --verify-challenge --challenge 'u2.17.part1.part2.part3.part4' --email greenscreenmother@email.com
+./genmail.pl --verify-challenge --challenge 'u2.17.part1.part2.part3.part4' \
+  --email someone@example.org
 ```
 
 For people and tools that care about policy files, the site also ships
@@ -237,7 +145,8 @@ endpoint is already listening, and removes the throwaway profile
 
 ## Deploy
 
-It's a static site, go figure xD
+It's a static site: `maak build` leaves the tree in `public/`, and `server.ts`
+serves it with gzip and canonical URLs. There is no application server.
 
 ## Stance on LLM contributions
 

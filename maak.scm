@@ -25,16 +25,12 @@
 ;;;
 ;;; Commentary:
 ;;;
-;;; EXPERIMENTAL maak support for this repository.
+;;; The single build system for this repository.  Every task that used to live
+;;; in the top-level Makefile and build-system/ now lives here.
 ;;;
-;;; The top-level Makefile and the build-system/ directory remain
-;;; authoritative; this file is a best-effort port of their targets to maak
-;;; (codeberg.org/jjba23/maak). Run it with `maak`, list tasks with
-;;; `maak --list`, and test without side effects with `maak -n -- <tasks>`.
-;;;
-;;; Ported files:
-;;;   Makefile (top-level), Makefile.container, Makefile.dev,
-;;;   Makefile.fmt, Makefile.lint
+;;; Run it with `maak`, list tasks with `maak --list`, and test without side
+;;; effects with `maak -n -- <tasks>`.  `maak env` enters the Guix shell that
+;;; provides Deno, Emacs, Guile and the rest.
 ;;;
 ;;; NOTE - EVERYTHING MUST BE SELF-CONTAINED IN THIS FILE. DO NOT ADD ANY
 ;;; IMPORTS OUTSIDE ICE-9 AND MAAK. THIS FILE SHOULD NOT BE SPLIT INTO
@@ -100,8 +96,9 @@
     ($ '("deno" "fmt")))
 
 (define (lint)
-    "Lint the Perl sources with perlcritic."
-    ($ '("perlcritic" "--statistics" "genmail.pl" "build-system/help.pl")))
+    "Lint the Perl encoder and the Deno sources."
+    ($ '("perlcritic" "--statistics" "genmail.pl"))
+    ($ '("deno" "lint")))
 
 (define (image)
     "Build the runtime podman image for this site."

@@ -15,8 +15,8 @@ scripts/validate.ts ─────────▶ refuses leaked Org markers / 
 assets/ + entry-client.ts ──Vite──▶ public/assets/site.{css,js}
 ```
 
-`make build` runs `deno task publish` (Emacs + publish.ts + validate.ts) and
-then `deno task build` (Vite). `make ci` runs `bin/nyc.scm doctor`, the Guile
+`maak build` runs `deno task publish` (Emacs + publish.ts + validate.ts) and
+then `deno task build` (Vite). `maak ci` runs `bin/nyc.scm doctor`, the Guile
 tests, `deno check`, lint, fmt and `deno test`.
 
 ## Source tree
@@ -82,8 +82,8 @@ Top-level sections use `*` (the first becomes the page `h1`), subsections `**`.
 
 | Command                        | Effect                                            |
 | ------------------------------ | ------------------------------------------------- |
-| `make build`                   | Publish Org, build client, validate               |
-| `make dev` / `make serve`      | Publish + serve `public/` on `:8000`              |
-| `make ci`                      | nyc doctor, Guile tests, Deno check/lint/fmt/test |
-| `make image`                   | Podman image (Debian builder + Alpine runtime)    |
+| `maak build`                   | Publish Org, build client, validate               |
+| `maak dev` / `maak serve`      | Publish + serve `public/` on `:8000`              |
+| `maak ci`                      | nyc doctor, Guile tests, Deno check/lint/fmt/test |
+| `maak image`                   | Podman image (Debian builder + Alpine runtime)    |
 | `bin/nyc.scm add post "Title"` | New Org post                                      |

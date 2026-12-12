@@ -4,7 +4,7 @@ description: Crea un articulo nuevo con nyc
 
 Crea un articulo nuevo a partir de: $ARGUMENTS
 
-1. Verifica que estas dentro del guix shell (`make env`).
+1. Verifica que estas dentro del guix shell (`maak env`).
 2. Ejecuta `bin/nyc.scm add post "$ARGUMENTS"` (usa `--section` para essays,
    news o tutorials).
 3. Lee el `docs/blog/articles/<seccion>/<slug>.org` generado y completa
