@@ -184,7 +184,6 @@ but it does away with a lot of the complexity that comes with its history.")
                                                         "emacs"
                                                         "emacs-evil"
                                                         "emacs-geiser-guile"
-                                                        "emacs-htmlize"
                                                         "emacs-paredit"
                                                         "emacs-arei"
                                                         "make"

@@ -1,14 +1,11 @@
 .git
 node_modules
-output
-vendor
+public
+reports
 .dir-locals.el
 .dockerignore
 .gitignore
 LICENSE
 Dockerfile
 README.md
-genmail.pl
-manifest.scm
-_cache
 .env
