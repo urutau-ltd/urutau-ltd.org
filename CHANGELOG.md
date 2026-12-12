@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v2.0.3-rain-dances
+
+- Load missing.css 1.3.0 as its own stylesheet instead of bundling it through
+  Vite. Vite flattened `light-dark()` to the light value, so dark mode used the
+  light palette; the raw sheet restores v1's colours.
+- Mobile sidebar links keep their 44px tap target without becoming full-width
+  blocks; the selected page is no longer a centred bar while the rest are left
+  aligned.
+
 ## v2.0.2-rain-dances
 
 - Footer version follows the release again
