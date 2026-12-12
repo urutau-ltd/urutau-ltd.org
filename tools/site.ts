@@ -166,7 +166,7 @@ export const groupBy = (
 };
 
 export const HEAD: string =
-    `<script src="/js/theme-init.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name="referrer" content="no-referrer"><meta name="author" content="FuncProgLinux"><meta name="theme-color" content="#A5D8FF"><meta name="application-name" content="Urutaú Limited"><link rel="stylesheet" href="/missing.css"><link rel="stylesheet" href="/assets/site.css"><script type="module" src="/assets/site.js"></script><script defer src="/js/register-sw.js"></script><script defer src="/js/contact-reveal.js"></script><link rel="jslicense" href="/jslicense/"><link rel="icon" sizes="32x32" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" href="/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json">`;
+    `<script src="/js/theme-init.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name="referrer" content="no-referrer"><meta name="author" content="FuncProgLinux"><meta name="theme-color" content="#A5D8FF"><meta name="application-name" content="Urutaú Limited"><link rel="stylesheet" href="/assets/site.css"><script type="module" src="/assets/site.js"></script><script defer src="/js/register-sw.js"></script><script defer src="/js/contact-reveal.js"></script><link rel="jslicense" href="/jslicense/"><link rel="icon" sizes="32x32" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" href="/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json">`;
 
 /** Posts and the archive ship a generated card; other pages keep the site card. */
 const ogImage = (url: string): string =>
@@ -261,7 +261,7 @@ export const NAVBAR: string =
     `<header class="navbar"><nav aria-label="Navegación"><ul role="list"><li><a href="/">← Regresar al inicio</a></li></ul></nav></header>`;
 
 export const FOOTER_INNER: string = `<footer>
-<p><small>© 2025 - 2026 Urutaú Limited. (Casi) todos los derechos reservados.<chip>v2.0.6-rain-dances</chip></small> <button class="<button>" type="button" id="theme-toggle" aria-label="Cambiar al tema oscuro" aria-pressed="false">🌓</button></p>
+<p><small>© 2025 - 2026 Urutaú Limited. (Casi) todos los derechos reservados. <chip>v2.0.7-rain-dances</chip></small> <button class="<button>" type="button" id="theme-toggle" aria-label="Cambiar al tema oscuro" aria-pressed="false">🌓</button></p>
 <p>Suscribirse via: <a href="/posts.rss">RSS 🔔</a> <a href="/posts.json">JSON 📣</a></p>
 <p>Excepto donde se indique lo contrario, el trabajo escrito, publicaciones, opiniones y parte del contenio visual se encuentran bajo la licencia <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.es" target="_blank" rel="noopener noreferrer">Creative Commons Atribución/Reconocimiento-SinDerivados 4.0 Internacional (CC-BY-ND 4.0)</a>.<br><br>El <a href="https://sl.urutau-ltd.org/urutau-ltd/urutau-ltd.org" target="_blank" rel="noopener noreferrer">código fuente</a> de este sitio web se encuentra bajo la licencia &nbsp; <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank" rel="noopener noreferrer">GNU Affero General Public License v3.0</a>&nbsp; o a tu elección, cualquier versión posterior de la misma licencia.</p>
 <p>Este sitio es compatible con LibreJS</p>

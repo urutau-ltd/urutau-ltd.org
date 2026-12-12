@@ -7,6 +7,7 @@ export default defineConfig({
         injectLicenseLink: false,
     })],
     build: {
+        cssTarget: "esnext",
         outDir: "public/assets",
         // outDir sits inside the public directory; copying it into itself put a
         // duplicate site under /assets/. Vite 8 keeps the publicDir tefault even

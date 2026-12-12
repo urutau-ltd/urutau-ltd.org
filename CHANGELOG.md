@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v2.0.7-rain-dances
+
+- Keep the footer release chip on one line: add a space after "reservados." and
+  `white-space: nowrap` so narrow phones move it to the next line instead of
+  splitting `v2.0.7-rain-dances` at a hyphen.
+- Serve missing.css from npm again: `build.cssTarget: "esnext"` keeps
+  `light-dark()` intact, so the vendored copy and its extra stylesheet link are
+  gone.
+
 ## v2.0.6-rain-dances
 
 - Add `<link rel="canonical">` to every page

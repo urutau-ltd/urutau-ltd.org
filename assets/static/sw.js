@@ -15,7 +15,7 @@ const sw = self;
  * Cache version string. Bump the version to invalidate every cache bucket.
  * @type {string}
  */
-const CACHE_VERSION = "urutau-v2.0.6";
+const CACHE_VERSION = "urutau-v2.0.7";
 
 /**
  * Cache name that stores the application shell and other immutable assets.
@@ -111,7 +111,6 @@ const APP_SHELL_URLS = [
     "/js/theme-init.js",
     "/js/register-sw.js",
     "/assets/site.css",
-    "/missing.css",
     "/assets/site.js",
     "/img/urutau.png",
     "/favicon.ico",

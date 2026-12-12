@@ -85,6 +85,13 @@ footer {
     line-height: normal;
 }
 
+/* The release chip is one token: wrap it whole, never split at the hyphens. */
+footer chip {
+    display: inline-block;
+    max-inline-size: 100%;
+    white-space: nowrap;
+}
+
 .urutau-logo,
 .urutau-404 {
     border-radius: 50%;

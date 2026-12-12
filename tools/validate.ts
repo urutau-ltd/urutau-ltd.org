@@ -18,15 +18,15 @@ const PATTERNS: Array<{ name: string; pattern: RegExp }> = [
     { name: "org subscript", pattern: /<sub>/ },
 ];
 
-const HTML_LINK = /(?:href|src)="([^"]*)"/g;
-const SITEMAP_URL = /<loc>https:\/\/urutau-ltd\.org([^<]*)<\/loc>/g;
+const HTML_LINK: RegExp = /(?:href|src)="([^"]*)"/g;
+const SITEMAP_URL: RegExp = /<loc>https:\/\/urutau-ltd\.org([^<]*)<\/loc>/g;
 
 /** The file under `public/` a site-relative URL should resolve to. */
 const targetPath = (raw: string): string | undefined => {
     if (!raw.startsWith("/") || raw.startsWith("//")) return undefined;
-    const url = raw.split("#")[0].split("?")[0];
+    const url: string = raw.split("#")[0].split("?")[0];
     if (!url) return undefined;
-    const path = decodeURIComponent(url.slice(1));
+    const path: string = decodeURIComponent(url.slice(1));
     if (!path) return "index.html";
     if (url.endsWith("/")) return `${path}index.html`;
     // Canonical pages are directories; extensionless links are the same page.
@@ -44,11 +44,11 @@ const exists = (rel: string): boolean => {
 
 /** Links in published pages whose target is not in the tree. */
 const missingLinks = (): string[] =>
-    htmlFiles().flatMap((file) => {
-        const html = readPublic(file);
+    htmlFiles().flatMap((file: string): string[] => {
+        const html: string = readPublic(file);
         const missing: string[] = [];
         for (const match of html.matchAll(HTML_LINK)) {
-            const raw = match[1];
+            const raw: string = match[1];
             if (!raw || raw === "#" || raw.startsWith("#")) continue;
             const target = targetPath(raw);
             if (target && !exists(target)) missing.push(`${file}: link ${raw}`);
@@ -58,7 +58,7 @@ const missingLinks = (): string[] =>
 
 /** Sitemap entries whose URL has no published page. */
 const missingSitemap = (): string[] => {
-    let xml = "";
+    let xml: string = "";
     try {
         xml = readPublic("sitemap.xml");
     } catch {
