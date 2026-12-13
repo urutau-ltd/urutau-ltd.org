@@ -12,7 +12,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 WORKDIR /srv
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends emacs-nox ca-certificates && \
+    apt-get install -y --no-install-recommends emacs-nox guile-3.0 ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
 COPY . .

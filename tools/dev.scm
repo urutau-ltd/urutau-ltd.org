@@ -189,10 +189,11 @@
 ;;; ---------------------------------------------------------------- publish
 
 (define (post-process drafts?)
-  "Run the Deno post-processor with or without drafts."
+  "Run the Deno post-processor and the Guile sitemap writer."
   (log "post-process")
-  (run-ok? "env" (if drafts? "URUTAU_DRAFTS=include" "URUTAU_DRAFTS=exclude")
-           "deno" "run" "-P=publish" "tools/publish.ts"))
+  (let ((env (if drafts? "URUTAU_DRAFTS=include" "URUTAU_DRAFTS=exclude")))
+    (and (run-ok? "env" env "deno" "run" "-P=publish" "tools/publish.ts")
+      (run-ok? "env" env "guile" "-L" "tools/lib" "tools/sitemap.scm"))))
 
 (define (publish-full drafts?)
   "Force a full Org export and post-process it."

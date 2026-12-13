@@ -1,7 +1,7 @@
 /**
  * Everything that runs after `emacs -Q --batch -l ./site.el`: post-processing
  * the HTML Emacs wrote, then generating the pages Org cannot express (archives,
- * tags, authors, feeds, search index, sitemap).
+ * tags, authors, feeds, search index).  `tools/sitemap.scm` writes the sitemap.
  *
  * One pass, in file order: every step reads what the previous step wrote, so no
  * step can be reordered without breaking the copies under `/posts/`.
@@ -9,7 +9,6 @@
 import { buildIndex, indexJson } from "./search.ts";
 import { generateOg } from "./og.ts";
 import { highlightHtml, orgCodeBlocks } from "./highlight.ts";
-import { latestLastmod, sitemap, type SitemapEntry } from "./sitemap.ts";
 import {
     anchorHeadings,
     barePage,
@@ -524,30 +523,6 @@ for (const project of wikiProjects) {
         ),
     );
 }
-
-/** Pages Org cannot express; lastmod is the newest document each one lists. */
-const generated: SitemapEntry[] = [
-    { url: "/", lastmod: latestLastmod(posts) },
-    { url: "/posts/", lastmod: latestLastmod(posts) },
-    { url: "/wiki/", lastmod: latestLastmod(all) },
-    ...[...tags].map(([k, list]) => ({
-        url: `/tags/${k}/`,
-        lastmod: latestLastmod(list),
-    })),
-    ...[...authors].map(([k, list]) => ({
-        url: `/author/${k}/`,
-        lastmod: latestLastmod(list),
-    })),
-    { url: "/jslicense/", lastmod: latestLastmod(all) },
-    ...all.flatMap((d) => {
-        const m = d.url.match(/^\/wiki\/([^/]+)\/$/);
-        return m
-            ? [{ url: `/wiki/projects/${m[1]}/`, lastmod: latestLastmod(all) }]
-            : [];
-    }),
-];
-
-writePublic("sitemap.xml", sitemap(all, generated));
 
 /**
  * The live site serves directory URLs, not flat files: `about/index.html`, not

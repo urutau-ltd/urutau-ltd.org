@@ -8,7 +8,8 @@ content/**/*.org ──site.el──▶ public/*.html
 assets/static/ ──site.el ───────────▶ public/ (fonts, img, js, pwa, manifest…)
                               │
 tools/publish.ts ──────────▶ archives, tags, authors, wiki index, feeds,
-                              search index, sitemap, OG cards, LibreJS page
+                              search index, OG cards, LibreJS page
+tools/sitemap.scm (Guile) ─▶ sitemap.xml
                               │
 tools/validate.ts ─────────▶ refuses leaked Org markers / file:// links
                               │
@@ -28,13 +29,13 @@ content/                     Org content, the only content source
 └── *.org, privacy-policy/index.org
 assets/static/                   Committed assets copied to public/ by site.el
 site.el                   Publisher: Org export config + static copy
-tools/                  Deno/TypeScript generation
+tools/                  Deno/TypeScript generation plus Guile tools
 │   site.ts               Doc model, chrome, nav, anchors, tables, metadata
-│   publish.ts            Generated pages, feeds, search, sitemap, OG, LibreJS
+│   publish.ts            Generated pages, feeds, search, OG, LibreJS
 │   search.ts             Full-text index
 │   highlight.ts          Build-time highlight.js
 │   og.ts                 PNG cards
-│   sitemap.ts            XML sitemap
+│   sitemap.scm           XML sitemap (Guile)
 │   validate.ts           Publish guard
 │   assets.ts             Vite API entry
 │   fonts.ts              Regenerates assets/static/fonts and assets/fonts.css
