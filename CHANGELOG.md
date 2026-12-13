@@ -21,6 +21,9 @@
   safely
 - Harden the inotify loop: event bounds, non-UTF-8 names, `site.el` watch
   recovery, server reaping, `IN_CLOEXEC` and `IN_DONT_FOLLOW`
+- Drop `--allow-scripts` from dependency installs: no Linux package in
+  `deno.lock` declares install hooks (only macOS `fsevents` does), and stop
+  bypassing TLS verification on image push
 
 ## v2.0.11-rain-dances
 

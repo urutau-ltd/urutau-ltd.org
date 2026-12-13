@@ -212,7 +212,7 @@
        "-e" "URUTAU_PORT=8000" %image-tag)))
 
 (define (push-image)
-  "Push the OCI image to the registry (no TLS verify)."
+  "Push the OCI image to the registry."
   (log-step "PUSHING ~a" %image-tag)
-  ($ '("podman" "push" "--tls-verify=false" %image-tag)))
+  ($ (list "podman" "push" %image-tag)))
 ;;; maak.scm ends here.

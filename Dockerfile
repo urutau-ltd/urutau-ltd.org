@@ -17,7 +17,7 @@ RUN apt-get update && \
 
 COPY . .
 
-RUN deno install --allow-scripts && \
+RUN deno install && \
     deno task publish && \
     deno task build
 
