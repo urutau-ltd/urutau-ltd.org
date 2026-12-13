@@ -1,6 +1,6 @@
 # Urutaú Limited Website
 
-> v2.0.11 (Rain Dances)
+> v2.1.0 (Rain Dances)
 
 Here lies the source code of the _Urutaú Limited_ pseudo-organization. This
 website acts just as a _"formal"_ presentation card and it's used for blogging
@@ -91,18 +91,24 @@ $EDITOR content/blog/articles/essays/title.org
 The post starts as `#+draft: true`. One terminal is enough:
 
 ```sh
-maak dev          # publishes with drafts, watches content/ and serves :8000
+maak dev          # publishes with drafts, watches with inotify, serves :8000
 ```
 
-Save any `.org` file under `content/` or `site.el`; watchexec republishes and
-the page reloads itself when the publish finishes. `maak dev` sets
-`URUTAU_DEV=1`, which makes `server.ts` inject the reload script and open
-`/__reload`; the generated tree in `public/` is untouched.
+Save any `.org` file under `content/`; the inotify orchestrator republishes only
+that file and the page reloads when the post-processing finishes. `site.el`, a
+new or removed source, and `assets/` force a full export; changes under `tools/`
+only rerun the post-processing. `maak dev` sets `URUTAU_DEV=1`, so `server.ts`
+injects `/__reload.js` and disables caching; the generated tree in `public/` is
+untouched. `inotify-tools` is part of `manifest.scm`, so `maak env` provides
+`inotifywait`.
+
+`inotifywait` does not watch directories created after it starts. Creating a new
+section directory under `content/` requires restarting `maak dev`.
 
 If you prefer separate processes:
 
 ```sh
-maak watch        # terminal 1: watchexec republishes on every Org change
+maak watch        # terminal 1: inotify republishes on every Org change
 maak serve        # terminal 2: serves :8000
 ```
 

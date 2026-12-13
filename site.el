@@ -73,8 +73,24 @@
         (site--org-files-changed-p)
         (not (file-exists-p "public/index.html"))
         (file-newer-than-file-p "site.el" "public/index.html")))
-(org-publish-all (site--force-publish-p))
-(site--write-org-stamp)
+
+;; A dev watcher can ask for one file; everything else keeps the
+;; incremental/forced project-wide path.
+(let ((file (getenv "URUTAU_FILE"))
+      (files (getenv "URUTAU_FILES")))
+  (cond
+   ((and files (> (length files) 0))
+    (let ((org-publish-use-timestamps-flag nil))
+      (dolist (f (split-string files ":" t))
+        (org-publish-file (expand-file-name f)
+                          (assoc "site" org-publish-project-alist)))))
+   ((and file (> (length file) 0))
+    (let ((org-publish-use-timestamps-flag nil))
+      (org-publish-file (expand-file-name file)
+                        (assoc "site" org-publish-project-alist))))
+   (t
+    (org-publish-all (site--force-publish-p))
+    (site--write-org-stamp))))
 ;; assets/static/ is the only committed asset tree; Emacs copies it into public/.
 (defun site--copy-tree (from to)
     "Copy every file under FROM into TO, keeping relative paths."
@@ -86,10 +102,11 @@
                          (not (file-newer-than-file-p src dst)))
                 (copy-file src dst t)))))
 
-(site--copy-tree "assets/static" "public")
-;;; The old PWA layout flattened assets/static/pwa into the site root, which
-;;; is where manifest.json expects icon-*.png, ios/ and android/.
-(site--copy-tree "assets/static/pwa" "public")
+(unless (getenv "URUTAU_SKIP_ASSETS")
+  (site--copy-tree "assets/static" "public")
+  ;;; The old PWA layout flattened assets/static/pwa into the site root, which
+  ;;; is where manifest.json expects icon-*.png, ios/ and android/.
+  (site--copy-tree "assets/static/pwa" "public"))
 
 (provide 'site)
 ;;; site.el ends here.

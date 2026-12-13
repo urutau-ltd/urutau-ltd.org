@@ -101,9 +101,8 @@
 (define (watch)
   "Republish on every Org change, drafts included."
   (publish)
-  (log-step "WATCHING content/ AND site.el")
-  ($ '("watchexec" "-e" "org,el" "-w" "content" "-w" "site.el"
-       "--" "env" "URUTAU_DRAFTS=include" "deno" "task" "publish")))
+  (log-step "WATCHING content/, tools/, assets/ AND site.el")
+  ($ '("bash" "tools/dev.sh" "--no-serve")))
 
 (define (nyc . args)
   "Run the Guile content manager: maak nyc -- add post \"Title\".
@@ -122,12 +121,8 @@
   ($ '("deno" "task" "build"))
   ($ '("deno" "task" "labels"))
   ($ '("deno" "task" "verify"))
-  (log-step "WATCHING content/; LIVE RELOAD ON http://127.0.0.1:8000/")
-  ($ (list "sh" "-c"
-           (q (string-append
-               "watchexec --postpone -e org,el -w content -w site.el -- env "
-               "URUTAU_DRAFTS=include deno task publish & exec env "
-               "URUTAU_DEV=1 deno task serve")))))
+  (log-step "WATCHING content/, tools/, assets/ AND site.el")
+  ($ '("bash" "tools/dev.sh")))
 
 (define (serve)
   "Serve the published tree."

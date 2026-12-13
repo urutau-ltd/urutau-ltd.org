@@ -128,5 +128,6 @@ but it does away with a lot of the complexity that comes with its history.")
                                "nix"
                                "git"
                                "podman"
-                               "podman-compose"))
+                               "podman-compose"
+                               "inotify-tools"))
                              (packages->manifest (list maak))))

@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v2.1.0-rain-dances
+
+- Replace the `watchexec` dev loop with a Bash + `inotifywait` orchestrator: one
+  changed Org file is published alone, bursts are coalesced, `site.el` and new
+  or removed sources force a full export, `tools/` only reruns the post-process
+  and `assets/` rebuilds Vite. `inotify-tools` joins the Guix manifest
+- Skip regenerating the identical OG cards in development when every card is
+  already on disk
+- Fix the v2.0.11 incremental publisher crash when a flat intermediate had
+  already moved to its directory URL
+
 ## v2.0.11-rain-dances
 
 - Recompute reading time at build for posts without `#+reading_words` /
