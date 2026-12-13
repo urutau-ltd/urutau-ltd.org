@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v2.1.1-rain-dances
+
+- Generate `sitemap.xml`, `posts.rss` and `posts.json` with Guile instead of
+  Deno; `tools/publish.ts` no longer writes them and `tools/sitemap.ts` is gone
+- Keep the feeds byte-for-byte identical to the Deno output: same item order,
+  CDATA link rewriting, RFC 822 dates and JSON key order
+- Emit sitemap `lastmod` in UTC; the first Guile version formatted local time
+  with a `Z` suffix
+
 ## v2.1.0-rain-dances
 
 - Replace the `watchexec` dev loop with a Guile + libc inotify orchestrator: one

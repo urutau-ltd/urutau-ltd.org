@@ -15,7 +15,7 @@ const sw = self;
  * Cache version string. Bump the version to invalidate every cache bucket.
  * @type {string}
  */
-const CACHE_VERSION = "urutau-v2.1.0";
+const CACHE_VERSION = "urutau-v2.1.1";
 
 /**
  * Cache name that stores the application shell and other immutable assets.
