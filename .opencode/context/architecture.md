@@ -7,9 +7,9 @@ content/**/*.org ──site.el──▶ public/*.html
                               │
 assets/static/ ──site.el ───────────▶ public/ (fonts, img, js, pwa, manifest…)
                               │
-tools/publish.ts ──────────▶ archives, tags, authors, wiki index, feeds,
+tools/publish.ts ──────────▶ archives, tags, authors, wiki index,
                               search index, OG cards, LibreJS page
-tools/sitemap.scm (Guile) ─▶ sitemap.xml
+tools/guile-post.scm (Guile) ▶ sitemap.xml, posts.rss, posts.json
                               │
 tools/validate.ts ─────────▶ refuses leaked Org markers / file:// links
                               │
@@ -35,7 +35,7 @@ tools/                  Deno/TypeScript generation plus Guile tools
 │   search.ts             Full-text index
 │   highlight.ts          Build-time highlight.js
 │   og.ts                 PNG cards
-│   sitemap.scm           XML sitemap (Guile)
+│   guile-post.scm        XML sitemap and feeds (Guile)
 │   validate.ts           Publish guard
 │   assets.ts             Vite API entry
 │   fonts.ts              Regenerates assets/static/fonts and assets/fonts.css

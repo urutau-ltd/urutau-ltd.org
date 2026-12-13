@@ -1,7 +1,8 @@
 /**
  * Everything that runs after `emacs -Q --batch -l ./site.el`: post-processing
  * the HTML Emacs wrote, then generating the pages Org cannot express (archives,
- * tags, authors, feeds, search index).  `tools/sitemap.scm` writes the sitemap.
+ * tags, authors, search index).  `tools/guile-post.scm` writes the sitemap and
+ * the RSS/JSON feeds.
  *
  * One pass, in file order: every step reads what the previous step wrote, so no
  * step can be reordered without breaking the copies under `/posts/`.
@@ -30,7 +31,6 @@ import {
     publicRoot,
     publishedPath,
     shortDate,
-    SITE,
     slug,
     tryReadPublic,
     wrap,
@@ -312,15 +312,6 @@ if (!includeDrafts || ogTargets.some((rel) => !ogExists(rel))) {
     await generateOg(posts);
 }
 
-/** Article body as it ships on the page, minus the injected metadata block. */
-const feedBody = (d: Doc): string => {
-    const [type, name] = postPath(d)!;
-    const html = tryReadPublic(`posts/${type}/${name}/index.html`) ?? "";
-    const body = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
-    return body.replace(/<p class="post-meta">[\s\S]*?<\/p>/, "")
-        .replace(/<div class="container">Etiquetas:[\s\S]*?<\/div>/, "");
-};
-
 writePublic(
     "index.html",
     page(
@@ -389,65 +380,6 @@ for (const [k, list] of authors) {
         ),
     );
 }
-
-writePublic(
-    "posts.rss",
-    `<?xml version="1.0" encoding="UTF-8"?>
-<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/" version="2.0">
-  <channel>
-    <link>${SITE}/</link>
-    <atom:link href="${SITE}/posts.rss" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <language>es</language>
-    <generator>Emacs</generator>
-    <author>
-      <name>FuncProgLinux</name>
-    </author>${
-        posts.map((d) =>
-            `<item>
-      <title>${esc(d.title)}</title>
-      <link>${SITE}${d.url}</link>
-      <guid isPermaLink="false">${SITE}${d.url}</guid>
-      ${
-                d.date
-                    ? `<pubDate>${
-                        new Date(`${d.date}T12:00:00`).toUTCString()
-                    }</pubDate>`
-                    : ""
-            }
-      <content:encoded>
-        <![CDATA[${
-                feedBody(d)
-                    .replaceAll('href="#', `href="${SITE}${d.url}#`)
-                    .replaceAll('src="/', `src="${SITE}/`)
-            }]]>
-      </content:encoded>
-    </item>`
-        ).join("\n    ")
-    }
-  </channel>
-</rss>`,
-);
-
-writePublic(
-    "posts.json",
-    JSON.stringify({
-        version: "https://jsonfeed.org/version/1.1",
-        home_page_url: `${SITE}/`,
-        feed_url: `${SITE}/posts.json`,
-        language: "es",
-        authors: [{ name: "FuncProgLinux" }],
-        items: posts.map((d) => ({
-            id: `${SITE}${d.url}`,
-            url: `${SITE}${d.url}`,
-            title: d.title,
-            language: "es",
-            content_html: feedBody(d),
-            date_published: d.date ? new Date(d.date).toISOString() : undefined,
-            tags: d.tags,
-        })),
-    }),
-);
 
 /**
  * v1's Pagefind indexed every published page, so a post title matched the home
