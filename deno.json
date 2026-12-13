@@ -6,7 +6,8 @@
         "labels": "deno run -P=publish tools/labels.ts",
         "serve": "deno run -P=serve server.ts",
         "fonts": "deno run -P=fonts tools/fonts.ts",
-        "harvest_debt": "deno run -P=harvest_debt tools/debt_harvester.ts"
+        "harvest_debt": "deno run -P=harvest_debt tools/debt_harvester.ts",
+        "urutau_mcp": "deno run -P=urutau_mcp tools/urutau_mcp.ts"
     },
     "imports": {
         "@urutau-ltd/vite-plugin-librejs": "jsr:@urutau-ltd/vite-plugin-librejs@^1.0.6",
@@ -43,6 +44,11 @@
         },
         "harvest_debt": {
             "read": ["."]
+        },
+        "urutau_mcp": {
+            "read": ["."],
+            "import": ["jsr.io:443", "registry.npmjs.org:443"],
+            "net": ["jsr.io:443", "registry.npmjs.org:443"]
         },
         "fonts": {
             "read": ["."],

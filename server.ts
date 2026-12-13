@@ -34,10 +34,17 @@ const resolve = (p: string): string | undefined => {
 // published tree stays untouched, so production never carries the script.
 const DEV: boolean = Deno.env.get("URUTAU_DEV") === "1";
 const RELOAD_PATH: string = "/__reload";
+const RELOAD_SCRIPT_PATH: string = "/__reload.js";
 const ENCODER: TextEncoder = new TextEncoder();
 const CLIENTS: Set<ReadableStreamDefaultController<Uint8Array>> = new Set();
-const RELOAD_SCRIPT: string =
-    `<script>new EventSource("${RELOAD_PATH}").addEventListener("message",function(){location.reload()})</script>`;
+const RELOAD_SCRIPT: string = `<script src="${RELOAD_SCRIPT_PATH}"></script>`;
+// Served as a file, not inlined: LibreJS blocks inline scripts without a
+// license notice, which would leave the page without reload.
+const RELOAD_SOURCE: string =
+    `// @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0
+const source = new EventSource("${RELOAD_PATH}");
+source.addEventListener("message", () => location.reload());
+`;
 
 const reloadStream = (): ReadableStream<Uint8Array> => {
     let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
@@ -92,6 +99,14 @@ Deno.serve({ port: PORT }, (req: Request): Response => {
             },
         });
     }
+    if (DEV && pathname === RELOAD_SCRIPT_PATH) {
+        return new Response(RELOAD_SOURCE, {
+            headers: {
+                "content-type": "text/javascript; charset=utf-8",
+                "cache-control": "no-store",
+            },
+        });
+    }
     const file: string | undefined = resolve(pathname);
     const headers: Headers = new Headers({
         "x-content-type-options": "nosniff",
@@ -100,6 +115,8 @@ Deno.serve({ port: PORT }, (req: Request): Response => {
         "permissions-policy":
             "geolocation=(), camera=(), microphone=(), payment=(), usb=()",
     });
+    // Nothing under /public is worth a cache hit while editing.
+    if (DEV) headers.set("cache-control", "no-store");
     // Canonical URLs end in a slash, as on the live site. Files keep theirs.
     if (
         file?.endsWith("/index.html") && !pathname.endsWith("/") &&

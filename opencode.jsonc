@@ -38,6 +38,11 @@
     { "action": "shell", "resource": "locate *", "effect": "deny" },
     { "action": "shell", "resource": "updatedb*", "effect": "deny" },
     { "action": "shell", "resource": "*node_modules*", "effect": "deny" },
+    // Whole-tree staging sweeps up the author's working files.  Stage paths.
+    { "action": "shell", "resource": "git add -A*", "effect": "deny" },
+    { "action": "shell", "resource": "git add --all*", "effect": "deny" },
+    { "action": "shell", "resource": "git add .", "effect": "deny" },
+    { "action": "shell", "resource": "git commit -a*", "effect": "deny" },
     { "action": "shell", "resource": "true", "effect": "deny" },
     { "action": "read", "resource": "node_modules/*", "effect": "deny" },
     { "action": "glob", "resource": "node_modules/*", "effect": "deny" },

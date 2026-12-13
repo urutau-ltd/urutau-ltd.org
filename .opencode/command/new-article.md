@@ -11,3 +11,6 @@ Crea un articulo nuevo a partir de: $ARGUMENTS
    `#+description`, `#+keywords`, `#+author`, `#+date` y `#+sample` como en los
    articulos existentes.
 4. No escribas el cuerpo: deja `* Título` para que el autor lo redacte.
+5. Deja un outline de solo títulos y un abstract que el autor deberá borrar.
+   solo sirve como "kickstarter" para comenzar a escribir el artículo a partir
+   de un esqueleto.
