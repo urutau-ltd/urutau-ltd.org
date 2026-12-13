@@ -2,10 +2,13 @@
 
 ## v2.1.0-rain-dances
 
-- Replace the `watchexec` dev loop with a Bash + `inotifywait` orchestrator: one
+- Replace the `watchexec` dev loop with a Guile + libc inotify orchestrator: one
   changed Org file is published alone, bursts are coalesced, `site.el` and new
   or removed sources force a full export, `tools/` only reruns the post-process
-  and `assets/` rebuilds Vite. `inotify-tools` joins the Guix manifest
+  and `assets/` rebuilds Vite. It uses Guile's FFI, so there is no external
+  `inotifywait`
+- Cache a portable Emacs dump in `~/.cache/urutau/` to cut the cold-start cost
+  without running a daemon
 - Skip regenerating the identical OG cards in development when every card is
   already on disk
 - Fix the v2.0.11 incremental publisher crash when a flat intermediate had

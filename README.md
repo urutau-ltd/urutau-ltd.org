@@ -94,21 +94,24 @@ The post starts as `#+draft: true`. One terminal is enough:
 maak dev          # publishes with drafts, watches with inotify, serves :8000
 ```
 
-Save any `.org` file under `content/`; the inotify orchestrator republishes only
-that file and the page reloads when the post-processing finishes. `site.el`, a
-new or removed source, and `assets/` force a full export; changes under `tools/`
-only rerun the post-processing. `maak dev` sets `URUTAU_DEV=1`, so `server.ts`
-injects `/__reload.js` and disables caching; the generated tree in `public/` is
-untouched. `inotify-tools` is part of `manifest.scm`, so `maak env` provides
-`inotifywait`.
+Save any `.org` file under `content/`; the Guile/inotify orchestrator
+(`tools/dev.scm`) republishes only that file and the page reloads when the
+post-processing finishes. `site.el`, a new or removed source, and `assets/`
+force a full export; changes under `tools/` only rerun the post-processing.
+`maak dev` sets `URUTAU_DEV=1`, so `server.ts` injects `/__reload.js` and
+disables caching; the generated tree in `public/` is untouched.
 
-`inotifywait` does not watch directories created after it starts. Creating a new
-section directory under `content/` requires restarting `maak dev`.
+`tools/dev.scm` calls inotify through Guile's libc FFI, so no external
+`inotifywait` is needed. The first dev run builds a small portable Emacs dump in
+`~/.cache/urutau/site.pdump` and, in the background, a warmed image in
+`~/.cache/urutau/site-warm.pdump` (about 40s). Edits use the small dump until
+the warmed image is ready, then switch to it. Delete those files to force a
+rebuild. New directories under `content/` are watched automatically.
 
 If you prefer separate processes:
 
 ```sh
-maak watch        # terminal 1: inotify republishes on every Org change
+maak watch        # terminal 1: same inotify loop, no server
 maak serve        # terminal 2: serves :8000
 ```
 

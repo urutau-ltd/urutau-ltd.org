@@ -95,14 +95,13 @@
 (define (publish)
   "Publish the Org sources including drafts, for local preview."
   (log-step "PUBLISHING ORG SOURCES WITH DRAFTS")
-  ($ '("env" "URUTAU_DRAFTS=include" "URUTAU_FORCE=1"
-       "deno" "task" "publish")))
+  ($ '("guile" "tools/dev.scm" "--publish")))
 
 (define (watch)
   "Republish on every Org change, drafts included."
   (publish)
   (log-step "WATCHING content/, tools/, assets/ AND site.el")
-  ($ '("bash" "tools/dev.sh" "--no-serve")))
+  ($ '("guile" "tools/dev.scm" "--no-serve")))
 
 (define (nyc . args)
   "Run the Guile content manager: maak nyc -- add post \"Title\".
@@ -122,7 +121,7 @@
   ($ '("deno" "task" "labels"))
   ($ '("deno" "task" "verify"))
   (log-step "WATCHING content/, tools/, assets/ AND site.el")
-  ($ '("bash" "tools/dev.sh")))
+  ($ '("guile" "tools/dev.scm")))
 
 (define (serve)
   "Serve the published tree."
@@ -138,7 +137,7 @@
   "Clean, publish the Org sources without drafts and build the client assets."
   (clean)
   (log-step "PUBLISHING ORG SOURCES")
-  ($ '("env" "URUTAU_FORCE=1" "deno" "task" "publish"))
+  ($ '("guile" "tools/dev.scm" "--publish" "--no-drafts"))
   (log-step "BUILDING CLIENT ASSETS")
   ($ '("deno" "task" "build"))
   (log-step "WRITING THE LIBREJS TABLE")
