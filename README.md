@@ -1,25 +1,23 @@
 # Urutaú Limited Website
 
-> v2.0.10 (Rain Dances)
+> v2.0.11 (Rain Dances)
 
 Here lies the source code of the _Urutaú Limited_ pseudo-organization. This
 website acts just as a _"formal"_ presentation card and it's used for blogging
 and nothing more interesting than that.
 
 > [!IMPORTANT]
-> Since v1.3.0
+> Since v2.0.0
 > [bullshit generators](https://www.gnu.org/philosophy/words-to-avoid.html#ArtificialIntelligence)
-> have been dragged here and are used as tools inside this codebase.
+> helped me migrate the whole harness, build process and development of this
+> site into a more Emacs-centered experience after Cloudflare acquired Deno,
+> which led to a shitshow in the ecosystem. Sadly, `lume` had to be ported to
+> `node` due to the uncertainty of what will happen to the tool.
 >
-> This is an adoption phase to see if there's a stomachable way to integrate
-> these here. Refer to the [ROBOT.md](ROBOT.md) file to read the ruleset the
-> robots should follow. The `AGENTS` file is a symlink to said file because I
-> refuse to legitimize marketing hype, and I absolutely hate big-tech asshatery
-> polluting the language.
+> This version still uses `deno` but with much less dependencies and leverages
+> the power of `org-mode` and `guile` to create my own SSG.
 >
-> Also, there's a "skill" to make the robot less messy. It's based on
-> [Ponytail](https://github.com/DietrichGebert/ponytail) and it's LARP(ed)
-> enough to pretend it works "kinda fine".
+> CloudFlare, fuck you ten thousand times.
 
 ## Features
 

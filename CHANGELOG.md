@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## v2.0.11-rain-dances
+
+- Recompute reading time at build for posts without `#+reading_words` /
+  `#+reading_minutes`, counting the rendered article at 275 words per minute;
+  migrated posts keep their frozen values
+- Re-export only changed Org files in the dev loop. `maak build`, `maak publish`
+  and structural changes (new or removed sources, `site.el`) still force a full
+  export; unchanged `assets/static` files are not copied again
+- Serve the dev live-reload script as a licensed file and disable caching while
+  developing
+- Add the `urutau_mcp` Deno task and permissions
+- Let the new-article command seed an outline and abstract, and block whole-tree
+  git staging
+- Refresh the project notice for the v2 migration and the current Deno/Lume
+  situation
+
 ## v2.0.10-rain-dances
 
 - Highlight code with the Modus palettes: Modus Operandi in light mode and Modus

@@ -46,6 +46,6 @@ LABEL org.opencontainers.image.url=https://sl.urutau-ltd.org/urutau-ltd.org/
 LABEL org.opencontainers.image.source=https://sl.urutau-ltd.org/urutau-ltd.org/
 LABEL org.opencontainers.image.description="Main website container image"
 LABEL org.opencontainers.image.vendor="Urutaú Limited."
-LABEL org.opencontainers.image.version="v2.0.10-rain-dances"
+LABEL org.opencontainers.image.version="v2.0.11-rain-dances"
 
 CMD ["deno", "task", "serve"]
