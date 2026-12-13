@@ -117,11 +117,22 @@
   "Write the warmed-image builder into the cache."
   (run-ok? "mkdir" "-p" (cache-dir))
   (call-with-output-file warm-builder-path
-                         (lambda (port) (display (warm-builder-source) port)))
+                         (lambda (port)
+                           (set-port-encoding! port "UTF-8")
+                           (display (warm-builder-source) port)))
   warm-builder-path)
+
+(define (stale-warm-temp?)
+  "True when a previous warmed-image build was abandoned."
+  (and (file-exists? warm-temp-path)
+    (> (- (car (current-time))
+          (stat:mtime (stat warm-temp-path)))
+       120)))
 
 (define (start-warm-dump)
   "Build the warmed image in a detached child, once."
+  (when (stale-warm-temp?)
+    (delete-file warm-temp-path))
   (cond
     [(usable-dump? warm-dump-path) #t]
     [(file-exists? warm-temp-path)
@@ -136,8 +147,20 @@
             (primitive-exit 1))
           #f))]))
 
+(define (dump-loads? path)
+  "True when Emacs can load @var{path} as a dump file."
+  (run-ok? "emacs" "--batch" "--dump-file" path "--eval" "(progn)"))
+
 (define (ensure-dump)
-  "Make sure at least one Emacs dump exists."
+  "Make sure at least one usable Emacs dump exists."
+  (when (and (usable-dump? warm-dump-path)
+          (not (dump-loads? warm-dump-path)))
+    (warn "discarding unreadable warmed image")
+    (delete-file warm-dump-path))
+  (when (and (usable-dump? simple-dump-path)
+          (not (dump-loads? simple-dump-path)))
+    (warn "discarding unreadable preloaded image")
+    (delete-file simple-dump-path))
   (unless (or (usable-dump? warm-dump-path) (usable-dump? simple-dump-path))
     (build-simple-dump)))
 
@@ -156,17 +179,8 @@
       (list "emacs" "-Q" "--batch" "-l" "./site.el"))))
 
 (define (run-emacs env)
-  "Run Emacs with @var{env}, retrying without a dump when it fails."
-  (let loop ((attempt 0))
-    (let* ((dump (current-dump))
-           (args (append (list "env") env (emacs-command)))
-           (status (apply system* args)))
-      (if (and dump (not (status-ok? status)) (< attempt 2))
-        (begin
-          (warn "~a failed; deleting it and retrying" dump)
-          (delete-file dump)
-          (loop (+ attempt 1)))
-        status))))
+  "Run Emacs with @var{env}; a publish error is not a dump error."
+  (apply system* (append (list "env") env (emacs-command))))
 
 ;;; ---------------------------------------------------------------- publish
 
@@ -217,9 +231,9 @@
 (define inotify-init (c-func "inotify_init1" int (list int)))
 (define inotify-add (c-func "inotify_add_watch" int (list int '* unsigned-int)))
 (define read-fd (c-func "read" long (list int '* size_t)))
-(define free-ptr (c-func "free" void (list '*)))
 
 (define in-nonblock #x800)
+(define in-cloexec #x80000)
 (define in-close-write #x8)
 (define in-moved-from #x40)
 (define in-moved-to #x80)
@@ -231,17 +245,32 @@
 (define watch-mask (logior in-close-write in-moved-from in-moved-to
                            in-create in-delete in-delete-self in-move-self))
 
-(define inotify-fd (inotify-init in-nonblock))
+(define inotify-fd (inotify-init (logior in-nonblock in-cloexec)))
+(when (< inotify-fd 0) (error "inotify_init1 failed"))
 (define watches (make-hash-table))
 
 (define (add-watch path)
   "Watch @var{path} and remember its watch descriptor."
-  (let* ((path-pointer (string->pointer path))
+  (let* ((path-pointer (string->pointer path "UTF-8"))
          (wd (inotify-add inotify-fd path-pointer watch-mask)))
-    (free-ptr path-pointer)
     (if (>= wd 0)
       (begin (hash-set! watches wd path) wd)
       (begin (warn "cannot watch ~a" path) #f))))
+
+(define site-el-watch? #f)
+(define last-site-el-try 0)
+
+(define (watch-site-el)
+  "Watch site.el, remembering whether the watch is live."
+  (set! site-el-watch? (if (add-watch "site.el") #t #f)))
+
+(define (ensure-site-el-watch)
+  "Retry the site.el watch once a second after a rename or delete."
+  (unless site-el-watch?
+    (let ((now (car (current-time))))
+      (when (> (- now last-site-el-try) 1)
+        (set! last-site-el-try now)
+        (watch-site-el)))))
 
 (define (walk path)
   "Watch every directory below @var{path}."
@@ -293,8 +322,14 @@
     (let ((bytes-read
            (read-fd inotify-fd (bytevector->pointer event-buffer) 65536)))
       (if (<= bytes-read 0)
-        (reverse acc)
-        (loop (append (parse-events bytes-read) acc))))))
+        acc
+        (let ((events
+               (catch #t
+                      (lambda () (parse-events bytes-read))
+                      (lambda args
+                        (warn "ignoring malformed inotify event")
+                        '()))))
+          (loop (append acc events)))))))
 
 ;;; -------------------------------------------------------------- dispatch
 
@@ -310,6 +345,14 @@
     (not (zero? (logand mask (logior in-create in-delete
                                      in-moved-from in-moved-to))))))
 
+(define (ignored-path? path)
+  "True for editor backup and temporary files."
+  (or (string-suffix? "~" path)
+    (string-suffix? ".swp" path)
+    (string-suffix? ".tmp" path)
+    (string-contains path "/.#")
+    (string-contains path "/#")))
+
 (define (handle-events events)
   "Coalesce one event batch into a publish action."
   (let loop ((rest events) (full? #f) (orgs '()) (tools? #f) (assets? #f))
@@ -317,7 +360,7 @@
       (begin
         (when full?
           (publish-full #t)
-          (add-watch "site.el"))
+          (watch-site-el))
         (unless full?
           (cond
             [(pair? orgs) (publish-files orgs)]
@@ -326,20 +369,27 @@
       (let* ((event (car rest))
              (path (car event))
              (mask (cadr event)))
-        (when (and (not (zero? (logand mask in-isdir)))
-                (not (zero? (logand mask in-create))))
-          (walk path))
-        (cond
-          [(structural? path mask)
-           (loop (cdr rest) #t orgs tools? assets?)]
-          [(org-path? path)
-           (loop (cdr rest) full? (cons path orgs) tools? assets?)]
-          [(string-prefix? "tools/" path)
-           (loop (cdr rest) full? orgs #t assets?)]
-          [(string-prefix? "assets/" path)
-           (loop (cdr rest) full? orgs tools? #t)]
-          [else
-            (loop (cdr rest) full? orgs tools? assets?)])))))
+        (if (ignored-path? path)
+          (loop (cdr rest) full? orgs tools? assets?)
+          (begin
+            (when (and (not (zero? (logand mask in-isdir)))
+                    (not (zero? (logand mask (logior in-create in-moved-to)))))
+              (walk path))
+            (when (and (string=? path "site.el")
+                    (not (zero? (logand mask (logior in-delete-self
+                                                     in-move-self)))))
+              (set! site-el-watch? #f))
+            (cond
+              [(structural? path mask)
+               (loop (cdr rest) #t orgs tools? assets?)]
+              [(org-path? path)
+               (loop (cdr rest) full? (cons path orgs) tools? assets?)]
+              [(string-prefix? "tools/" path)
+               (loop (cdr rest) full? orgs #t assets?)]
+              [(string-prefix? "assets/" path)
+               (loop (cdr rest) full? orgs tools? #t)]
+              [else
+                (loop (cdr rest) full? orgs tools? assets?)])))))))
 
 ;;; ----------------------------------------------------------------- serve
 
@@ -347,10 +397,20 @@
 (define stop? #f)
 
 (define (stop-server)
-  "Terminate the Deno server child, if any."
+  "Terminate and reap the Deno server child, if any."
   (when server-pid
     (catch #t (lambda () (kill server-pid SIGTERM)) (lambda args #f))
+    (catch #t (lambda () (waitpid server-pid)) (lambda args #f))
     (set! server-pid #f)))
+
+(define (check-server)
+  "Reap a server child that exited on its own."
+  (when server-pid
+    (let ((result (catch #t (lambda () (waitpid server-pid WNOHANG))
+                         (lambda args #f))))
+      (when (and (pair? result) (not (zero? (car result))))
+        (warn "server exited")
+        (set! server-pid #f)))))
 
 (define (on-signal _signal)
   "Record a termination request; the main loop cleans up."
@@ -389,21 +449,31 @@
 (walk "content")
 (walk "tools")
 (walk "assets")
-(add-watch "site.el")
+(watch-site-el)
 (log "watching content/, tools/, assets/, site.el")
 (when serve?
-  (log "serving public/ on http://127.0.0.1:8000/")
+  (log "serving public/ on http://127.0.0.1:~a/"
+       (or (getenv "URUTAU_PORT") "8000"))
   (start-server))
 
-(let loop ()
-  (when stop?
-    (stop-server)
-    (primitive-exit 0))
-  (let ((events (read-events)))
-    (if (null? events)
-      (begin (usleep 50000) (loop))
-      (begin
-        (usleep 80000)
-        (handle-events (append events (read-events)))
-        (loop)))))
+(define (run-loop)
+  "Process events until a signal asks the loop to stop."
+  (let loop ()
+    (when stop?
+      (stop-server)
+      (primitive-exit 0))
+    (check-server)
+    (ensure-site-el-watch)
+    (let ((events (read-events)))
+      (if (null? events)
+        (begin (usleep 50000) (loop))
+        (begin
+          (usleep 80000)
+          (handle-events (append events (read-events)))
+          (loop))))))
+
+(dynamic-wind
+  (lambda () #t)
+  run-loop
+  stop-server)
 ;;; dev.scm ends here.
