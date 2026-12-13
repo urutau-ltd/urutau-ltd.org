@@ -95,10 +95,12 @@
 (define (publish)
   "Publish the Org sources including drafts, for local preview."
   (log-step "PUBLISHING ORG SOURCES WITH DRAFTS")
-  ($ '("env" "URUTAU_DRAFTS=include" "deno" "task" "publish")))
+  ($ '("env" "URUTAU_DRAFTS=include" "URUTAU_FORCE=1"
+       "deno" "task" "publish")))
 
 (define (watch)
   "Republish on every Org change, drafts included."
+  (publish)
   (log-step "WATCHING content/ AND site.el")
   ($ '("watchexec" "-e" "org,el" "-w" "content" "-w" "site.el"
        "--" "env" "URUTAU_DRAFTS=include" "deno" "task" "publish")))
@@ -141,7 +143,7 @@
   "Clean, publish the Org sources without drafts and build the client assets."
   (clean)
   (log-step "PUBLISHING ORG SOURCES")
-  ($ '("deno" "task" "publish"))
+  ($ '("env" "URUTAU_FORCE=1" "deno" "task" "publish"))
   (log-step "BUILDING CLIENT ASSETS")
   ($ '("deno" "task" "build"))
   (log-step "WRITING THE LIBREJS TABLE")

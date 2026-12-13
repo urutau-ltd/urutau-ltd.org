@@ -47,6 +47,26 @@ const posts: Doc[] = all.filter(isPost).sort(byDateDesc);
 /** Every post fits on one page; the live archive prints this line anyway. */
 const PAGINATION: string = `<p>Mostrando la página 1 de 1.</p>`;
 
+/**
+ * v1's Lume `readingInfo` counted word-like segments of the Markdown source at
+ * 275 words per minute. v2 has no Markdown source, so count the rendered
+ * article instead. The title heading is excluded because v1 kept the title in
+ * front matter and never counted it.
+ */
+const readingSegmenter = new Intl.Segmenter("es", { granularity: "word" });
+
+const countReadingWords = (html: string): number => {
+    const text = html
+        .replace(/<h1[^>]*class="title"[^>]*>[\s\S]*?<\/h1>/, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&[#a-z0-9]+;/gi, " ");
+    let words = 0;
+    for (const segment of readingSegmenter.segment(text)) {
+        if (segment.isWordLike) words++;
+    }
+    return words;
+};
+
 /** Inline outline where the Markdown source had `[[toc]]`. */
 const injectToc = (html: string): string => {
     if (!html.includes("<!--TOC-->")) return html;
@@ -242,9 +262,11 @@ for (const d of posts) {
                 '<pre><code class="language-text">$1</code></pre>',
             ),
     ));
-    // v1's readingInfo numbers, frozen at conversion time (see content/).
-    const words = d.readingWords;
-    const minutes = d.readingMinutes || Math.max(1, Math.ceil(words / 275));
+    // v1 counted the source at build time. Migrated posts keep their frozen
+    // values; new posts are counted from the rendered article.
+    const words = d.readingWords || countReadingWords(raw);
+    const minutes = d.readingMinutes ||
+        Math.max(1, Math.ceil(words / 275));
     const tags = d.tags.map((t) =>
         `<chip class="info"><a href="/tags/${slug(t)}/">${t}</a></chip>`
     ).join("");

@@ -41,7 +41,40 @@
          :section-numbers nil
          :with-toc nil
          :html-head "")))
-(org-publish-all t)
+;; Dev republishes only changed Org files; a clean build, a forced preview, a
+;; site.el edit or a new/deleted source still exports every page.  The home page
+;; is written by tools/publish.ts after Emacs, so it doubles as the build stamp.
+(defun site--org-files ()
+    "Every Org source in the project, sorted, to notice additions/removals."
+    (sort (mapcar #'expand-file-name
+                  (directory-files-recursively "content" "\\.org\\'"))
+          #'string<))
+
+(defun site--org-stamp ()
+    (expand-file-name "urutau-org-files" org-publish-timestamp-directory))
+
+(defun site--org-files-changed-p ()
+    (let* ((stamp (site--org-stamp))
+           (old (and (file-exists-p stamp)
+                     (with-temp-buffer
+                       (insert-file-contents stamp)
+                       (split-string (buffer-string) "\n" t))))
+           (new (site--org-files)))
+      (not (equal old new))))
+
+(defun site--write-org-stamp ()
+    (let ((stamp (site--org-stamp)))
+      (make-directory (file-name-directory stamp) t)
+      (with-temp-file stamp
+        (insert (mapconcat #'identity (site--org-files) "\n") "\n"))))
+
+(defun site--force-publish-p ()
+    (or (getenv "URUTAU_FORCE")
+        (site--org-files-changed-p)
+        (not (file-exists-p "public/index.html"))
+        (file-newer-than-file-p "site.el" "public/index.html")))
+(org-publish-all (site--force-publish-p))
+(site--write-org-stamp)
 ;; assets/static/ is the only committed asset tree; Emacs copies it into public/.
 (defun site--copy-tree (from to)
     "Copy every file under FROM into TO, keeping relative paths."
@@ -49,7 +82,9 @@
         (let* ((dst (expand-file-name (file-relative-name src from) to)))
             (unless (file-exists-p (file-name-directory dst))
                 (make-directory (file-name-directory dst) t))
-            (copy-file src dst t))))
+            (unless (and (file-exists-p dst)
+                         (not (file-newer-than-file-p src dst)))
+                (copy-file src dst t)))))
 
 (site--copy-tree "assets/static" "public")
 ;;; The old PWA layout flattened assets/static/pwa into the site root, which
