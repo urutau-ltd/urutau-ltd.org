@@ -13,6 +13,14 @@
   already on disk
 - Fix the v2.0.11 incremental publisher crash when a flat intermediate had
   already moved to its directory URL
+- Refuse `#+INCLUDE`/`#+SETUPFILE` in content, disable babel evaluation during
+  export, and check remote includes in `nyc doctor`
+- Bind the dev server to `127.0.0.1` by default; the container sets
+  `URUTAU_HOST=0.0.0.0`
+- Skip symlinks when copying `assets/static` and quote the `maak env` PATH
+  safely
+- Harden the inotify loop: event bounds, non-UTF-8 names, `site.el` watch
+  recovery, server reaping, `IN_CLOEXEC` and `IN_DONT_FOLLOW`
 
 ## v2.0.11-rain-dances
 

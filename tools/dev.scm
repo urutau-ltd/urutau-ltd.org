@@ -43,10 +43,14 @@
 
 ;;; --------------------------------------------------------------- Emacs dump
 
+(define (home-dir)
+  "Return HOME or fail with a clear message."
+  (or (getenv "HOME") (error "HOME is not set")))
+
 (define (cache-dir)
   "Return the directory that holds the generated Emacs dumps."
   (string-append (or (getenv "XDG_CACHE_HOME")
-                   (string-append (getenv "HOME") "/.cache"))
+                   (string-append (home-dir) "/.cache"))
                  "/urutau"))
 
 (define simple-dump-path (string-append (cache-dir) "/site.pdump"))
@@ -80,7 +84,7 @@
          (ts-dir (string-append warm-dir "/ts/"))
          (pub-dir (string-append warm-dir "/pub/"))
          (dummy (string-append warm-dir "/dummy.org"))
-         (default-ts (string-append (getenv "HOME") "/.org-timestamps/")))
+         (default-ts (string-append (home-dir) "/.org-timestamps/")))
     (format #f
             ";;; -*- lexical-binding: t -*-
 (progn
@@ -145,7 +149,7 @@
           (begin
             (execlp "emacs" "emacs" "-Q" "--batch" "-l" warm-builder-path)
             (primitive-exit 1))
-          #f))]))
+          (set! builder-pid pid)))]))
 
 (define (dump-loads? path)
   "True when Emacs can load @var{path} as a dump file."
@@ -206,11 +210,11 @@
       [(null? unique) #t]
       [(> (length unique) 5) (publish-full #t)]
       [else
-        (log "publish ~a" (string-join unique " "))
+        (log "publish ~s" unique)
         (let ((status
                (run-emacs
                 (list (string-append "URUTAU_FILES="
-                                     (string-join unique ":"))
+                                     (string-join unique "\n"))
                       "URUTAU_DRAFTS=include"
                       "URUTAU_SKIP_ASSETS=1"))))
           (and (status-ok? status) (post-process #t)))])))
@@ -219,7 +223,7 @@
   "Rebuild Vite and LibreJS, then copy the static assets."
   (log "rebuilding client assets")
   (when (run-ok? "deno" "task" "build") (run-ok? "deno" "task" "labels"))
-  (run-emacs (list "URUTAU_DRAFTS=include")))
+  (status-ok? (run-emacs (list "URUTAU_DRAFTS=include"))))
 
 ;;; --------------------------------------------------------------- inotify
 
@@ -239,11 +243,15 @@
 (define in-moved-to #x80)
 (define in-create #x100)
 (define in-delete #x200)
+(define in-ignored #x8000)
+(define in-q-overflow #x4000)
+(define in-dont-follow #x02000000)
 (define in-delete-self #x400)
 (define in-move-self #x800)
 (define in-isdir #x40000000)
 (define watch-mask (logior in-close-write in-moved-from in-moved-to
-                           in-create in-delete in-delete-self in-move-self))
+                           in-create in-delete in-delete-self in-move-self
+                           in-dont-follow))
 
 (define inotify-fd (inotify-init (logior in-nonblock in-cloexec)))
 (when (< inotify-fd 0) (error "inotify_init1 failed"))
@@ -255,7 +263,7 @@
          (wd (inotify-add inotify-fd path-pointer watch-mask)))
     (if (>= wd 0)
       (begin (hash-set! watches wd path) wd)
-      (begin (warn "cannot watch ~a" path) #f))))
+      (begin (warn "cannot watch ~s" path) #f))))
 
 (define site-el-watch? #f)
 (define last-site-el-try 0)
@@ -291,30 +299,47 @@
 (define event-buffer (make-bytevector 65536 0))
 
 (define (read-name bv start len)
-  "Decode the NUL-terminated name of one inotify event."
-  (let loop ((i 0) (acc '()))
-    (if (or (>= i len) (zero? (bytevector-u8-ref bv (+ start i))))
-      (utf8->string (u8-list->bytevector (reverse acc)))
-      (loop (+ i 1) (cons (bytevector-u8-ref bv (+ start i)) acc)))))
+  "Decode the NUL-terminated name of one inotify event.
+Invalid UTF-8 becomes a placeholder so the rest of the batch survives."
+  (let* ((end (let loop ((i 0))
+                (if (or (>= i len) (zero? (bytevector-u8-ref bv (+ start i))))
+                  i
+                  (loop (+ i 1)))))
+         (raw (make-bytevector end 0)))
+    (let loop ((i 0))
+      (when (< i end)
+        (bytevector-u8-set! raw i (bytevector-u8-ref bv (+ start i)))
+        (loop (+ i 1))))
+    (catch #t
+           (lambda () (utf8->string raw))
+           (lambda args "<non-utf8>"))))
 
 (define (parse-events bytes-read)
   "Turn @var{bytes-read} bytes of event-buffer into (path mask) pairs."
   (let loop ((off 0) (acc '()))
     (if (>= off bytes-read)
       (reverse acc)
-      (let* ((wd (bytevector-u32-ref event-buffer off (native-endianness)))
-             (mask (bytevector-u32-ref event-buffer (+ off 4)
-                                       (native-endianness)))
-             (len (bytevector-u32-ref event-buffer (+ off 12)
-                                      (native-endianness)))
-             (name (if (> len 0)
-                     (read-name event-buffer (+ off 16) len)
-                     ""))
-             (base (hash-ref watches wd ""))
-             (path (if (string-null? name)
-                     base
-                     (string-append base "/" name))))
-        (loop (+ off 16 len) (cons (list path mask) acc))))))
+      (if (> (+ off 16) bytes-read)
+        (begin (warn "truncated inotify event") (reverse acc))
+        (let* ((wd (bytevector-u32-ref event-buffer off (native-endianness)))
+               (mask (bytevector-u32-ref event-buffer (+ off 4)
+                                         (native-endianness)))
+               (len (bytevector-u32-ref event-buffer (+ off 12)
+                                        (native-endianness))))
+          (if (> (+ off 16 len) bytes-read)
+            (begin (warn "truncated inotify event") (reverse acc))
+            (let* ((name (if (> len 0)
+                           (read-name event-buffer (+ off 16) len)
+                           ""))
+                   (base (hash-ref watches wd ""))
+                   (path (if (string-null? name)
+                           base
+                           (string-append base "/" name))))
+              (unless (zero? (logand mask in-ignored))
+                (hash-remove! watches wd))
+              (unless (zero? (logand mask in-q-overflow))
+                (warn "inotify queue overflow"))
+              (loop (+ off 16 len) (cons (list path mask) acc)))))))))
 
 (define (read-events)
   "Drain every pending inotify event."
@@ -359,13 +384,16 @@
     (if (null? rest)
       (begin
         (when full?
-          (publish-full #t)
+          (unless (publish-full #t) (warn "full export failed"))
           (watch-site-el))
         (unless full?
           (cond
-            [(pair? orgs) (publish-files orgs)]
-            [tools? (post-process #t)]))
-        (when assets? (rebuild-assets)))
+            [(pair? orgs)
+             (unless (publish-files orgs) (warn "publish of changed files failed"))]
+            [tools?
+              (unless (post-process #t) (warn "post-process failed"))]))
+        (when assets?
+          (unless (rebuild-assets) (warn "asset rebuild failed"))))
       (let* ((event (car rest))
              (path (car event))
              (mask (cadr event)))
@@ -394,23 +422,38 @@
 ;;; ----------------------------------------------------------------- serve
 
 (define server-pid #f)
+(define builder-pid #f)
 (define stop? #f)
 
 (define (stop-server)
   "Terminate and reap the Deno server child, if any."
   (when server-pid
-    (catch #t (lambda () (kill server-pid SIGTERM)) (lambda args #f))
-    (catch #t (lambda () (waitpid server-pid)) (lambda args #f))
-    (set! server-pid #f)))
+    (let ((pid server-pid))
+      (catch #t (lambda () (kill pid SIGTERM)) (lambda args #f))
+      (let loop ((i 0))
+        (let ((result (catch #t (lambda () (waitpid pid WNOHANG))
+                             (lambda args (cons 0 0)))))
+          (cond
+            [(not (and (pair? result) (zero? (car result)))) #t]
+            [(< i 30) (usleep 100000) (loop (+ i 1))]
+            [else
+              (catch #t (lambda () (kill pid SIGKILL)) (lambda args #f))
+              (catch #t (lambda () (waitpid pid)) (lambda args #f))])))
+      (set! server-pid #f))))
 
 (define (check-server)
-  "Reap a server child that exited on its own."
+  "Reap server or warm-builder children that exited on their own."
   (when server-pid
     (let ((result (catch #t (lambda () (waitpid server-pid WNOHANG))
                          (lambda args #f))))
       (when (and (pair? result) (not (zero? (car result))))
         (warn "server exited")
-        (set! server-pid #f)))))
+        (set! server-pid #f))))
+  (when builder-pid
+    (let ((result (catch #t (lambda () (waitpid builder-pid WNOHANG))
+                         (lambda args #f))))
+      (when (and (pair? result) (not (zero? (car result))))
+        (set! builder-pid #f)))))
 
 (define (on-signal _signal)
   "Record a termination request; the main loop cleans up."
@@ -452,7 +495,8 @@
 (watch-site-el)
 (log "watching content/, tools/, assets/, site.el")
 (when serve?
-  (log "serving public/ on http://127.0.0.1:~a/"
+  (log "serving public/ on http://~a:~a/"
+       (or (getenv "URUTAU_HOST") "127.0.0.1")
        (or (getenv "URUTAU_PORT") "8000"))
   (start-server))
 

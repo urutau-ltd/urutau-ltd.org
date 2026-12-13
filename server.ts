@@ -1,5 +1,6 @@
 const ROOT: string = `${import.meta.dirname}/public`;
 const PORT: number = Number(Deno.env.get("URUTAU_PORT") ?? "8000");
+const HOST: string = Deno.env.get("URUTAU_HOST") ?? "127.0.0.1";
 const TYPES: Record<string, string> = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css",
@@ -17,6 +18,7 @@ const TYPES: Record<string, string> = {
 };
 const resolve = (p: string): string | undefined => {
     const clean: string = p.replace(/^\/+|\/+$/g, "");
+    if (clean.split("/").includes("..")) return undefined;
     for (
         const candidate of [
             `${ROOT}/${clean}`,
@@ -88,7 +90,7 @@ const withReload = (body: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> => {
     return ENCODER.encode(text.replace("</body>", `${RELOAD_SCRIPT}</body>`));
 };
 
-Deno.serve({ port: PORT }, (req: Request): Response => {
+Deno.serve({ port: PORT, hostname: HOST }, (req: Request): Response => {
     const { pathname } = new URL(req.url);
     if (DEV && pathname === RELOAD_PATH) {
         return new Response(reloadStream(), {

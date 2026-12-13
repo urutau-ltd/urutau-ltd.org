@@ -238,6 +238,13 @@
                             (format #f "Possible public e-mail address: <~a>."
                                     address)))))
          '())
+     (if (regexp-exec (make-regexp
+                       "^[ \t]*#\\+(INCLUDE|SETUPFILE):"
+                       (logior regexp/icase regexp/newline))
+                      text)
+         (list (issue "error" "remote_include" path
+                      "Refusing #+INCLUDE/#+SETUPFILE in site content."))
+         '())
      '())))
 
 (define (check-file path) (check-text path (read-file path)))

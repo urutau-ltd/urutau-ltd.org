@@ -27,6 +27,7 @@ FROM docker.io/denoland/deno:alpine-2.9.8
 WORKDIR /srv
 
 ENV URUTAU_PORT=8000
+ENV URUTAU_HOST=0.0.0.0
 
 COPY --from=builder /srv/public ./public
 COPY --from=builder /srv/server.ts .
@@ -37,7 +38,7 @@ RUN chown -R deno:deno /srv
 USER deno
 
 ENV TERM=xterm-256color
-ENV DENO_NO_UPDATE_CHECK=disable
+ENV DENO_NO_UPDATE_CHECK=1
 
 LABEL org.opencontainers.image.authors="Urutaú Limited"
 LABEL org.opencontainers.image.title="urutau-ltd.org"

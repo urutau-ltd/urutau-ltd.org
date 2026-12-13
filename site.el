@@ -8,6 +8,18 @@
 ;;
 ;;; Code:
 (require 'ox-publish)
+;; Content reaches a deploy runner: never inline local files or evaluate babel
+;; blocks during export.
+(setq org-export-babel-evaluate nil
+      org-confirm-babel-evaluate t)
+(defun site--reject-remote-includes (&rest _args)
+    "Refuse #+INCLUDE and #+SETUPFILE in site content."
+    (save-excursion
+        (goto-char (point-min))
+        (when (re-search-forward "^[ \t]*#\\+\\(?:INCLUDE\\|SETUPFILE\\):" nil t)
+            (error "Refusing to export %s: %s"
+                   (buffer-file-name) (match-string 0)))))
+(add-hook 'org-export-before-processing-hook #'site--reject-remote-includes)
 ;; All page chrome (sidebar, footer, <main>) is injected by tools/publish.ts,
 ;; so Emacs emits content only and the markup exists in exactly one place.
 (setq org-html-doctype "html5"
@@ -69,24 +81,47 @@
         (insert (mapconcat #'identity (site--org-files) "\n") "\n"))))
 
 (defun site--force-publish-p ()
-    (or (getenv "URUTAU_FORCE")
+    (or (site--force?)
         (site--org-files-changed-p)
         (not (file-exists-p "public/index.html"))
         (file-newer-than-file-p "site.el" "public/index.html")))
+
+(defun site--force? ()
+    "True when URUTAU_FORCE asks for a full export."
+    (let ((value (getenv "URUTAU_FORCE")))
+        (and value (not (member value '("" "0" "false"))))))
+
+(defun site--content-file (file)
+    "Return FILE under content/, refusing paths outside it."
+    (let ((full (expand-file-name file))
+          (root (expand-file-name "content")))
+        (unless (file-in-directory-p full root)
+            (error "Refusing to publish outside content/: %s" file))
+        full))
+
+(defun site--check-sources ()
+    "Refuse #+INCLUDE and #+SETUPFILE anywhere under content/."
+    (dolist (file (site--org-files))
+        (with-temp-buffer
+            (insert-file-contents file)
+            (goto-char (point-min))
+            (when (re-search-forward "^[ \t]*#\\+\\(?:INCLUDE\\|SETUPFILE\\):" nil t)
+                (error "Refusing to export %s: %s" file (match-string 0))))))
 
 ;; A dev watcher can ask for one file; everything else keeps the
 ;; incremental/forced project-wide path.
 (let ((file (getenv "URUTAU_FILE"))
       (files (getenv "URUTAU_FILES")))
+  (site--check-sources)
   (cond
    ((and files (> (length files) 0))
     (let ((org-publish-use-timestamps-flag nil))
-      (dolist (f (split-string files ":" t))
-        (org-publish-file (expand-file-name f)
+      (dolist (f (split-string files "\n" t))
+        (org-publish-file (site--content-file f)
                           (assoc "site" org-publish-project-alist)))))
    ((and file (> (length file) 0))
     (let ((org-publish-use-timestamps-flag nil))
-      (org-publish-file (expand-file-name file)
+      (org-publish-file (site--content-file file)
                         (assoc "site" org-publish-project-alist))))
    (t
     (org-publish-all (site--force-publish-p))
@@ -95,12 +130,13 @@
 (defun site--copy-tree (from to)
     "Copy every file under FROM into TO, keeping relative paths."
     (dolist (src (directory-files-recursively from "."))
-        (let* ((dst (expand-file-name (file-relative-name src from) to)))
-            (unless (file-exists-p (file-name-directory dst))
-                (make-directory (file-name-directory dst) t))
-            (unless (and (file-exists-p dst)
-                         (not (file-newer-than-file-p src dst)))
-                (copy-file src dst t)))))
+        (unless (file-symlink-p src)
+            (let* ((dst (expand-file-name (file-relative-name src from) to)))
+                (unless (file-exists-p (file-name-directory dst))
+                    (make-directory (file-name-directory dst) t))
+                (unless (and (file-exists-p dst)
+                             (not (file-newer-than-file-p src dst)))
+                    (copy-file src dst t))))))
 
 (unless (getenv "URUTAU_SKIP_ASSETS")
   (site--copy-tree "assets/static" "public")

@@ -62,8 +62,11 @@
 (define %image-tag
   "sl.urutau-ltd.org/urutau-ltd/urutau-ltd:latest")
 
+(define %home
+  (or (getenv "HOME") (error "HOME is not set")))
+
 (define %deno-dir
-  (string-append (getenv "HOME") "/.deno/bin"))
+  (string-append %home "/.deno/bin"))
 
 ;;; Every TypeScript entry point deno check must see.
 (define %deno-sources
@@ -84,13 +87,22 @@
   "Show this task list."
   (list-tasks))
 
+(define (shell-quote str)
+  "Quote @var{str} for a POSIX shell, single quotes included."
+  (let loop ((chars (string->list str)) (out (list "'")))
+    (if (null? chars)
+      (apply string-append (reverse (cons "'" out)))
+      (if (char=? (car chars) #\')
+        (loop (cdr chars) (cons "'\\''" out))
+        (loop (cdr chars) (cons (string (car chars)) out))))))
+
 (define (env)
   "Enter the Guix development shell for this channel."
   ($ (list "guix" "shell" "--emulate-fhs" "--container" "--network"
            "--nesting" (string-append "--expose=" %deno-dir)
            "-m" "manifest.scm" "--" "bash" "-c"
-           (string-append "'export PATH=" %deno-dir ":$PATH && "
-                          "export TERM=xterm-256color && exec bash'"))))
+           (string-append "export PATH=" (shell-quote %deno-dir) ":$PATH; "
+                          "export TERM=xterm-256color; exec bash"))))
 
 (define (publish)
   "Publish the Org sources including drafts, for local preview."

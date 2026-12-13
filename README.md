@@ -91,7 +91,7 @@ $EDITOR content/blog/articles/essays/title.org
 The post starts as `#+draft: true`. One terminal is enough:
 
 ```sh
-maak dev          # publishes with drafts, watches with inotify, serves :8000
+maak dev          # publishes with drafts, watches with inotify, serves 127.0.0.1:8000
 ```
 
 Save any `.org` file under `content/`; the Guile/inotify orchestrator
@@ -107,6 +107,9 @@ disables caching; the generated tree in `public/` is untouched.
 `~/.cache/urutau/site-warm.pdump` (about 40s). Edits use the small dump until
 the warmed image is ready, then switch to it. Delete those files to force a
 rebuild. New directories under `content/` are watched automatically.
+
+Content must not use `#+INCLUDE` or `#+SETUPFILE`; the publisher refuses them,
+babel evaluation is disabled, and `nyc doctor` rejects them.
 
 If you prefer separate processes:
 

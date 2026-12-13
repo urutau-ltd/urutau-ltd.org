@@ -40,7 +40,7 @@
         "serve": {
             "read": ["public"],
             "net": ["127.0.0.1:8000", "0.0.0.0:8000"],
-            "env": ["URUTAU_PORT", "URUTAU_DEV"]
+            "env": ["URUTAU_PORT", "URUTAU_HOST", "URUTAU_DEV"]
         },
         "harvest_debt": {
             "read": ["."]
