@@ -30,7 +30,6 @@ import {
     promoteHeadings,
     publicRoot,
     publishedPath,
-    readPublic,
     shortDate,
     SITE,
     slug,
@@ -113,7 +112,17 @@ for (const d of all) {
     if (file.startsWith("blog/articles/")) continue;
     // Wiki pages get their own two-column layout below.
     if (/^wiki\/[^/]+\//.test(file)) continue;
-    let html = fixLinks(readPublic(file));
+    // Emacs skips unchanged sources, but the previous run already moved the
+    // flat intermediate to its directory URL.  In that case the generated page
+    // is current and there is nothing to re-wrap.
+    const flat = tryReadPublic(file);
+    if (flat === undefined) {
+        const rel = file.replace(/\.html$/, "");
+        const dir = rel.endsWith("/index") ? undefined : `${rel}/index.html`;
+        if (dir && tryReadPublic(dir) !== undefined) continue;
+        throw new Error(`publish: missing ${file}`);
+    }
+    let html = fixLinks(flat);
     // Lume suppresses the title heading when the page has its own sections, and
     // promotes the first section to h1. Posts keep the title as their h1.
     if (!isPost(d) && html.includes("<h2")) {
