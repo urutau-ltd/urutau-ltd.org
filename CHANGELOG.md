@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## v2.1.3-rain-dances
+
+- Replace the Modus Operandi/Vivendi code theme with a highlight.js port of
+  missing.css's `missing-prism.css` variables; add an `iptables` grammar and use
+  it for `bash` blocks whose first command is `iptables`
+- Validate the published tree in Guile (`tools/validate.scm`), using only
+  `ice-9` and SRFI modules; drop `tools/validate.ts`
+- Build `search.json` in Guile (`tools/search.scm`) with byte-identical output
+  on a clean tree; drop `tools/search.ts`
+- Generate `sitemap.xml` without SXML, so every Guile script uses only `ice-9`,
+  SRFI and the local `nyc` module
+- Match Deno's filesystem order when validating pages
+
 ## v2.1.2-rain-dances
 
 - Restore dynamic Open Graph cards: Satori + resvg render each post's title,
