@@ -70,17 +70,55 @@ export const orgCodeBlocks = (html: string): string =>
  * already-highlighted block carries `hljs` in the class and is left untouched,
  * which keeps the function idempotent.
  */
+/**
+ * iptables has no grammar in highlight.js. The tutorial's blocks are either
+ * `iptables-save` rules or shell invocations; this small grammar colours the
+ * options, chains, targets and states without pulling another dependency.
+ */
+hljs.registerLanguage("iptables", () => ({
+    name: "iptables",
+    aliases: ["ip6tables"],
+    keywords: {
+        keyword: "iptables ip6tables iptables-save iptables-restore",
+        built_in: "ACCEPT DROP REJECT RETURN LOG MASQUERADE SNAT DNAT",
+    },
+    contains: [
+        hljs.COMMENT("#", "$"),
+        { className: "meta", begin: /^\s*[:*][A-Za-z]+/ },
+        { className: "attr", begin: /--?[A-Za-z][\w-]*/ },
+        { className: "number", begin: /\b\d+\b/ },
+        { className: "string", begin: /"/, end: /"/ },
+        {
+            className: "type",
+            begin:
+                /\b(INPUT|OUTPUT|FORWARD|PREROUTING|POSTROUTING|ESTABLISHED|RELATED|NEW|INVALID|tcp|udp|icmp)\b/,
+        },
+    ],
+}));
+
 const BLOCK =
     /<pre><code class="language-([^"\s]+)">([\s\S]*?)<\/code><\/pre>/g;
+
+/** A bash block whose first command is iptables reads better with that grammar. */
+const iptablesBlock = (source: string): boolean => {
+    const first =
+        source.split("\n").find((line) =>
+            line.trim() !== "" && !line.trim().startsWith("#")
+        ) ?? "";
+    return /^\s*(sudo\s+)?(ip6?tables|iptables-(save|restore))\b/.test(first);
+};
 
 export const highlightHtml = (html: string): string =>
     html.replace(
         BLOCK,
         (_block: string, language: string, code: string): string => {
             const source = decodeEntities(code);
-            const value = hljs.getLanguage(language)
+            const grammar = language === "bash" && iptablesBlock(source)
+                ? "iptables"
+                : language;
+            const value = hljs.getLanguage(grammar)
                 ? hljs.highlight(source, {
-                    language,
+                    language: grammar,
                     ignoreIllegals: true,
                 }).value
                 : hljs.highlightAuto(source).value;

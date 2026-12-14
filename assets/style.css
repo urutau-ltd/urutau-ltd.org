@@ -216,7 +216,10 @@ main,
 }
 
 /*
- * highlight.js theme, copied from the v1 urutau.css so token colours match.
+ * highlight.js port of missing.css's `missing-prism.css` (v1.3.0).
+ * Prism token names are translated to the classes highlight.js emits; the
+ * colours are missing.css's semantic variables, so code blocks follow the same
+ * light/dark palette and the footer toggle as the rest of the page.
  */
 pre code.hljs {
     display: block;
@@ -227,83 +230,74 @@ code.hljs {
     padding: 3px 5px;
 }
 
-/*
- * highlight.js theme: Modus Operandi (light) / Modus Vivendi (dark), the
- * Protesilaos palettes.  light-dark() makes the pair follow color-scheme,
- * including the footer theme toggle, not only the OS setting.
- */
-pre code.hljs {
-    display: block;
-    overflow-x: auto;
-    padding: 1em;
-}
-code.hljs {
-    padding: 3px 5px;
-}
-
-.hljs {
-    color: light-dark(#000000, #ffffff);
-    background: light-dark(#f2f2f2, #1e1e1e);
+/* comment, prolog, doctype, cdata, punctuation */
+.hljs-comment,
+.hljs-quote,
+.hljs-doctag,
+.hljs-meta,
+.hljs-punctuation {
+    color: var(--graphical-fg);
 }
 .hljs-comment,
 .hljs-quote {
-    color: light-dark(#595959, #989898);
     font-style: italic;
 }
-.hljs-doctag,
-.hljs-formula,
-.hljs-keyword {
-    color: light-dark(#531ab6, #b6a0ff);
-}
-.hljs-deletion,
-.hljs-name,
-.hljs-section,
-.hljs-selector-tag,
-.hljs-subst {
-    color: light-dark(#a0132f, #ff7f86);
-}
-.hljs-literal {
-    color: light-dark(#0000b0, #00bcff);
-}
-.hljs-addition {
-    color: light-dark(#00663f, #00c06f);
-}
+
+/* property, tag, boolean, number, constant, symbol, deleted */
 .hljs-attribute,
-.hljs-meta .hljs-string {
-    color: light-dark(#005e8b, #00d3d0);
-}
-.hljs-regexp {
-    color: light-dark(#7c318f, #caa6df);
-}
-.hljs-string {
-    color: light-dark(#3548cf, #79a8ff);
-}
-.hljs-attr,
-.hljs-selector-attr,
-.hljs-selector-class,
-.hljs-selector-pseudo,
-.hljs-template-variable,
-.hljs-type,
-.hljs-variable {
-    color: light-dark(#005f5f, #6ae4b9);
-}
-.hljs-number {
-    color: light-dark(#0000b0, #00bcff);
-}
-.hljs-bullet,
-.hljs-link,
-.hljs-meta,
-.hljs-selector-id,
+.hljs-property,
+.hljs-name,
+.hljs-literal,
+.hljs-number,
 .hljs-symbol,
-.hljs-title {
-    color: light-dark(#721045, #feacd0);
-}
-.hljs-built_in,
-.hljs-class .hljs-title,
-.hljs-title.class_ {
-    color: light-dark(#6f5500, #d0bc00);
+.hljs-deletion,
+.hljs-variable.constant_ {
+    color: var(--bad-fg);
 }
 
+/* selector, attr-name, string, char, builtin, inserted */
+.hljs-attr,
+.hljs-selector-tag,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo,
+.hljs-string,
+.hljs-char,
+.hljs-built_in,
+.hljs-addition {
+    color: var(--ok-fg);
+}
+
+/* operator, entity, url, regex, important, variable */
+.hljs-operator,
+.hljs-regexp,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params,
+.hljs-link {
+    color: var(--warn-fg);
+}
+
+/* atrule, attr-value, keyword, type */
+.hljs-keyword,
+.hljs-type,
+.hljs-template-tag,
+.hljs-meta .hljs-keyword {
+    color: var(--info-fg);
+}
+
+/* function */
+.hljs-title.function_,
+.hljs-function .hljs-title {
+    color: var(--bad-fg);
+    font-style: italic;
+}
+
+.hljs-important {
+    color: var(--warn-fg);
+    font-weight: 700;
+}
 .hljs-emphasis {
     font-style: italic;
 }
