@@ -291,26 +291,8 @@ for (const d of posts) {
     writePublic(`posts/${type}/${name}/index.html`, withMeta);
 }
 
-/** OG cards for the archive and every post URL, same mark, no text. */
-const ogExists = (rel: string): boolean => {
-    try {
-        return Deno.statSync(new URL(rel, publicRoot)).isFile;
-    } catch {
-        return false;
-    }
-};
-const ogTargets = [
-    "posts/index.png",
-    ...posts.flatMap((d) => {
-        const p = postPath(d);
-        return p ? [`posts/${p[0]}/${p[1]}/index.png`] : [];
-    }),
-];
-// The card is identical for every post. In dev, skip the render when all are
-// already on disk; production always regenerates so a mark change ships.
-if (!includeDrafts || ogTargets.some((rel) => !ogExists(rel))) {
-    await generateOg(posts);
-}
+/** OG cards for the archive and every post, with its own title and metadata. */
+await generateOg(posts);
 
 writePublic(
     "index.html",

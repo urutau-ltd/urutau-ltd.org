@@ -31,10 +31,11 @@ assets/static/                   Committed assets copied to public/ by site.el
 site.el                   Publisher: Org export config + static copy
 tools/                  Deno/TypeScript generation plus Guile tools
 │   site.ts               Doc model, chrome, nav, anchors, tables, metadata
-│   publish.ts            Generated pages, feeds, search, OG, LibreJS
+│   publish.ts            Generated pages, search index, OG, LibreJS
 │   search.ts             Full-text index
 │   highlight.ts          Build-time highlight.js
-│   og.ts                 PNG cards
+│   og.ts                 Renders OG cards (Satori + resvg)
+│   og-card.ts            OG card text and 1200x600 layout
 │   guile-post.scm        XML sitemap and feeds (Guile)
 │   validate.ts           Publish guard
 │   assets.ts             Vite API entry

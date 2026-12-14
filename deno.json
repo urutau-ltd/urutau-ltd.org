@@ -11,6 +11,9 @@
     },
     "imports": {
         "@urutau-ltd/vite-plugin-librejs": "jsr:@urutau-ltd/vite-plugin-librejs@^1.0.6",
+        "@resvg/resvg-js": "npm:@resvg/resvg-js@^2.6.2",
+        "satori": "npm:satori@^0.64.3",
+        "satori-html": "npm:satori-html@^0.3.2",
         "vite": "npm:vite@^8.4.2",
         "missing.css": "npm:missing.css@^1.3.0",
         "highlight.js": "npm:highlight.js@^11.11.1",
@@ -35,7 +38,9 @@
         "publish": {
             "read": ["."],
             "write": ["public"],
-            "env": ["URUTAU_DRAFTS"]
+            "env": ["URUTAU_DRAFTS", "NODE_ENV", "JEST_WORKER_ID"],
+            "sys": true,
+            "ffi": true
         },
         "serve": {
             "read": ["public"],
