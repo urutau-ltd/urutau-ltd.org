@@ -50,24 +50,24 @@
          (lambda _ #f)))
 
 (define (html-files)
-  "Every .html under PUBLIC, relative to it, sorted for stable messages."
+  "Every .html under PUBLIC, relative to it, in filesystem order like Deno."
   (define (walk dir rel acc)
-    (if (file-exists? dir)
-      (fold
-       (lambda (entry acc)
-         (cond
-           [(member entry '("." "..")) acc]
-           [(eq? (stat:type (stat (string-append dir "/" entry)))
-                 'directory)
-            (walk (string-append dir "/" entry)
-                  (string-append rel entry "/")
-                  acc)]
-           [(string-suffix? ".html" entry) (cons (string-append rel entry) acc)]
-           [else acc]))
-       acc
-       (scandir dir))
-      acc))
-  (sort (walk public "" '()) string<?))
+    (let ((port (opendir dir)))
+      (let loop ((acc acc))
+        (let ((entry (readdir port)))
+          (if (eof-object? entry)
+            (begin (closedir port) acc)
+            (if (member entry '("." ".."))
+              (loop acc)
+              (let ((path (string-append dir "/" entry))
+                    (relpath (string-append rel entry)))
+                (cond
+                  [(eq? (stat:type (stat path)) 'directory)
+                   (loop (walk path (string-append relpath "/") acc))]
+                  [(string-suffix? ".html" entry)
+                   (loop (cons relpath acc))]
+                  [else (loop acc)]))))))))
+  (reverse (walk public "" '())))
 
 (define files (html-files))
 
