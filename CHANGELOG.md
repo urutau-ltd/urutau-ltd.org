@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v2.1.2-rain-dances
+
+- Restore dynamic Open Graph cards: Satori + resvg render each post's title,
+  description, author, date and URL on its 1200x600 PNG; the first v2 port wrote
+  the same textless mark to all eleven paths
+- Cache per-post cards by source, template and font mtime, so the dev loop does
+  not re-render unchanged PNGs
+- Clip long titles and descriptions at two lines and truncate the footer URL
+  instead of letting them bleed past the canvas
+- Add the pure `tools/og-card.ts` layout and its invariant test; keep
+  `tools/og.ts` to the renderer and cache
+
 ## v2.1.1-rain-dances
 
 - Generate `sitemap.xml`, `posts.rss` and `posts.json` with Guile instead of
