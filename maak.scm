@@ -73,7 +73,7 @@
   '("tools/assets.ts" "tools/debt_harvester.ts" "tools/fonts.ts"
     "tools/highlight.ts" "tools/labels.ts" "tools/og.ts" "tools/og-card.ts"
     "tools/publish.ts"
-    "tools/search.ts" "tools/site.ts" "tools/urutau_mcp.ts"
+    "tools/site.ts" "tools/urutau_mcp.ts"
     "tools/lib/debt_harvester.ts"
     "tools/lib/librejs/mod.ts" "tools/lib/librejs/plugin.ts"
     "tools/lib/librejs/weblabels.ts" "tools/lib/librejs/licenses.ts"

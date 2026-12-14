@@ -37,6 +37,6 @@ deno test tools/tests/debt_harvester.test.ts
 
 ## What is not tested
 
-`tools/search.ts`, `tools/highlight.ts`, `tools/og.ts` and the publish pipeline
-have no committed tests; verify them with `maak build` plus a page check, or add
-a test file under `tools/tests/`.
+`tools/search.scm`, `tools/validate.scm`, `tools/highlight.ts`, `tools/og.ts`
+and the publish pipeline have no committed tests; verify them with `maak build`
+plus a page check, or add a test file under `tools/tests/`.

@@ -225,16 +225,16 @@
   (case-lambda
     [(value)
      (with-output-to-string
-      (lambda ()
-        (string-for-each
-         (lambda (c)
-           (display
-            (cond [(char=? c #\&) "&amp;"]
-                  [(char=? c #\<) "&lt;"]
-                  [(char=? c #\>) "&gt;"]
-                  [(char=? c #\") "&quot;"]
-                  [else c])))
-         value)))]))
+       (lambda ()
+         (string-for-each
+          (lambda (c)
+            (display
+             (cond [(char=? c #\&) "&amp;"]
+                   [(char=? c #\<) "&lt;"]
+                   [(char=? c #\>) "&gt;"]
+                   [(char=? c #\") "&quot;"]
+                   [else c])))
+          value)))]))
 
 (define (string-replace-all text from to)
   (let loop ((start 0) (parts '()))

@@ -7,7 +7,6 @@
  * One pass, in file order: every step reads what the previous step wrote, so no
  * step can be reordered without breaking the copies under `/posts/`.
  */
-import { buildIndex, indexJson } from "./search.ts";
 import { generateOg } from "./og.ts";
 import { highlightHtml, orgCodeBlocks } from "./highlight.ts";
 import {
@@ -362,57 +361,6 @@ for (const [k, list] of authors) {
         ),
     );
 }
-
-/**
- * v1's Pagefind indexed every published page, so a post title matched the home
- * page, the archive, its tag pages and the author page.  Add those generated
- * pages to the index, with their own published text.
- */
-const archiveDocs: Doc[] = [
-    {
-        url: "/",
-        title: "¡Bienvenid@!",
-        description:
-            "Portada de Urutaú Limited con acceso a publicaciones recientes y secciones principales del sitio.",
-        tags: [],
-    },
-    {
-        url: "/posts/",
-        title: "Archivo de publicación",
-        description:
-            "Archivo del blog de Urutaú Limited con todas las publicaciones ordenadas por fecha.",
-        tags: [],
-    },
-    ...[...tags].map(([k, list]) => ({
-        url: `/tags/${k}/`,
-        title: `Posts etiquetados como ${
-            list[0].tags.find((t) => slug(t) === k) ?? k
-        }`,
-        description: `Archivo de publicaciones etiquetadas como ${k}.`,
-        tags: [],
-    })),
-    ...[...authors].map(([k, list]) => ({
-        url: `/author/${k}/`,
-        title: `Artículos escritos por: ${list[0].author}`,
-        description: `Archivo de publicaciones escritas por ${list[0].author}.`,
-        tags: [],
-    })),
-].map((partial) => ({
-    org: "",
-    date: "",
-    author: "",
-    sample: "",
-    draft: false,
-    words: 0,
-    readingWords: 0,
-    readingMinutes: 0,
-    ...partial,
-} as Doc));
-
-writePublic(
-    "search.json",
-    indexJson(buildIndex([...all, ...archiveDocs], tryReadPublic)),
-);
 
 /**
  * `/jslicense/` is written by `tools/labels.ts` after the client build, because
