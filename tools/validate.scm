@@ -45,9 +45,16 @@
   (string-append public "/" rel))
 
 (define (exists? rel)
-  (catch #t
-         (lambda () (eq? (stat:type (stat (public-file rel))) 'regular))
-         (lambda _ #f)))
+  (let ((cached (hash-ref exists-cache rel 'unknown)))
+    (if (eq? cached 'unknown)
+      (let ((result
+             (catch #t
+                    (lambda ()
+                      (eq? (stat:type (stat (public-file rel))) 'regular))
+                    (lambda _ #f))))
+        (hash-set! exists-cache rel result)
+        result)
+      cached)))
 
 (define (html-files)
   "Every .html under PUBLIC, relative to it, in filesystem order like Deno."
@@ -71,18 +78,39 @@
 
 (define files (html-files))
 
-(define patterns
-  (list (cons "org block marker" (make-regexp "#\\+(begin|end)_[a-z]+"))
-        (cons "inline export marker" (make-regexp "@@html:|@@[^@ \t\r\n]+@@"))
-        (cons "file:// link" (make-regexp "(href|src)=\"file:///"))
-        (cons "org subscript" (make-regexp "<sub>"))
-        (cons "raw org source block" (make-regexp "<pre class=\"src src-"))))
+(define (has-prefix html prefix)
+  (let ((hit (string-contains html prefix)))
+    (and hit
+      (let ((next (+ hit (string-length prefix))))
+        (and (< next (string-length html))
+          (let ((c (string-ref html next)))
+            (and (char>=? c #\a) (char<=? c #\z))))))))
 
-(define html-link (make-regexp "(href|src)=\"([^\"]*)\""))
+(define (org-block-marker? html)
+  (or (has-prefix html "#+begin_") (has-prefix html "#+end_")))
+
+(define (inline-export-marker? html)
+  (or (string-contains html "@@html:")
+    (and (string-contains html "@@")
+      (regexp-exec (make-regexp "@@[^@ \t\r\n]+@@") html))))
+
+(define (file-link? html)
+  (or (string-contains html "href=\"file:///")
+    (string-contains html "src=\"file:///")))
+
+(define patterns
+  (list (cons "org block marker" org-block-marker?)
+        (cons "inline export marker" inline-export-marker?)
+        (cons "file:// link" file-link?)
+        (cons "org subscript" (lambda (html) (string-contains html "<sub>")))
+        (cons "raw org source block"
+              (lambda (html) (string-contains html "<pre class=\"src src-")))))
+
 (define sitemap-url (make-regexp "<loc>https://urutau-ltd\\.org([^<]*)</loc>"))
 (define sw-block (make-regexp "const APP_SHELL_URLS = \\[([^]]*)\\];"))
 (define sw-url (make-regexp "\"(/[^\"]*)\""))
 (define extension (make-regexp "\\.[a-z0-9]+$" regexp/icase))
+(define exists-cache (make-hash-table))
 
 (define (before-char text ch)
   (let ((at (string-index text ch)))
@@ -106,26 +134,43 @@
 
 (define (percent-decode text)
   "decodeURIComponent for the paths this site writes; malformed % is kept."
-  (let ((len (string-length text)))
-    (define (hex-at i)
-      (and (<= (+ i 2) len)
-        (char=? (string-ref text i) #\%)
-        (hex-digit (string-ref text (+ i 1)))
-        (hex-digit (string-ref text (+ i 2)))
-        (+ (* 16 (hex-digit (string-ref text (+ i 1))))
-           (hex-digit (string-ref text (+ i 2))))))
-    (define (gather i bytes acc)
-      (let ((byte (hex-at i)))
-        (if byte
-          (gather (+ i 3) (cons byte bytes) acc)
-          (loop i (cons (bytes->utf8 bytes) acc)))))
-    (define (loop i acc)
-      (if (>= i len)
-        (string-concatenate (reverse acc))
-        (if (hex-at i)
-          (gather i '() acc)
-          (loop (+ i 1) (cons (string (string-ref text i)) acc)))))
-    (loop 0 '())))
+  (if (string-contains text "%")
+    (let ((len (string-length text)))
+      (define (hex-at i)
+        (and (<= (+ i 2) len)
+          (char=? (string-ref text i) #\%)
+          (hex-digit (string-ref text (+ i 1)))
+          (hex-digit (string-ref text (+ i 2)))
+          (+ (* 16 (hex-digit (string-ref text (+ i 1))))
+             (hex-digit (string-ref text (+ i 2))))))
+      (define (gather i bytes acc)
+        (let ((byte (hex-at i)))
+          (if byte
+            (gather (+ i 3) (cons byte bytes) acc)
+            (loop i (cons (bytes->utf8 bytes) acc)))))
+      (define (loop i acc)
+        (if (>= i len)
+          (string-concatenate (reverse acc))
+          (if (hex-at i)
+            (gather i '() acc)
+            (loop (+ i 1) (cons (string (string-ref text i)) acc)))))
+      (loop 0 '()))
+    text))
+
+(define (ascii-alnum? c)
+  (or (and (char>=? c #\a) (char<=? c #\z))
+    (and (char>=? c #\A) (char<=? c #\Z))
+    (and (char>=? c #\0) (char<=? c #\9))))
+
+(define (has-extension? path)
+  (let* ((len (string-length path))
+         (dot (string-index-right path #\.)))
+    (and dot (< (+ dot 1) len)
+      (let loop ((i (+ dot 1)))
+        (if (>= i len)
+          #t
+          (and (ascii-alnum? (string-ref path i))
+            (loop (+ i 1))))))))
 
 (define (target-path raw)
   "The file under PUBLIC a site-relative URL should resolve to, or #f."
@@ -136,24 +181,47 @@
       (cond
         [(string-null? path) "index.html"]
         [(string-suffix? "/" url) (string-append path "index.html")]
-        [(regexp-exec extension path) path]
+        [(has-extension? path) path]
         [else (string-append path "/index.html")]))))
 
+(define (html-links html)
+  (let loop ((href (string-contains html "href=\""))
+             (src (string-contains html "src=\""))
+             (found '()))
+    (let ((at (cond
+                [(and href src) (if (< href src) href src)]
+                [href href]
+                [else src])))
+      (if at
+        (let* ((is-href (and href (= at href)))
+               (start (+ at (if is-href 6 5)))
+               (end (string-index html #\" start)))
+          (if end
+            (loop
+             (if is-href
+               (string-contains html "href=\"" (+ end 1))
+               href)
+             (if is-href
+               src
+               (string-contains html "src=\"" (+ end 1)))
+             (cons (substring html start end) found))
+            (reverse found)))
+        (reverse found)))))
+
 (define (missing-links file html)
-  (let loop ((at 0) (missing '()))
-    (let ((match (regexp-exec html-link html at)))
-      (if match
-        (let ((raw (match:substring match 2)))
-          (loop (match:end match 0)
-                (if (or (string-null? raw)
-                      (string=? raw "#")
-                      (string-prefix? "#" raw))
-                  missing
-                  (let ((target (target-path raw)))
-                    (if (and target (not (exists? target)))
-                      (cons (format #f "~a: link ~a" file raw) missing)
-                      missing)))))
-        (reverse missing)))))
+  (let loop ((links (html-links html)) (missing '()))
+    (if (null? links)
+      (reverse missing)
+      (let ((raw (car links)))
+        (loop (cdr links)
+              (if (or (string-null? raw)
+                    (string=? raw "#")
+                    (string-prefix? "#" raw))
+                missing
+                (let ((target (target-path raw)))
+                  (if (and target (not (exists? target)))
+                    (cons (format #f "~a: link ~a" file raw) missing)
+                    missing))))))))
 
 (define (missing-sitemap)
   (catch #t
@@ -192,18 +260,19 @@
 (define (pattern-problems file html)
   (filter-map
    (lambda (pattern)
-     (and (regexp-exec (cdr pattern) html)
+     (and ((cdr pattern) html)
        (format #f "~a: ~a" file (car pattern))))
    patterns))
 
+(define page-texts
+  (map (lambda (file) (cons file (read-public file))) files))
+
 (define (validate-public)
   (append
-   (append-map (lambda (file)
-                 (pattern-problems file (read-public file)))
-               files)
-   (append-map (lambda (file)
-                 (missing-links file (read-public file)))
-               files)
+   (append-map (lambda (page) (pattern-problems (car page) (cdr page)))
+               page-texts)
+   (append-map (lambda (page) (missing-links (car page) (cdr page)))
+               page-texts)
    (missing-sitemap)
    (missing-shell)))
 
