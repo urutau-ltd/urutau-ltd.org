@@ -12,7 +12,6 @@
              (ice-9 match)
              (ice-9 regex)
              (nyc)
-             (sxml simple)
              (srfi srfi-1)
              (srfi srfi-13)
              (srfi srfi-19))
@@ -202,20 +201,20 @@
   (sort (hash-values entries)
         (lambda (a b) (string<? (car a) (car b)))))
 
-(define sitemap
-  `(*TOP*
-    (urlset (@ (xmlns "http://www.sitemaps.org/schemas/sitemap/0.9")
-               (xmlns:xhtml "http://www.w3.org/1999/xhtml"))
-            ,@(map (lambda (entry)
-                     `(url (loc ,(string-append site (car entry)))
-                           (lastmod ,(cdr entry))))
-                   ordered))))
-
 (call-with-output-file sitemap-out
                        (lambda (port)
                          (display "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" port)
-                         (sxml->xml sitemap port)
-                         (newline port)))
+                         (display (string-append
+                                   "<urlset"
+                                   " xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\""
+                                   " xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">")
+                                  port)
+                         (for-each
+                          (lambda (entry)
+                            (format port "<url><loc>~a~a</loc><lastmod>~a</lastmod></url>"
+                                    site (car entry) (cdr entry)))
+                          ordered)
+                         (display "</urlset>\n" port)))
 
 (format #t "sitemap: ~a URLs at ~a~%" (length ordered) sitemap-out)
 
