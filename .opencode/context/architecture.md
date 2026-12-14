@@ -11,14 +11,15 @@ tools/publish.ts ──────────▶ archives, tags, authors, wiki
                               search index, OG cards, LibreJS page
 tools/guile-post.scm (Guile) ▶ sitemap.xml, posts.rss, posts.json
                               │
-tools/validate.ts ─────────▶ refuses leaked Org markers / file:// links
+tools/validate.scm (Guile) ▶ refuses leaked Org markers / file:// links
                               │
 assets/ + entry-client.ts ──Vite──▶ public/assets/site.{css,js}
 ```
 
-`maak build` runs `deno task publish` (Emacs + publish.ts + validate.ts) and
-then `deno task build` (Vite). `maak ci` runs `maak nyc doctor`, the Guile
-tests, `deno check`, lint, fmt and `deno test`.
+`maak build` runs `deno task publish` (Emacs + publish.ts + guile-post.scm),
+then `deno task build` (Vite), `deno task labels` and `deno task verify`
+(`tools/validate.scm`). `maak ci` runs `maak nyc doctor`, the Guile tests,
+`deno check`, lint, fmt and `deno test`.
 
 ## Source tree
 
@@ -37,7 +38,7 @@ tools/                  Deno/TypeScript generation plus Guile tools
 │   og.ts                 Renders OG cards (Satori + resvg)
 │   og-card.ts            OG card text and 1200x600 layout
 │   guile-post.scm        XML sitemap and feeds (Guile)
-│   validate.ts           Publish guard
+│   validate.scm          Publish guard (Guile)
 │   assets.ts             Vite API entry
 │   fonts.ts              Regenerates assets/static/fonts and assets/fonts.css
 assets/                   site.css, fonts.css, search.js, theme.js

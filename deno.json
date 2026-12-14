@@ -2,7 +2,7 @@
     "tasks": {
         "build": "deno run -P=build tools/assets.ts",
         "publish": "emacs -Q --batch -l ./site.el && deno run -P=publish tools/publish.ts && guile -L tools/lib tools/guile-post.scm",
-        "verify": "deno run -P=publish tools/validate.ts",
+        "verify": "guile -L tools/lib tools/validate.scm",
         "labels": "deno run -P=publish tools/labels.ts",
         "serve": "deno run -P=serve server.ts",
         "fonts": "deno run -P=fonts tools/fonts.ts",

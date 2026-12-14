@@ -2,7 +2,7 @@
  * Writes `/jslicense/` from the web labels table the Vite LibreJS plugin emits.
  *
  * The table only exists after `deno task build`, so this runs after the client
- * build and before `tools/validate.ts`; doing it inside `tools/publish.ts`
+ * build and before `tools/validate.scm`; doing it inside `tools/publish.ts`
  * would read a file the clean build has not produced yet.
  */
 import { page, tryReadPublic, writePublic } from "./site.ts";

@@ -6,7 +6,7 @@ Run these commands in order. Report all failures verbatim:
 
 1. `maak nyc -- doctor`
 2. `guile -L tools/lib tools/tests/nyc-test.scm`
-3. `deno check tools/assets.ts tools/fonts.ts tools/highlight.ts tools/og.ts tools/og-card.ts tools/publish.ts tools/search.ts tools/site.ts tools/validate.ts server.ts vite.config.ts entry-client.ts`
+3. `deno check tools/assets.ts tools/fonts.ts tools/highlight.ts tools/og.ts tools/og-card.ts tools/publish.ts tools/search.ts tools/site.ts server.ts vite.config.ts entry-client.ts`
 4. `deno lint`
 5. `deno fmt --check`
 6. `deno test`

@@ -147,7 +147,7 @@ preview.
 
 Emacs with Org is what publishes the site; `deno task publish` runs Emacs in
 batch, then the TypeScript steps, then the Guile sitemap and feed writer.
-`maak build` then runs Vite, the LibreJS labels and `tools/validate.ts`, which
+`maak build` then runs Vite, the LibreJS labels and `tools/validate.scm`, which
 refuses any page that still contains Org markers or `file:///` links.
 
 ## The `nyc` utility

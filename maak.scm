@@ -74,7 +74,7 @@
     "tools/highlight.ts" "tools/labels.ts" "tools/og.ts" "tools/og-card.ts"
     "tools/publish.ts"
     "tools/search.ts" "tools/site.ts" "tools/urutau_mcp.ts"
-    "tools/validate.ts" "tools/lib/debt_harvester.ts"
+    "tools/lib/debt_harvester.ts"
     "tools/lib/librejs/mod.ts" "tools/lib/librejs/plugin.ts"
     "tools/lib/librejs/weblabels.ts" "tools/lib/librejs/licenses.ts"
     "tools/tests/debt_harvester.test.ts" "server.ts" "vite.config.ts"
