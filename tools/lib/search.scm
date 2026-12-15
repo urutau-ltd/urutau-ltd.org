@@ -1,5 +1,3 @@
-#!/usr/bin/env -S guile -L . -L tools/lib -s
-!#
 ;;; search.scm --- build the static full-text index -*- mode: scheme; -*-
 ;;; SPDX-License-Identifier: AGPL-3.0-or-later
 ;;; Copyright © 2024-2026 Urutau-Ltd <softwarelibre@urutau-ltd.org>
@@ -10,57 +8,22 @@
 ;;;
 ;;; Only ice-9 and SRFI modules: Ubuntu's guile-3.0 has no extra Guile libs.
 
-(use-modules (ice-9 format)
-             (ice-9 regex)
-             (ice-9 textual-ports)
-             (nyc)
-             (srfi srfi-1)
-             (srfi srfi-13)
-             (srfi srfi-19))
-
-(define repo (dirname (dirname (canonicalize-path (current-filename)))))
-(chdir repo)
+(define-module (search)
+  #:use-module (ice-9 format)
+  #:use-module (ice-9 regex)
+  #:use-module (ice-9 textual-ports)
+  #:use-module (nyc)
+  #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-13)
+  #:use-module (srfi srfi-19)
+  #:export (write-search))
 
 (define public "public")
+(define out "public/search.json")
 
-(let loop ((args (cdr (command-line))))
-  (when (pair? args)
-    (cond
-      [(string=? (car args) "--out-dir")
-       (unless (pair? (cdr args))
-         (format (current-error-port) "search: --out-dir needs a path\n"))
-       (set! public (cadr args))
-       (loop (cddr args))]
-      [else
-        (format (current-error-port) "search: unknown option ~a\n" (car args))
-        (exit 2)])))
-
-(define out (string-append public "/search.json"))
-
-;;; ------------------------------------------------------------------ documents
-
-(define (content-path path)
-  (if (string-prefix? "content/" path)
-    (substring path (string-length "content/"))
-    path))
-
-(define (url-of path)
-  (let ((p (content-path path)))
-    (cond
-      [(string=? p "index.org") "/"]
-      [(string=? p "404.org") "/404.html"]
-      [(string=? p "offline.org") "/offline.html"]
-      [(string-prefix? "blog/articles/" p)
-       (let* ((rest (substring p (string-length "blog/articles/")))
-              (slash (string-index rest #\/))
-              (type (substring rest 0 slash))
-              (name (string-drop-right (substring rest (+ slash 1)) 4)))
-         (string-append "/posts/" type "/" name "/"))]
-      [else
-        (let ((q (string-drop-right p 4)))
-          (if (string-suffix? "/index" q)
-            (string-append "/" (string-drop-right q 6) "/")
-            (string-append "/" q "/")))])))
+;; Bump when the text extraction changes, so old cache entries are ignored.
+(define cache-version "search-text-v1")
+(define cache-root ".cache/search")
 
 (define (site-slug value)
   "Slug with the same rules as slug in tools/site.ts."
@@ -96,47 +59,6 @@
 (define (author-of doc)
   (or (keyword-ref (assoc-ref doc 'keys) "author") default-author))
 
-(define (doc path)
-  (let* ((text (read-file path))
-         (keys (parse-keywords text)))
-    (list (cons 'path path)
-          (cons 'url (url-of path))
-          (cons 'keys keys)
-          (cons 'title (or (keyword-ref keys "title") ""))
-          (cons 'description (or (keyword-ref keys "description") ""))
-          (cons 'date (or (keyword-ref keys "date") ""))
-          (cons 'draft (string-downcase
-                        (or (keyword-ref keys "draft") "false"))))))
-
-(define (org-paths)
-  "Every .org under content/, in the same filesystem order as Deno's readDir."
-  (define (walk dir rel acc)
-    (let ((port (opendir dir)))
-      (let loop ((acc acc))
-        (let ((entry (readdir port)))
-          (if (eof-object? entry)
-            (begin (closedir port) acc)
-            (if (member entry '("." ".."))
-              (loop acc)
-              (let ((path (string-append dir "/" entry))
-                    (relpath (string-append rel entry)))
-                (cond
-                  [(eq? (stat:type (stat path)) 'directory)
-                   (loop (walk path (string-append relpath "/") acc))]
-                  [(string-suffix? ".org" entry)
-                   (loop (cons (string-append "content/" relpath) acc))]
-                  [else (loop acc)]))))))))
-  (reverse (walk "content" "" '())))
-
-(define include-drafts?
-  (equal? (getenv "URUTAU_DRAFTS") "include"))
-
-(define all
-  (filter (lambda (entry)
-            (or include-drafts?
-              (not (string=? "true" (assoc-ref entry 'draft)))))
-          (map doc (org-paths))))
-
 (define (entry-seconds entry)
   (let ((date (assoc-ref entry 'date)))
     (if (string-null? date)
@@ -146,15 +68,56 @@
         (string->date (string-append date "T12:00:00")
                       "~Y-~m-~dT~H:~M:~S"))))))
 
-(define posts
-  (sort (filter (lambda (entry) (post-path? (assoc-ref entry 'path))) all)
-        (lambda (a b) (> (entry-seconds a) (entry-seconds b)))))
-
 ;;; ---------------------------------------------------------------- text of HTML
 
 (define (read-public rel)
   (let ((path (string-append public "/" rel)))
     (if (file-exists? path) (read-file path) "")))
+
+(define (ensure-dir dir)
+  (unless (file-exists? dir)
+    (let ((parent (dirname dir)))
+      (unless (string=? parent dir) (ensure-dir parent)))
+    (catch #t (lambda () (mkdir dir)) (lambda _ #t))))
+
+(define (cache-file rel)
+  (string-append cache-root "/" rel ".txt"))
+
+(define (cache-key html)
+  (format #f "~a ~a ~a" cache-version (string-hash html)
+          (string-length html)))
+
+(define (read-cached-text rel html)
+  (catch #t
+         (lambda ()
+           (call-with-input-file (cache-file rel)
+                                 (lambda (port)
+                                   (and (equal? (get-line port) (cache-key html))
+                                     (get-string-all port)))))
+         (lambda _ #f)))
+
+(define (write-cached-text rel html text)
+  (catch #t
+         (lambda ()
+           (let ((file (cache-file rel)))
+             (ensure-dir (dirname file))
+             (call-with-output-file file
+                                    (lambda (port)
+                                      (display (cache-key html) port)
+                                      (newline port)
+                                      (display text port)))))
+         (lambda _ #f)))
+
+(define (text-for-url url)
+  (let* ((rel (published-file url))
+         (path (string-append public "/" rel)))
+    (if (file-exists? path)
+      (let ((html (read-file path)))
+        (or (read-cached-text rel html)
+          (let ((text (text-of html)))
+            (write-cached-text rel html text)
+            text)))
+      "")))
 
 (define (remove-delimited text open close)
   "Remove every OPEN ... CLOSE block, replacing it with a space."
@@ -426,44 +389,11 @@
     (or (find (lambda (tag) (string=? (site-slug tag) slug)) (doc-tags first))
       slug)))
 
-(define tags
-  (group-ordered posts (lambda (entry) (map site-slug (doc-tags entry)))))
-
-(define authors
-  (group-ordered posts (lambda (entry) (list (site-slug (author-of entry))))))
-
 (define (archive-entry url title description)
   (list (cons 'url url)
         (cons 'title title)
         (cons 'description description)
         (cons 'tags '())))
-
-(define archive
-  (append
-   (list (archive-entry
-          "/" "¡Bienvenid@!"
-          (string-append
-           "Portada de Urutaú Limited con acceso a publicaciones recientes "
-           "y secciones principales del sitio."))
-         (archive-entry
-          "/posts/" "Archivo de publicación"
-          (string-append
-           "Archivo del blog de Urutaú Limited con todas las publicaciones "
-           "ordenadas por fecha.")))
-   (map (lambda (group)
-          (archive-entry
-           (string-append "/tags/" (car group) "/")
-           (format #f "Posts etiquetados como ~a" (tag-label group))
-           (format #f "Archivo de publicaciones etiquetadas como ~a."
-                   (car group))))
-        tags)
-   (map (lambda (group)
-          (archive-entry
-           (string-append "/author/" (car group) "/")
-           (format #f "Artículos escritos por: ~a" (author-of (cadr group)))
-           (format #f "Archivo de publicaciones escritas por ~a."
-                   (author-of (cadr group)))))
-        authors)))
 
 (define (description-only? entry)
   "Deno indexed these before publish.ts moved the flat file to its directory:
@@ -480,8 +410,7 @@
   (let* ((description (string-trim (assoc-ref entry 'description)))
          (text (if (description-only? entry)
                  ""
-                 (text-of (read-public
-                           (published-file (assoc-ref entry 'url))))))
+                 (text-for-url (assoc-ref entry 'url))))
          (tags (filter (lambda (tag) (not (string-null? tag)))
                        (map string-trim-both (doc-tags entry)))))
     (json-object
@@ -491,11 +420,50 @@
            (cons 'tags (json-array tags))
            (cons 'text (if (string-null? text) description text))))))
 
-(define index
-  (json-array (map index-entry (append all archive))))
-
-(call-with-output-file out
-                       (lambda (port) (display (json index) port)))
-
-(format #t "search: ~a documents at ~a~%" (length all) out)
+(define (write-search all dir)
+  (set! public dir)
+  (set! out (string-append dir "/search.json"))
+  (let* ((posts
+          (sort (filter (lambda (entry)
+                          (post-path? (assoc-ref entry 'path)))
+                        all)
+                (lambda (a b) (> (entry-seconds a) (entry-seconds b)))))
+         (tags
+          (group-ordered posts
+                         (lambda (entry) (map site-slug (doc-tags entry)))))
+         (authors
+          (group-ordered posts
+                         (lambda (entry)
+                           (list (site-slug (author-of entry))))))
+         (archive
+          (append
+           (list (archive-entry
+                  "/" "¡Bienvenid@!"
+                  (string-append
+                   "Portada de Urutaú Limited con acceso a publicaciones recientes "
+                   "y secciones principales del sitio."))
+                 (archive-entry
+                  "/posts/" "Archivo de publicación"
+                  (string-append
+                   "Archivo del blog de Urutaú Limited con todas las publicaciones "
+                   "ordenadas por fecha.")))
+           (map (lambda (group)
+                  (archive-entry
+                   (string-append "/tags/" (car group) "/")
+                   (format #f "Posts etiquetados como ~a" (tag-label group))
+                   (format #f "Archivo de publicaciones etiquetadas como ~a."
+                           (car group))))
+                tags)
+           (map (lambda (group)
+                  (archive-entry
+                   (string-append "/author/" (car group) "/")
+                   (format #f "Artículos escritos por: ~a"
+                           (author-of (cadr group)))
+                   (format #f "Archivo de publicaciones escritas por ~a."
+                           (author-of (cadr group)))))
+                authors)))
+         (index (json-array (map index-entry (append all archive)))))
+    (call-with-output-file out
+                           (lambda (port) (display (json index) port)))
+    (length all)))
 ;;; search.scm ends here.

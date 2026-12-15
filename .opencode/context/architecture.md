@@ -9,8 +9,7 @@ assets/static/ ──site.el ───────────▶ public/ (fonts
                               │
 tools/publish.ts ──────────▶ archives, tags, authors, wiki index,
                               OG cards, LibreJS page
-tools/guile-post.scm (Guile) ▶ sitemap.xml, posts.rss, posts.json
-tools/search.scm (Guile) ──▶ search.json
+tools/guile-post.scm (Guile) ▶ sitemap.xml, posts.rss, posts.json, search.json
                               │
 tools/validate.scm (Guile) ▶ refuses leaked Org markers / file:// links
                               │
@@ -34,11 +33,10 @@ site.el                   Publisher: Org export config + static copy
 tools/                  Deno/TypeScript generation plus Guile tools
 │   site.ts               Doc model, chrome, nav, anchors, tables, metadata
 │   publish.ts            Generated pages, OG, LibreJS
-│   search.scm            Full-text index (Guile)
 │   highlight.ts          Build-time highlight.js
 │   og.ts                 Renders OG cards (Satori + resvg)
 │   og-card.ts            OG card text and 1200x600 layout
-│   guile-post.scm        XML sitemap and feeds (Guile)
+│   guile-post.scm        Sitemap, feeds and search (Guile)
 │   validate.scm          Publish guard (Guile)
 │   assets.ts             Vite API entry
 │   fonts.ts              Regenerates assets/static/fonts and assets/fonts.css
@@ -47,6 +45,7 @@ entry-client.ts           Vite entry
 vite.config.ts            Vite 8, outDir public/assets, LibreJS plugin
 tools/lib/librejs/              Vendored LibreJS Vite plugin
 tools/lib/nyc.scm               Guile content library
+tools/lib/search.scm            Guile search index
 tools/bin/nyc.scm               Guile content manager
 tools/tests/                    nyc-test.scm (SRFI-64) + Deno tests
 server.ts                 Deno static server (gzip, canonical URLs)

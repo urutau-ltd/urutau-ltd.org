@@ -1,17 +1,18 @@
 #!/usr/bin/env -S guile -L . -L tools/lib -s
 !#
-;;; guile-post.scm --- sitemap and feeds from the Org tree -*- mode: scheme; -*-
+;;; guile-post.scm --- sitemap, feeds and search from the Org tree -*- mode: scheme; -*-
 ;;; SPDX-License-Identifier: AGPL-3.0-or-later
 ;;; Copyright © 2024-2026 Urutau-Ltd <softwarelibre@urutau-ltd.org>
 ;;;
-;;; Replaces tools/sitemap.ts and the feed writers in tools/publish.ts.  It uses
-;;; the same content model as nyc.scm; the sitemap is SXML, the feeds reuse the
-;;; published HTML under public/posts/ exactly as the Deno step did.
+;;; Replaces tools/sitemap.ts, the feed writers in tools/publish.ts and
+;;; tools/search.ts.  It reads the Org tree once and writes sitemap.xml,
+;;; posts.rss, posts.json and search.json using only ice-9, SRFI and nyc.
 
 (use-modules (ice-9 format)
              (ice-9 match)
              (ice-9 regex)
              (nyc)
+             (search)
              (srfi srfi-1)
              (srfi srfi-13)
              (srfi srfi-19))
@@ -126,11 +127,43 @@
 (define include-drafts?
   (equal? (getenv "URUTAU_DRAFTS") "include"))
 
+(define (doc path)
+  (let* ((text (read-file path))
+         (keys (parse-keywords text)))
+    (list (cons 'path path)
+          (cons 'url (url-of path))
+          (cons 'keys keys)
+          (cons 'title (or (keyword-ref keys "title") ""))
+          (cons 'description (or (keyword-ref keys "description") ""))
+          (cons 'date (or (keyword-ref keys "date") ""))
+          (cons 'draft (string-downcase
+                        (or (keyword-ref keys "draft") "false"))))))
+
+(define (org-paths)
+  "Every .org under content/, in the same filesystem order as Deno's readDir."
+  (define (walk dir rel acc)
+    (let ((port (opendir dir)))
+      (let loop ((acc acc))
+        (let ((entry (readdir port)))
+          (if (eof-object? entry)
+            (begin (closedir port) acc)
+            (if (member entry '("." ".."))
+              (loop acc)
+              (let ((path (string-append dir "/" entry))
+                    (relpath (string-append rel entry)))
+                (cond
+                  [(eq? (stat:type (stat path)) 'directory)
+                   (loop (walk path (string-append relpath "/") acc))]
+                  [(string-suffix? ".org" entry)
+                   (loop (cons (string-append "content/" relpath) acc))]
+                  [else (loop acc)]))))))))
+  (reverse (walk "content" "" '())))
+
 (define all
   (filter (lambda (entry)
             (or include-drafts?
               (not (string=? "true" (assoc-ref entry 'draft)))))
-          (gather-entries ".")))
+          (map doc (org-paths))))
 
 (define (entry-date entry)
   (assoc-ref entry 'date))
@@ -424,4 +457,7 @@
                        (lambda (port) (display json port)))
 
 (format #t "feeds: ~a posts at ~a and ~a~%" (length posts) rss-out json-out)
+
+(define search-count (write-search all out-dir))
+(format #t "search: ~a documents at ~a/search.json~%" search-count out-dir)
 ;;; guile-post.scm ends here.

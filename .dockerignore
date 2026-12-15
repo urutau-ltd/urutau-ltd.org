@@ -2,6 +2,7 @@
 node_modules
 public
 reports
+.cache
 .dir-locals.el
 .dockerignore
 .gitignore

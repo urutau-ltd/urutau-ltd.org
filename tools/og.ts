@@ -81,6 +81,9 @@ const ARCHIVE: CardData = {
 /** Repository root, for the Org sources that feed each card. */
 const REPO = new URL("../", import.meta.url);
 
+/** Persistent card cache: survives `maak build` cleaning public/. */
+const CACHE_DIR = new URL(".cache/og/", REPO);
+
 /** A card is stale when its source, the template or the font is newer. */
 const SOURCES: URL[] = [
     new URL(import.meta.url),
@@ -101,11 +104,42 @@ const needsRender = (png: URL, sources: URL[]): boolean => {
     return target === 0 || sources.some((source) => mtime(source) > target);
 };
 
+const sha256 = async (value: string): Promise<string> => {
+    const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(value),
+    );
+    return Array.from(
+        new Uint8Array(digest),
+        (b) => b.toString(16).padStart(2, "0"),
+    ).join("");
+};
+
+/** Read the card from the persistent cache, rendering and storing it on miss. */
+const renderCached = async (card: CardData): Promise<Uint8Array> => {
+    const key = await sha256(
+        `og-v1\n${mtime(new URL(import.meta.url))}\n${mtime(FONT)}\n${
+            cardMarkup(card)
+        }`,
+    );
+    const cache = new URL(`${key}.png`, CACHE_DIR);
+    try {
+        return await Deno.readFile(cache);
+    } catch { /* cache miss */ }
+    const png = await renderCard(card);
+    try {
+        Deno.mkdirSync(CACHE_DIR, { recursive: true });
+        Deno.writeFileSync(cache, png);
+    } catch { /* read-only cache is fine */ }
+    return png;
+};
+
 /**
  * Write one card per post plus the archive card, skipping cards whose sources
  * have not changed since the PNG was written. `maak build` cleans `public/`,
- * so production still regenerates every card. `posts` is the filtered `Doc[]`
- * from `site.ts`; `root` exists for tests, which point it at a scratch dir.
+ * so a clean build falls back to `.cache/og/` and only renders misses. `posts`
+ * is the filtered `Doc[]`; `root` exists for tests, which point it at a scratch
+ * dir.
  */
 export const generateOg = async (
     posts: Doc[],
@@ -113,7 +147,7 @@ export const generateOg = async (
 ): Promise<void> => {
     const archive = new URL("posts/index.png", root);
     if (needsRender(archive, SOURCES)) {
-        write(root, "posts/index.png", await renderCard(ARCHIVE));
+        write(root, "posts/index.png", await renderCached(ARCHIVE));
     }
     for (const doc of posts) {
         const path = postPath(doc);
@@ -122,7 +156,7 @@ export const generateOg = async (
         const png = new URL(rel, root);
         const sources = [...SOURCES, new URL(doc.org, REPO)];
         if (!needsRender(png, sources)) continue;
-        write(root, rel, await renderCard(cardFor(doc)));
+        write(root, rel, await renderCached(cardFor(doc)));
     }
 };
 

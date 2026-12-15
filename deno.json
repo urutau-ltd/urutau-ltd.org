@@ -1,7 +1,7 @@
 {
     "tasks": {
         "build": "deno run -P=build tools/assets.ts",
-        "publish": "emacs -Q --batch -l ./site.el && deno run -P=publish tools/publish.ts && guile -L tools/lib tools/guile-post.scm && guile -L tools/lib tools/search.scm",
+        "publish": "emacs -Q --batch -l ./site.el && deno run -P=publish tools/publish.ts && guile -L tools/lib tools/guile-post.scm",
         "verify": "guile -L tools/lib tools/validate.scm",
         "labels": "deno run -P=publish tools/labels.ts",
         "serve": "deno run -P=serve server.ts",
@@ -37,7 +37,7 @@
         },
         "publish": {
             "read": ["."],
-            "write": ["public"],
+            "write": ["public", ".cache"],
             "env": ["URUTAU_DRAFTS", "NODE_ENV", "JEST_WORKER_ID"],
             "sys": true,
             "ffi": true
