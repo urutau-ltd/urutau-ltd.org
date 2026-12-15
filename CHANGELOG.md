@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v2.1.5-rain-dances
+
+- Quiet `maak dev` output: child commands are captured to `.cache/dev.log` and
+  shown only when they fail, leaving the concise `[dev]` phase lines
+
 ## v2.1.4-rain-dances
 
 - Merge the Guile sitemap, feed and search writers into one `guile-post.scm`
