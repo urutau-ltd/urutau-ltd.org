@@ -127,6 +127,7 @@ but it does away with a lot of the complexity that comes with its history.")
                                "flatpak"
                                "nix"
                                "git"
+                               "guile-json"
                                "podman"
                                "podman-compose"))
                              (packages->manifest (list maak))))

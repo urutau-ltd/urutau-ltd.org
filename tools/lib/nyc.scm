@@ -12,6 +12,7 @@
   #:use-module (ice-9 format)
   #:use-module (ice-9 regex)
   #:use-module (ice-9 textual-ports)
+  #:use-module (json)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
   #:use-module (srfi srfi-19)
@@ -342,35 +343,9 @@
 
 ;;; -------------------------------------------------------------------- json
 
-(define (json-escape value)
-  (with-output-to-string
-    (lambda ()
-      (string-for-each
-       (lambda (c)
-         (cond ((char=? c #\") (display "\\\""))
-               ((char=? c #\\) (display "\\\\"))
-               ((char=? c #\newline) (display "\\n"))
-               ((char=? c #\tab) (display "\\t"))
-               (else (display c))))
-       value))))
-
 (define (json-encode value)
-  (cond ((string? value) (format #f "\"~a\"" (json-escape value)))
-        ((number? value) (number->string value))
-        ((boolean? value) (if value "true" "false"))
-        ((null? value) "[]")
-        ((and (list? value) (every pair? value))
-         (format #f "{~a}"
-                 (string-join
-                  (map (lambda (pair)
-                         (format #f "~a:~a"
-                                 (json-encode (symbol->string (car pair)))
-                                 (json-encode (cdr pair))))
-                       value)
-                  ",")))
-        ((list? value)
-         (format #f "[~a]" (string-join (map json-encode value) ",")))
-        (else "\"\"")))
+  "Serialize VALUE with guile-json, preserving alist key order."
+  (scm->json-string value #:pretty #f))
 
 ;;; --------------------------------------------------------------- paths/io
 

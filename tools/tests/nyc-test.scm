@@ -99,6 +99,14 @@
   "1 de diciembre de 2025"
   (format-date "2025-12-01"))
 
+(test-equal "json encoding uses guile-json"
+  "{\"a\":1,\"tags\":[\"x\",\"y\"]}"
+  (json-encode (list (cons 'a 1) (cons 'tags (vector "x" "y")))))
+
+(test-equal "site json escapes script-closing brackets"
+  "\"\\u003c/script>\""
+  (json-string "</script>"))
+
 (test-equal "Spanish short date matches Intl es-ES"
   "jue, 30 de jul de 2026"
   (short-date "2026-07-30"))

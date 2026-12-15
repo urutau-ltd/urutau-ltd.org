@@ -10,6 +10,7 @@
   #:use-module (ice-9 format)
   #:use-module (ice-9 regex)
   #:use-module (ice-9 textual-ports)
+  #:use-module (json)
   #:use-module (nyc)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
@@ -91,23 +92,8 @@
    "\"" "&quot;"))
 
 (define (json-string value)
-  (with-output-to-string
-    (lambda ()
-      (display "\"")
-      (string-for-each
-       (lambda (c)
-         (let ((n (char->integer c)))
-           (cond
-             [(char=? c #\") (display "\\\"")]
-             [(char=? c #\\) (display "\\\\")]
-             [(char=? c #\newline) (display "\\n")]
-             [(char=? c #\return) (display "\\r")]
-             [(char=? c #\tab) (display "\\t")]
-             [(< n #x20) (format #t "\\u~4,'0x" n)]
-             [(char=? c #\<) (display "\\u003c")]
-             [else (display c)])))
-       value)
-      (display "\""))))
+  "Serialize VALUE with guile-json; escape `<` for safe inline script use."
+  (string-replace-all (scm->json-string value #:pretty #f) "<" "\\u003c"))
 
 ;;; ----------------------------------------------------------------------- io
 

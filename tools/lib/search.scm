@@ -6,12 +6,13 @@
 ;;; document, its metadata and the plain text of `<main>`.  The browser folds
 ;;; and compares prefixes; this script only extracts text at build time.
 ;;;
-;;; Only ice-9 and SRFI modules: Ubuntu's guile-3.0 has no extra Guile libs.
+;;; Uses ice-9, SRFI, the local nyc module and guile-json (`(json)`).
 
 (define-module (search)
   #:use-module (ice-9 format)
   #:use-module (ice-9 regex)
   #:use-module (ice-9 textual-ports)
+  #:use-module (json)
   #:use-module (nyc)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
@@ -294,61 +295,6 @@
       [(string-suffix? "/" url) (string-append clean "index.html")]
       [else clean])))
 
-;;; ---------------------------------------------------------------------- JSON
-
-(define (json-string value)
-  (let ((len (string-length value)))
-    (let loop ((i 0) (start 0) (parts '()))
-      (if (>= i len)
-        (string-append
-         "\""
-         (string-concatenate
-          (reverse (cons (substring value start) parts)))
-         "\"")
-        (let ((c (string-ref value i)))
-          (cond
-            [(char=? c #\") (loop (+ i 1) (+ i 1)
-                                  (cons "\\\"" (cons (substring value start i)
-                                                     parts)))]
-            [(char=? c #\\) (loop (+ i 1) (+ i 1)
-                                  (cons "\\\\" (cons (substring value start i)
-                                                     parts)))]
-            [(char=? c #\newline) (loop (+ i 1) (+ i 1)
-                                        (cons "\\n" (cons (substring value start i)
-                                                          parts)))]
-            [(char=? c #\return) (loop (+ i 1) (+ i 1)
-                                       (cons "\\r" (cons (substring value start i)
-                                                         parts)))]
-            [(char=? c #\tab) (loop (+ i 1) (+ i 1)
-                                    (cons "\\t" (cons (substring value start i)
-                                                      parts)))]
-            [(< (char->integer c) #x20)
-             (loop (+ i 1) (+ i 1)
-                   (cons (format #f "\\u~4,'0x" (char->integer c))
-                         (cons (substring value start i) parts)))]
-            [else (loop (+ i 1) start parts)]))))))
-
-(define (json-object pairs) (list 'object pairs))
-(define (json-array values) (list 'array values))
-
-(define (json value)
-  (cond
-    [(and (pair? value) (eq? (car value) 'object))
-     (format #f "{~a}"
-             (string-join
-              (map (lambda (pair)
-                     (format #f "~a:~a"
-                             (json-string (symbol->string (car pair)))
-                             (json (cdr pair))))
-                   (cadr value))
-              ","))]
-    [(and (pair? value) (eq? (car value) 'array))
-     (format #f "[~a]" (string-join (map json (cadr value)) ","))]
-    [(string? value) (json-string value)]
-    [(number? value) (number->string value)]
-    [(boolean? value) (if value "true" "false")]
-    [else "null"]))
-
 ;;; --------------------------------------------------------------------- index
 
 (define (group-ordered entries key)
@@ -384,12 +330,11 @@
          (text (text-for-url (assoc-ref entry 'url)))
          (tags (filter (lambda (tag) (not (string-null? tag)))
                        (map string-trim-both (doc-tags entry)))))
-    (json-object
-     (list (cons 'title (string-trim (assoc-ref entry 'title)))
-           (cons 'url (assoc-ref entry 'url))
-           (cons 'description description)
-           (cons 'tags (json-array tags))
-           (cons 'text (if (string-null? text) description text))))))
+    (list (cons 'title (string-trim (assoc-ref entry 'title)))
+          (cons 'url (assoc-ref entry 'url))
+          (cons 'description description)
+          (cons 'tags (list->vector tags))
+          (cons 'text (if (string-null? text) description text)))))
 
 (define (write-search all dir)
   (set! public dir)
@@ -433,8 +378,10 @@
                    (format #f "Archivo de publicaciones escritas por ~a."
                            (author-of (cadr group)))))
                 authors)))
-         (index (json-array (map index-entry (append all archive)))))
+         (index (list->vector (map index-entry (append all archive)))))
     (call-with-output-file out
-                           (lambda (port) (display (json index) port)))
+                           (lambda (port)
+                             (display (scm->json-string index #:pretty #f)
+                                      port)))
     (length all)))
 ;;; search.scm ends here.

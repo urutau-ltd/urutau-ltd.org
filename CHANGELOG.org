@@ -1,4 +1,8 @@
 * CHANGELOG
+** Unreleased
+- Use =guile-json= (=(json)=) in the Guile SSG, feeds, search index and
+  =nyc= JSON output instead of hand-written JSON writers; the Ubuntu/Debian
+  builders and =manifest.scm= now install =guile-json=
 ** v2.2.0-rain-dances
 - Port the site generator from TypeScript to Guile: =tools/lib/site.scm=
   (chrome, metadata, anchors, TOC, tables, dates), =tools/guile-publish.scm=

@@ -245,7 +245,7 @@
       (()
        (let ((issues (doctor-issues opts)))
          (if json
-             (say (json-encode issues))
+             (say (json-encode (list->vector issues)))
              (begin
                (for-each
                 (lambda (item)
@@ -301,16 +301,17 @@
                            ordered)))
          (if (string=? format* "json")
              (say (json-encode
-                   (map (lambda (entry)
-                          (list (cons 'type (assoc-ref entry 'type))
-                                (cons 'status
-                                      (if (string=? "true"
-                                                    (assoc-ref entry 'draft))
-                                          "draft" "published"))
-                                (cons 'date (assoc-ref entry 'date))
-                                (cons 'title (assoc-ref entry 'title))
-                                (cons 'path (assoc-ref entry 'path))))
-                        entries)))
+                   (list->vector
+                    (map (lambda (entry)
+                           (list (cons 'type (assoc-ref entry 'type))
+                                 (cons 'status
+                                       (if (string=? "true"
+                                                     (assoc-ref entry 'draft))
+                                           "draft" "published"))
+                                 (cons 'date (assoc-ref entry 'date))
+                                 (cons 'title (assoc-ref entry 'title))
+                                 (cons 'path (assoc-ref entry 'path))))
+                         entries))))
              (begin
                (format #t "~8a ~10a ~12a ~40a ~a~%" "TYPE" "STATUS" "DATE"
                        "TITLE" "PATH")

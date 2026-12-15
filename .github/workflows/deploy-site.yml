@@ -38,7 +38,7 @@ jobs:
       - name: Install Emacs
         run: |
           sudo apt-get update
-          sudo apt-get install -y emacs-nox guile-3.0
+          sudo apt-get install -y emacs-nox guile-3.0 guile-json
 
       - name: Install dependencies
         run: deno install

@@ -22,7 +22,9 @@ tools/guile-labels.scm (Guile) ▶ /jslicense/ from the Vite LibreJS table
 guile-post.scm), then =deno task build= (Vite), =deno task labels=
 (=guile-labels.scm=) and =deno task verify= (=tools/validate.scm= plus
 =tools/seo.scm=). =maak ci= runs =maak nyc doctor=, the Guile tests,
-=deno check=, lint, fmt and =deno test=.
+=deno check=, lint, fmt and =deno test=. The Guile builders import
+=guile-json= (=(json)=); Ubuntu/Debian package it as =guile-json= and
+Guix as =guile-json= in =manifest.scm=.
 
 ** Source tree
 #+begin_example

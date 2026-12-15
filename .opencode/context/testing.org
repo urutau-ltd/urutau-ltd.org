@@ -2,12 +2,12 @@
 ** Two suites
 | Suite           | Runner                      | Location                             | Assertions |
 |-----------------+-----------------------------+--------------------------------------+------------|
-| Content manager | GNU Guile + SRFI-64         | =tools/tests/nyc-test.scm=           | 22         |
+| Content manager | GNU Guile + SRFI-64         | =tools/tests/nyc-test.scm=           | 24         |
 | Deno utilities  | =Deno.test= + =@std/assert= | =tools/tests/debt_harvester.test.ts= | 8          |
 
 =maak ci= runs both, plus =maak nyc doctor=, =deno check=, =deno lint=
-and =deno fmt --check=. The CI workflow installs =guile-3.0= and runs
-=deno install --allow-scripts= before =maak ci=.
+and =deno fmt --check=. The CI workflow installs =guile-3.0= and
+=guile-json= and runs =deno install --allow-scripts= before =maak ci=.
 
 ** Guile suite
 #+begin_example
@@ -15,7 +15,8 @@ guile -L tools/lib tools/tests/nyc-test.scm
 #+end_example
 
 - Import the library with =(use-modules (nyc))=; it exports the API the
-  CLI uses.
+  CLI uses. =guile-json= provides the =(json)= module used by the
+  serializers and is listed in =manifest.scm= / installed by CI.
 - =test-begin= / =test-equal= / =test-assert= / =test-end=; exit code is
   the failure count check on =(test-runner-current)=.
 - Cover parsing, keyword writing, slugification, body extraction, front

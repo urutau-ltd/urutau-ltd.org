@@ -6,11 +6,12 @@
 ;;;
 ;;; Replaces tools/sitemap.ts, the old Deno feed writers and tools/search.ts.
 ;;; It reads the Org tree once and writes sitemap.xml, posts.rss, posts.json
-;;; and search.json using only ice-9, SRFI and nyc.
+;;; and search.json using ice-9, SRFI, the local modules and guile-json.
 
 (use-modules (ice-9 format)
              (ice-9 match)
              (ice-9 regex)
+             (json)
              (nyc)
              (search)
              (srfi srfi-1)
@@ -401,60 +402,30 @@ feed output reproducible across builds."
 
 ;;; ------------------------------------------------------------------ jsonfeed
 
-(define (json-string value)
-  (let ((port (open-output-string)))
-    (string-for-each
-     (lambda (c)
-       (let ((code (char->integer c)))
-         (cond
-           [(char=? c #\") (display "\\\"" port)]
-           [(char=? c #\\) (display "\\\\" port)]
-           [(char=? c #\newline) (display "\\n" port)]
-           [(char=? c #\return) (display "\\r" port)]
-           [(char=? c #\tab) (display "\\t" port)]
-           [(< code #x20) (format port "\\u~4,'0x" code)]
-           [else (display c port)])))
-     value)
-    (string-append "\"" (get-output-string port) "\"")))
-
-(define (json-array values)
-  (string-append "["
-                 (string-join (map json-string values) ",")
-                 "]"))
-
 (define (json-item entry)
   (let* ((url (string-append site (url-of (assoc-ref entry 'path))))
-         (date (entry-date entry))
-         (pairs
-          (append
-           (list (cons "id" (json-string url))
-                 (cons "url" (json-string url))
-                 (cons "title" (json-string (assoc-ref entry 'title)))
-                 (cons "language" (json-string "es"))
-                 (cons "content_html" (json-string (feed-body entry))))
-           (if (string-null? date)
-             '()
-             (list (cons "date_published"
-                         (json-string (string-append date
-                                                     "T00:00:00.000Z")))))
-           (list (cons "tags" (json-array (tags-of entry)))))))
-    (string-append
-     "{"
-     (string-join
-      (map (lambda (pair)
-             (string-append (json-string (car pair)) ":" (cdr pair)))
-           pairs)
-      ",")
-     "}")))
+         (date (entry-date entry)))
+    (append
+     (list (cons "id" url)
+           (cons "url" url)
+           (cons "title" (assoc-ref entry 'title))
+           (cons "language" "es")
+           (cons "content_html" (feed-body entry)))
+     (if (string-null? date)
+       '()
+       (list (cons "date_published"
+                   (string-append date "T00:00:00.000Z"))))
+     (list (cons "tags" (list->vector (tags-of entry)))))))
 
 (define json
-  (string-append
-   "{\"version\":\"https://jsonfeed.org/version/1.1\""
-   ",\"home_page_url\":" (json-string (string-append site "/"))
-   ",\"feed_url\":" (json-string (string-append site "/posts.json"))
-   ",\"language\":\"es\""
-   ",\"authors\":[{\"name\":\"FuncProgLinux\"}]"
-   ",\"items\":[" (string-join (map json-item posts) ",") "]}"))
+  (scm->json-string
+   (list (cons "version" "https://jsonfeed.org/version/1.1")
+         (cons "home_page_url" (string-append site "/"))
+         (cons "feed_url" (string-append site "/posts.json"))
+         (cons "language" "es")
+         (cons "authors" (vector (list (cons "name" "FuncProgLinux"))))
+         (cons "items" (list->vector (map json-item posts))))
+   #:pretty #f))
 
 (call-with-output-file json-out
                        (lambda (port) (display json port)))

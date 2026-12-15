@@ -154,7 +154,9 @@ Emacs with Org is what exports the pages; =deno task publish= runs
 Emacs in batch, then the Guile SSG post-processor (=tools/guile-publish.scm=)
 wraps and generates the site pages with small Deno helpers for highlight.js
 and OG rendering, then =tools/guile-post.scm= writes the sitemap, feeds and
-search index. =maak build= then runs Vite,
+search index. The Guile scripts also use =guile-json= (=(json)=), which is
+listed in =manifest.scm= and installed by the CI/Docker builders; =maak build=
+then runs Vite,
 the LibreJS labels, =tools/validate.scm=, which refuses any page that
 still contains Org markers or =file:///= links, and =tools/seo.scm=,
 which reports SEO findings.

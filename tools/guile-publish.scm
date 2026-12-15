@@ -123,20 +123,15 @@ posts carry frozen reading_words; new posts use this fallback."
 (define highlight-output ".cache/highlight-out")
 
 (define (write-highlight-jobs jobs path)
-  (call-with-output-file path
-    (lambda (port)
-      (display "[" port)
-      (let loop ((rest jobs) (first? #t))
-        (if (pair? rest)
-            (let ((job (car rest)))
-              (unless first? (display "," port))
-              (display "{\"html\":" port)
-              (display (json-string (car job)) port)
-              (display ",\"examples\":" port)
-              (display (if (cdr job) "true" "false") port)
-              (display "}" port)
-              (loop (cdr rest) #f))
-            (display "]" port))))))
+  (let ((payload
+         (list->vector
+          (map (lambda (job)
+                 (list (cons 'html (car job))
+                       (cons 'examples (cdr job))))
+               jobs))))
+    (call-with-output-file path
+      (lambda (port)
+        (display (json-string payload) port)))))
 
 (define (run-highlight jobs)
   "Run highlight.js over every queued HTML string in one Deno process."
@@ -165,26 +160,18 @@ posts carry frozen reading_words; new posts use this fallback."
     (ensure-dir ".cache")
     (call-with-output-file path
       (lambda (port)
-        (display "[" port)
-        (let loop ((rest posts) (first? #t))
-          (if (pair? rest)
-              (let ((entry (car rest)))
-                (unless first? (display "," port))
-                (display "{\"org\":" port)
-                (display (json-string (assoc-ref entry 'org)) port)
-                (display ",\"url\":" port)
-                (display (json-string (assoc-ref entry 'url)) port)
-                (display ",\"title\":" port)
-                (display (json-string (assoc-ref entry 'title)) port)
-                (display ",\"description\":" port)
-                (display (json-string (assoc-ref entry 'description)) port)
-                (display ",\"author\":" port)
-                (display (json-string (assoc-ref entry 'author)) port)
-                (display ",\"date\":" port)
-                (display (json-string (assoc-ref entry 'date)) port)
-                (display "}" port)
-                (loop (cdr rest) #f))
-              (display "]" port)))))))
+        (display
+         (json-string
+          (list->vector
+           (map (lambda (entry)
+                  (list (cons 'org (assoc-ref entry 'org))
+                        (cons 'url (assoc-ref entry 'url))
+                        (cons 'title (assoc-ref entry 'title))
+                        (cons 'description (assoc-ref entry 'description))
+                        (cons 'author (assoc-ref entry 'author))
+                        (cons 'date (assoc-ref entry 'date))))
+                posts)))
+         port)))))
 
 (define (run-og)
   (write-og-manifest)

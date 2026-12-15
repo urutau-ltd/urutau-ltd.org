@@ -9,8 +9,7 @@
 ;;; `file:///path`; this refuses both, then resolves every internal href/src,
 ;;; every sitemap URL and every service-worker shell URL against public/.
 ;;;
-;;; Only ice-9 and SRFI modules: CI installs Ubuntu's guile-3.0, which has no
-;;; extra Guile libraries.
+;;; Only ice-9 and SRFI modules; no external Guile libraries are needed.
 
 (use-modules (ice-9 format)
              (ice-9 ftw)
