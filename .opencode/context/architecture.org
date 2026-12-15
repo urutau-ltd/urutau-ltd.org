@@ -46,8 +46,7 @@ tools/                  Guile SSG plus small Deno/TypeScript helpers
 │   fonts.ts              Regenerates assets/static/fonts and assets/fonts.css
 assets/                   site.css, fonts.css, search.js, theme.js
 entry-client.ts           Vite entry
-vite.config.ts            Vite 8, outDir public/assets, LibreJS plugin
-tools/lib/librejs/              Vendored LibreJS Vite plugin
+vite.config.ts            Vite 8, outDir public/assets, JSR LibreJS plugin
 tools/lib/site.scm              Guile page chrome, metadata and HTML helpers
 tools/lib/nyc.scm               Guile content library
 tools/lib/search.scm            Guile search index

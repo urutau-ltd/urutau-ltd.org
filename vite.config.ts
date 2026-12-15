@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
-import { librejsPlugin } from "$urutau/lib/librejs/mod.ts";
+import { librejsPlugin } from "@urutau-ltd/vite-plugin-librejs";
 
 // The bundle includes missing.css's feed module, BSD-2-Clause; keep its notice
 // with the distributed bytes, below the LibreJS magnet the other plugin adds.
