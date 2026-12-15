@@ -21,10 +21,11 @@ tools/guile-publish.scm --labels (Guile) ▶ /jslicense/ from the Vite LibreJS t
 =maak build= runs =deno task publish= (Emacs + guile-publish.scm), then
 =deno task build= (Vite), =deno task labels= (=guile-publish.scm --labels=)
 and =deno task verify= (=tools/validate.scm= plus =tools/seo.scm=).
-=maak ci= runs =maak nyc doctor=, the Guile tests, =deno check=, lint, fmt
-and =deno test=. The Guile builders import =guile-json= (=(json)=);
+=maak ci= runs =maak nyc doctor=, the Guile tests, =sift ci .=, =deno check=,
+lint, fmt and =deno test=. The Guile builders import =guile-json= (=(json)=);
 Ubuntu/Debian package it as =guile-json= and Guix as =guile-json= in
-=manifest.scm=.
+=manifest.scm=. Scheme formatting and lint come from =sift=, configured by
+=sift.yaml= and packaged in =manifest.scm= alongside =guile-veritas=.
 
 ** Source tree
 #+begin_example
@@ -88,6 +89,8 @@ subsections =**=.
 |-----------------------------+---------------------------------------------------|
 | =maak build=                | Publish Org, build client, validate               |
 | =maak dev= / =maak publish= | Publish with drafts, serve =public/= on =:8000=   |
-| =maak ci=                   | nyc doctor, Guile tests, Deno check/lint/fmt/test |
+| =maak ci=                   | nyc doctor, Guile tests, sift, Deno check/lint/fmt/test |
+| =maak lint-scheme=          | sift ci .                                         |
+| =maak fmt-scheme=           | sift format --write .                             |
 | =maak image=                | Podman image (Debian builder + Alpine runtime)    |
 | =maak nyc add post "Title"= | New Org post                                      |

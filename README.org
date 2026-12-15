@@ -51,6 +51,7 @@ CloudFlare, fuck you ten thousand times.
 | =server.js=                              | Deno static server with gzip and canonical URLs                |
 | =tools/bin/nyc.scm=, =tools/lib/nyc.scm= | Guile content manager and library                              |
 | =tools/tests/=                           | SRFI-64 Guile tests and Deno tests                             |
+| =sift.yaml=                              | sift formatter/linter configuration for Scheme sources         |
 | =public/=                                | Generated output, never edited                                 |
 
 ** Usage
@@ -68,9 +69,11 @@ maak clean           # remove the generated public/ tree
 maak nyc -- ...         # content manager: add, list, doctor, draft, publish
 maak genmail -- ...     # contact challenge encoder/decoder
 maak harvest         # list every DEBT: comment as a Markdown ledger
-maak ci              # nyc doctor, Guile tests, Deno check/lint/fmt/test
-maak fmt             # deno fmt
+maak ci              # nyc doctor, Guile tests, sift, Deno check/lint/fmt/test
+maak fmt             # deno fmt + sift format --write
+maak fmt-scheme      # sift format --write .
 maak lint            # deno lint
+maak lint-scheme     # sift ci .
 maak image           # Podman image
 maak oci-run         # run the image on port 8000
 maak compose-up      # Podman compose stack with Caddy
@@ -82,6 +85,16 @@ maak push-image
 =maak= is packaged for Guix inside =manifest.scm=. The CI workflows run
 the same underlying steps directly from the table above, because GitHub
 runners do not carry Guix.
+
+** Scheme tooling
+The Scheme sources (=*.scm=) are formatted and linted by
+[[https://github.com/jjba23/sift][sift]]. =sift.yaml= selects square clause
+brackets, checks only =*.scm= files and keeps the warning backlog at zero;
+=negated-if= and =line-length= are excluded for the reasons documented in
+that file. Use =maak lint-scheme= and =maak fmt-scheme= (also part of
+=maak ci= and =maak fmt=), or run =sift lsp= from Emacs/Eglot or another LSP
+client for diagnostics and formatting in the editor. =manifest.scm= builds
+sift from its pinned v1.46.5 source.
 
 ** Development loop
 #+begin_example

@@ -25,6 +25,7 @@
 (use-modules (gnu packages bash)
              (gnu packages base)
              (gnu packages guile)
+             (gnu packages guile-xyz)
              (gnu packages linux)
              (guix packages)
              (guix git-download)
@@ -108,6 +109,77 @@ your existing scripts and tools.  It is inspired by the GNU Make utility
 but it does away with a lot of the complexity that comes with its history.")
     (license license:expat)))
 
+(define-public guile-veritas
+  (package
+    (name "guile-veritas")
+    (version "1.6.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/jjba23/veritas.git")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1lb80y2dks68a2jlr5xix9m8pyqnzwiqiaynbl05p463xxhzs0v7"))))
+    (build-system guile-build-system)
+    (arguments
+     (list #:source-directory "src"))
+    (native-inputs (list guile-3.0))
+    (propagated-inputs (list guile-fibers guile-json-4))
+    (home-page "https://github.com/jjba23/veritas")
+    (synopsis "Testing framework for Guile")
+    (description
+     "Veritas is a testing framework for Guile with an embedded domain
+specific language for test suites.")
+    (license license:lgpl3+)))
+
+(define-public sift
+  (package
+    (name "sift")
+    (version "1.46.5")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/jjba23/sift.git")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "02885h9dfpb4janjjrh0ymllf5vw38nhd32rgdpadvp4jnl4mfrv"))))
+    (build-system guile-build-system)
+    (arguments
+     (list #:source-directory "src"
+           #:phases
+           #~(modify-phases %standard-phases
+               (add-after 'install-documentation 'install-launcher
+                 (lambda* (#:key outputs #:allow-other-keys)
+                   (let* ((out #$output)
+                          (bin (string-append out "/bin"))
+                          (site (string-append out
+                                               "/share/guile/site/3.0")))
+                     (mkdir-p bin)
+                     (install-file "bin/sift" bin)
+                     (chmod (string-append bin "/sift") #o755)
+                     (substitute* (string-append bin "/sift")
+                       (("-L \"\\$here/../src\"")
+                        (string-append "-L \"" site "\" -C \""
+                                       out "/lib/guile/3.0/site-ccache\""))
+                       (("exec guile")
+                        (string-append
+                         "exec " #$(file-append guile-3.0 "/bin/guile"))))))))))
+    (native-inputs (list guile-veritas))
+    (inputs (list guile-3.0))
+    (home-page "https://github.com/jjba23/sift")
+    (synopsis "Dialect-aware formatter and linter for Scheme and Lisp dialects")
+    (description
+     "sift formats and lints Scheme, Racket, Emacs Lisp and Common Lisp without
+losing a byte: it reads every comment, blank line and reader prefix into a
+node of its own, so formatting is reversible and idempotent, and its
+checkers are documented, independently testable and aware of which dialect
+they are looking at.")
+    (license license:expat)))
+
 (concatenate-manifests (list (specifications->manifest
                               (list
                                "gcc-toolchain"
@@ -130,4 +202,4 @@ but it does away with a lot of the complexity that comes with its history.")
                                "guile-json"
                                "podman"
                                "podman-compose"))
-                             (packages->manifest (list maak))))
+                             (packages->manifest (list maak sift))))

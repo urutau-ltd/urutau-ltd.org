@@ -1,0 +1,21 @@
+# sift configuration for the repository's Scheme sources.
+style: community
+brackets: square
+severity: warning
+# Only Scheme sources; site.el and .dir-locals.el are Emacs Lisp files with
+# their own packaging conventions.
+file-filter:
+  - "*.scm"
+  - "**/*.scm"
+  - "!node_modules/**"
+  - "!public/**"
+  - "!.cache/**"
+# Embedded HTML/JSON template lines are kept as single string literals; wrapping
+# them adds string-append noise without making the markup easier to read.
+# negated-if's suggested fix in sift 1.46.5 rewrites every
+# (if (not test) then else) to (unless test then else), which in Guile runs
+# both arms when TEST is false. Keep the rule off until it distinguishes
+# one-armed ifs from two-armed ones.
+exclude-checkers:
+  - negated-if
+  - line-length

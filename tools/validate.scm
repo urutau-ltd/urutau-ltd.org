@@ -181,8 +181,8 @@
     (not (string-prefix? "//" raw))
     (let* ((url (before-char (before-char raw #\#) #\?))
            (path (catch #t
-                   (lambda () (percent-decode (substring url 1)))
-                   (lambda _ #f))))
+                        (lambda () (percent-decode (substring url 1)))
+                        (lambda _ #f))))
       (and path (safe-target? path)
         (cond
           [(string-null? path) "index.html"]

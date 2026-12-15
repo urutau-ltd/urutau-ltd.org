@@ -78,7 +78,7 @@
   (test-equal "a leaked address is reported once" 1 (length issues))
   (test-assert "the leaked address is named"
     (if (string-contains (assoc-ref (car issues) 'message) "a@b.co")
-        #t #f)))
+      #t #f)))
 
 (test-equal "anchors percent-encode heading text"
   "<h2 id=\"%C2%BFdeno%3F\" tabindex=\"-1\"><a class=\"text-decoration-none\" href=\"#%C2%BFdeno%3F\">§</a> ¿Deno?</h2>"

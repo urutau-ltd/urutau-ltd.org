@@ -158,12 +158,23 @@
   (log-step "HARVESTING DEBT MARKERS")
   ($ '("deno" "task" "harvest_debt")))
 
+(define (lint-scheme)
+  "Check Scheme formatting and lint with sift."
+  (log-step "CHECKING SCHEME FORMAT AND LINT")
+  ($ '("sift" "ci" ".")))
+
+(define (fmt-scheme)
+  "Format the Scheme sources with sift."
+  (log-step "FORMATTING SCHEME SOURCES")
+  ($ '("sift" "format" "--write" ".")))
+
 (define (ci)
-  "Run the content checks, the Guile tests and deno check/lint/fmt/test."
+  "Run content checks, Guile/sift/Deno checks and tests."
   (log-step "CHECKING CONTENT")
   ($ '("tools/bin/nyc.scm" "doctor"))
   (log-step "TESTING THE GUILECODE")
   ($ '("guile" "-L" "tools/lib" "tools/tests/nyc-test.scm"))
+  (lint-scheme)
   (log-step "CHECKING TYPES")
   ($ (cons "deno" (cons "check" %deno-sources)))
   (log-step "LINTING")
@@ -174,8 +185,9 @@
   ($ '("deno" "test")))
 
 (define (fmt)
-  "Format the repository source with deno fmt."
-  ($ '("deno" "fmt")))
+  "Format JavaScript and Scheme sources."
+  ($ '("deno" "fmt"))
+  (fmt-scheme))
 
 (define (lint)
   "Lint the Deno sources."

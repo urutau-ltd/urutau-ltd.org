@@ -40,3 +40,9 @@ jobs:
           deno lint
           deno fmt --check
           deno test
+
+      - name: Check Scheme with sift
+        uses: jjba23/sift@v1.46.5
+        with:
+          paths: .
+          sarif-file: /dev/null

@@ -8,8 +8,8 @@
 ;;; #+draft.
 
 (define-module (nyc)
-  #:use-module (ice-9 ftw)
   #:use-module (ice-9 format)
+  #:use-module (ice-9 ftw)
   #:use-module (ice-9 regex)
   #:use-module (ice-9 textual-ports)
   #:use-module (json)
@@ -55,7 +55,7 @@
 
 (define (post-path? path)
   (and (string? path) (string-prefix? "content/blog/articles/" path)
-       (string-suffix? ".org" path)))
+    (string-suffix? ".org" path)))
 
 (define (protected-path? rel)
   (any (lambda (prefix) (string-prefix? prefix rel))
@@ -72,14 +72,14 @@
   "Ordered alist of #+key: value, keys lowercased."
   (let loop ((lines (read-lines text)) (acc '()))
     (if (null? lines)
-        (reverse acc)
-        (let ((match (regexp-exec keyword-rx (car lines))))
-          (loop (cdr lines)
-                (if match
-                    (acons (string-downcase (match:substring match 1))
-                           (string-trim-both (match:substring match 2))
-                           acc)
-                    acc))))))
+      (reverse acc)
+      (let ((match (regexp-exec keyword-rx (car lines))))
+        (loop (cdr lines)
+              (if match
+                (acons (string-downcase (match:substring match 1))
+                       (string-trim-both (match:substring match 2))
+                       acc)
+                acc))))))
 
 (define (keyword-ref keys name)
   (assoc-ref keys name))
@@ -92,12 +92,12 @@
   "TEXT without its #+keyword header lines, for word counts and checks."
   (let loop ((lines (read-lines text)) (seen-header #f) (out '()))
     (if (null? lines)
-        (string-trim-both (string-join (reverse out) "\n") #\newline)
-        (let ((line (car lines)))
-          (if (or (regexp-exec keyword-rx line)
-                  (and (not seen-header) (string-null? (string-trim line))))
-              (loop (cdr lines) (or seen-header (not (string-null? line))) out)
-              (loop (cdr lines) #t (cons line out)))))))
+      (string-trim-both (string-join (reverse out) "\n") #\newline)
+      (let ((line (car lines)))
+        (if (or (regexp-exec keyword-rx line)
+              (and (not seen-header) (string-null? (string-trim line))))
+          (loop (cdr lines) (or seen-header (not (string-null? line))) out)
+          (loop (cdr lines) #t (cons line out)))))))
 
 (define (set-keyword text name value)
   "Set #+NAME: VALUE, keeping the keyword block together."
@@ -108,20 +108,20 @@
          (last-keyword
           (let loop ((rest lines) (i 0) (last #f))
             (if (null? rest) last
-                (loop (cdr rest) (+ i 1)
-                      (if (regexp-exec keyword-rx (car rest)) i last))))))
-    (cond (existing
-           (string-join
-            (append (take lines existing) (list new)
-                    (drop lines (+ existing 1)))
-            "\n"))
-          (last-keyword
-           (string-join
-            (append (take lines (+ last-keyword 1))
-                    (list new)
-                    (drop lines (+ last-keyword 1)))
-            "\n"))
-          (else (string-join (cons new lines) "\n")))))
+              (loop (cdr rest) (+ i 1)
+                    (if (regexp-exec keyword-rx (car rest)) i last))))))
+    (cond [existing
+            (string-join
+             (append (take lines existing) (list new)
+                     (drop lines (+ existing 1)))
+             "\n")]
+          [last-keyword
+            (string-join
+             (append (take lines (+ last-keyword 1))
+                     (list new)
+                     (drop lines (+ last-keyword 1)))
+             "\n")]
+          [else (string-join (cons new lines) "\n")])))
 
 ;;; -------------------------------------------------------------------- util
 
@@ -137,9 +137,9 @@
          (kept (string-filter
                 (lambda (c)
                   (or (char-whitespace? c)
-                      (char=? c #\-)
-                      (and (char>=? c #\a) (char<=? c #\z))
-                      (and (char>=? c #\0) (char<=? c #\9))))
+                    (char=? c #\-)
+                    (and (char>=? c #\a) (char<=? c #\z))
+                    (and (char>=? c #\0) (char<=? c #\9))))
                 bare))
          (dashed (string-map (lambda (c) (if (char-whitespace? c) #\- c))
                              kept)))
@@ -148,8 +148,8 @@
         [(null? chars) (list->string (reverse out))]
         [(char=? (car chars) #\-)
          (if prev-hyphen
-             (loop (cdr chars) out #t)
-             (loop (cdr chars) (cons #\- out) #t))]
+           (loop (cdr chars) out #t)
+           (loop (cdr chars) (cons #\- out) #t))]
         [else (loop (cdr chars) (cons (car chars) out) #f)]))))
 
 (define (normalize-tag value) (slugify value))
@@ -179,8 +179,8 @@
                                 word))
                   (string-split (string-map (lambda (c)
                                               (if (or (char-alphabetic? c)
-                                                      (char-numeric? c))
-                                                  c #\space))
+                                                    (char-numeric? c))
+                                                c #\space))
                                             text)
                                 #\space))))
 
@@ -206,54 +206,53 @@
          (date (keyword-ref keys "date"))
          (draft (keyword-ref keys "draft"))
          (post? (post-path? path))
-         (body (org-body text))
          (email (plain-email? text))
          (order (keyword-order text))
          (sorted (filter (lambda (k) (member k order)) expected-order)))
     (append
      (if (and title (not (string-null? title))) '()
-         (list (issue "error" "missing_title" path
-                      "Missing '#+title' keyword.")))
+       (list (issue "error" "missing_title" path
+                    "Missing '#+title' keyword.")))
      (if (and post? (or (not date) (string-null? date)))
-         (list (issue "error" "missing_date" path
-                      "Missing '#+date' keyword on a post."))
-         '())
+       (list (issue "error" "missing_date" path
+                    "Missing '#+date' keyword on a post."))
+       '())
      (if (and post? date
-              (not (regexp-exec (make-regexp "^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-                                date)))
-         (list (issue "error" "invalid_date" path
-                      (format #f "Date '~a' must use YYYY-MM-DD." date)))
-         '())
+           (not (regexp-exec (make-regexp "^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+                             date)))
+       (list (issue "error" "invalid_date" path
+                    (format #f "Date '~a' must use YYYY-MM-DD." date)))
+       '())
      (if draft
-         (if (valid-draft? draft) '()
-             (list (issue "error" "invalid_draft" path
-                          "Draft must be true or false.")))
-         '())
+       (if (valid-draft? draft) '()
+         (list (issue "error" "invalid_draft" path
+                      "Draft must be true or false.")))
+       '())
      (if (equal? order sorted) '()
-         (list (issue "warning" "keyword_order" path
-                      "Keywords are not in the canonical order.")))
+       (list (issue "warning" "keyword_order" path
+                    "Keywords are not in the canonical order.")))
      (if (and post? (not (keyword-ref keys "description")))
-         (list (issue "warning" "missing_description" path
-                      "Post without '#+description'."))
-         '())
+       (list (issue "warning" "missing_description" path
+                    "Post without '#+description'."))
+       '())
      (if email
-         (let ((address (match:substring email)))
-           (if (or (regexp-exec (make-regexp "^(example|user|name|test)@"
-                                             regexp/icase) address)
-                   (regexp-exec (make-regexp "@(example|email)\\.(com|org|net)$"
-                                             regexp/icase) address))
-               '()
-               (list (issue "warning" "public_email" path
-                            (format #f "Possible public e-mail address: <~a>."
-                                    address)))))
-         '())
+       (let ((address (match:substring email)))
+         (if (or (regexp-exec (make-regexp "^(example|user|name|test)@"
+                                           regexp/icase) address)
+               (regexp-exec (make-regexp "@(example|email)\\.(com|org|net)$"
+                                         regexp/icase) address))
+           '()
+           (list (issue "warning" "public_email" path
+                        (format #f "Possible public e-mail address: <~a>."
+                                address)))))
+       '())
      (if (regexp-exec (make-regexp
                        "^[ \t]*#\\+(INCLUDE|SETUPFILE):"
                        (logior regexp/icase regexp/newline))
                       text)
-         (list (issue "error" "remote_include" path
-                      "Refusing #+INCLUDE/#+SETUPFILE in site content."))
-         '())
+       (list (issue "error" "remote_include" path
+                    "Refusing #+INCLUDE/#+SETUPFILE in site content."))
+       '())
      '())))
 
 (define (check-file path) (check-text path (read-file path)))
@@ -261,56 +260,56 @@
 (define (org-files root)
   (define (walk dir acc)
     (if (not (file-exists? dir))
-        acc
-        (fold (lambda (entry acc)
-                (let ((path (string-append dir "/" entry)))
-                  (cond ((member entry '("." "..")) acc)
-                        ((eq? (stat:type (lstat path)) 'directory)
-                         (walk path acc))
-                        ((string-suffix? ".org" entry) (cons path acc))
-                        (else acc))))
-              acc
-              (scandir dir))))
+      acc
+      (fold (lambda (entry acc)
+              (let ((path (string-append dir "/" entry)))
+                (cond [(member entry '("." "..")) acc]
+                      [(eq? (stat:type (lstat path)) 'directory)
+                       (walk path acc)]
+                      [(string-suffix? ".org" entry) (cons path acc)]
+                      [else acc])))
+            acc
+            (scandir dir))))
   (walk root '()))
 
 (define (field-values entry field)
   (let ((raw (keyword-ref (assoc-ref entry 'keys) field)))
-    (cond ((not raw) '())
-          ((string=? field "keywords")
+    (cond [(not raw) '()]
+          [(string=? field "keywords")
            (filter (lambda (v) (not (string-null? v)))
-                   (map string-trim-both (string-split raw #\,))))
-          (else (list raw)))))
+                   (map string-trim-both (string-split raw #\,)))]
+          [else (list raw)])))
 
 (define (detect-taxonomy-collisions entries field url-of code)
   (let ((groups (make-hash-table)))
     (for-each
      (lambda (entry)
-       (if (post-path? (assoc-ref entry 'path))
-           (for-each
-            (lambda (value)
-              (let* ((url (url-of value))
-                     (bucket (hash-ref groups url '())))
-                (hash-set! groups url
-                           (cons (list (assoc-ref entry 'path) value)
-                                 bucket))))
-            (field-values entry field))))
+       (when (post-path? (assoc-ref entry 'path))
+         (for-each
+          (lambda (value)
+            (let* ((url (url-of value))
+                   (bucket (hash-ref groups url '())))
+              (hash-set! groups url
+                         (cons (list (assoc-ref entry 'path) value)
+                               bucket))))
+          (field-values entry field))))
      entries)
     (let ((issues '()))
       (hash-for-each
        (lambda (url bucket)
-         (let ((labels (delete-duplicates
-                        (map (lambda (pair)
-                               (string-downcase (cadr pair)))
-                             bucket))))
-           (if (> (length labels) 1)
-               (for-each
-                (lambda (path)
-                  (set! issues
-                        (cons (issue "error" code path
-                                     (format #f "~a values collapse to ~a."
-                                             field url))
-                              issues)))
-                (delete-duplicates (map car bucket))))))
+         (let ((label-names (delete-duplicates
+                             (map (lambda (pair)
+                                    (string-downcase (cadr pair)))
+                                  bucket))))
+           (when (> (length label-names) 1)
+             (for-each
+              (lambda (path)
+                (set! issues
+                      (cons (issue "error" code path
+                                   (format #f "~a values collapse to ~a."
+                                           field url))
+                            issues)))
+              (delete-duplicates (map car bucket))))))
        groups)
       issues)))
 
@@ -321,8 +320,8 @@
                 (keys (parse-keywords text))
                 (prefix (string-append root "/"))
                 (rel (if (string-prefix? prefix path)
-                         (substring path (string-length prefix))
-                         path)))
+                       (substring path (string-length prefix))
+                       path)))
            (list (cons 'path rel)
                  (cons 'keys keys)
                  (cons 'title (or (keyword-ref keys "title") ""))
@@ -352,7 +351,7 @@
 (define (path->entry root rel)
   "Resolve REL under ROOT, refusing escapes."
   (let* ((clean (if (absolute-file-name? rel)
-                    (substring rel 1)
-                    rel))
+                  (substring rel 1)
+                  rel))
          (full (string-append root "/" clean)))
     (values full clean)))

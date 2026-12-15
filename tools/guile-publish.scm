@@ -31,12 +31,12 @@
 (define (labels-extract-table labels)
   "The first <table>…</table> fragment, or an empty string."
   (if (not (string-contains labels "<table"))
-      ""
-      (let* ((start (string-contains labels "<table"))
-             (end (string-contains labels "</table>" start)))
-        (if end
-            (substring labels start (+ end (string-length "</table>")))
-            ""))))
+    ""
+    (let* ((start (string-contains labels "<table"))
+           (end (string-contains labels "</table>" start)))
+      (if end
+        (substring labels start (+ end (string-length "</table>")))
+        ""))))
 
 (define (labels-basename path)
   (let ((slash (string-rindex path #\/)))
@@ -54,42 +54,42 @@
            (map labels-row (list "/js/theme-init.js"
                                  "/js/register-sw.js"
                                  "/js/contact-reveal.js"))))
-         (fixed
+         (href-fixed
           (string-replace-all table "href=\"../site.js\""
                               "href=\"/assets/site.js\""))
-         (fixed (string-replace-all fixed
-                                    "<td></td>"
-                                    "<td><a href=\"/assets/site.js\">Source</a></td>"))
-         (fixed (string-replace-all
-                 fixed
-                 "<td><a href=\"https://www.gnu.org/licenses/agpl-3.0.html\">"
-                 "<td><a rel=\"license\" href=\"https://www.gnu.org/licenses/agpl-3.0.html\">")))
-    (replace-first fixed "</tbody>" (string-append extra "</tbody>"))))
+         (source-fixed (string-replace-all href-fixed
+                                           "<td></td>"
+                                           "<td><a href=\"/assets/site.js\">Source</a></td>"))
+         (license-fixed (string-replace-all
+                         source-fixed
+                         "<td><a href=\"https://www.gnu.org/licenses/agpl-3.0.html\">"
+                         "<td><a rel=\"license\" href=\"https://www.gnu.org/licenses/agpl-3.0.html\">")))
+    (replace-first license-fixed "</tbody>" (string-append extra "</tbody>"))))
 
 (define (write-labels)
-  (let ((labels (try-read-public labels-table-file)))
-    (if (not labels)
-        #f
-        (begin
-          (write-public
-           "jslicense/index.html"
-           (page
-            "JavaScript License Information"
-            "Información de licencias y código fuente de los archivos JavaScript usados en el sitio."
-            "/jslicense/"
-            (string-append "<h1>JavaScript License Information</h1>"
-                           (labels-fixed-table (labels-extract-table labels)))))
-          #t))))
+  (let ((source-table (try-read-public labels-table-file)))
+    (if source-table
+      (begin
+        (write-public
+         "jslicense/index.html"
+         (page
+          "JavaScript License Information"
+          "Información de licencias y código fuente de los archivos JavaScript usados en el sitio."
+          "/jslicense/"
+          (string-append "<h1>JavaScript License Information</h1>"
+                         (labels-fixed-table (labels-extract-table source-table)))))
+        #t)
+      #f)))
 
 (let ((args (cdr (command-line))))
   (when (and (pair? args) (string=? (car args) "--labels"))
     (if (write-labels)
-        (begin (format #t "labels: jslicense written~%") (exit 0))
-        (begin
-          (format (current-error-port)
-                  "labels: ~a missing; run deno task build first~%"
-                  labels-table-file)
-          (exit 1)))))
+      (begin (format #t "labels: jslicense written~%") (exit 0))
+      (begin
+        (format (current-error-port)
+                "labels: ~a missing; run deno task build first~%"
+                labels-table-file)
+        (exit 1)))))
 
 (define include-drafts? (equal? (getenv "URUTAU_DRAFTS") "include"))
 
@@ -113,42 +113,42 @@
 
 (define (remove-tree path)
   (catch #t
-    (lambda ()
-      (cond
-        [(not (file-exists? path)) #t]
-        [(eq? (stat:type (stat path)) 'directory)
-         (let* ((port (opendir path))
-                (names
-                 (let loop ((acc '()))
-                   (let ((entry (readdir port)))
-                     (if (eof-object? entry)
-                         (begin (closedir port) (reverse acc))
-                         (if (member entry '("." ".."))
-                             (loop acc)
-                             (loop (cons entry acc))))))))
-           (for-each (lambda (name)
-                       (remove-tree (string-append path "/" name)))
-                     names)
-           (catch #t (lambda () (rmdir path)) (lambda _ #t)))]
-        [else (catch #t (lambda () (delete-file path)) (lambda _ #t))]))
-    (lambda _ #t)))
+         (lambda ()
+           (cond
+             [(not (file-exists? path)) #t]
+             [(eq? (stat:type (stat path)) 'directory)
+              (let* ((port (opendir path))
+                     (names
+                      (let loop ((acc '()))
+                        (let ((entry (readdir port)))
+                          (if (eof-object? entry)
+                            (begin (closedir port) (reverse acc))
+                            (if (member entry '("." ".."))
+                              (loop acc)
+                              (loop (cons entry acc))))))))
+                (for-each (lambda (name)
+                            (remove-tree (string-append path "/" name)))
+                          names)
+                (catch #t (lambda () (rmdir path)) (lambda _ #t)))]
+             [else (catch #t (lambda () (delete-file path)) (lambda _ #t))]))
+         (lambda _ #t)))
 
 (define (remove-first-title html)
   (let ((start (string-contains html "<h1 class=\"title\">")))
     (if (not start)
-        html
-        (let ((end (string-contains html "</h1>" start)))
-          (if end
-              (string-append (substring html 0 start)
-                             (substring html (+ end 5)))
-              html)))))
+      html
+      (let ((end (string-contains html "</h1>" start)))
+        (if end
+          (string-append (substring html 0 start)
+                         (substring html (+ end 5)))
+          html)))))
 
 (define (strip-body-chrome raw description)
   (let* ((body-open (let loop ((start 0) (last #f))
                       (let ((hit (string-contains raw "<body" start)))
                         (if hit
-                            (loop (+ hit 5) hit)
-                            last))))
+                          (loop (+ hit 5) hit)
+                          last))))
          (after-open (if body-open (+ body-open 5) 0))
          (gt (if body-open (string-contains raw ">" after-open) #f))
          (without-head (if gt (substring raw (+ gt 1)) raw))
@@ -163,13 +163,13 @@ posts carry frozen reading_words; new posts use this fallback."
   (let* ((without-title
           (let ((start (string-contains html "<h1")))
             (if start
-                (let ((gt (string-contains html ">" start))
-                      (end (string-contains html "</h1>" start)))
-                  (if (and gt end)
-                      (string-append (substring html 0 start)
-                                     (substring html (+ end 5)))
-                      html))
-                html)))
+              (let ((gt (string-contains html ">" start))
+                    (end (string-contains html "</h1>" start)))
+                (if (and gt end)
+                  (string-append (substring html 0 start)
+                                 (substring html (+ end 5)))
+                  html))
+              html)))
          (text without-title)
          (stripped (regexp-substitute/global
                     #f "<[^>]+>" text 'pre " " 'post))
@@ -178,14 +178,14 @@ posts carry frozen reading_words; new posts use this fallback."
     (let ((len (string-length decoded)))
       (let loop ((i 0) (in-word #f) (words 0))
         (if (>= i len)
-            words
-            (let ((c (string-ref decoded i)))
-              (if (or (char-alphabetic? c) (char-numeric? c)
-                      (and (char=? c #\') in-word))
-                  (if in-word
-                      (loop (+ i 1) #t words)
-                      (loop (+ i 1) #t (+ words 1)))
-                  (loop (+ i 1) #f words))))))))
+          words
+          (let ((c (string-ref decoded i)))
+            (if (or (char-alphabetic? c) (char-numeric? c)
+                  (and (char=? c #\') in-word))
+              (if in-word
+                (loop (+ i 1) #t words)
+                (loop (+ i 1) #t (+ words 1)))
+              (loop (+ i 1) #f words))))))))
 
 ;;; --------------------------------------------------------- external helpers
 
@@ -200,48 +200,48 @@ posts carry frozen reading_words; new posts use this fallback."
                        (cons 'examples (cdr job))))
                jobs))))
     (call-with-output-file path
-      (lambda (port)
-        (display (json-string payload) port)))))
+                           (lambda (port)
+                             (display (json-string payload) port)))))
 
 (define (run-highlight jobs)
   "Run highlight.js over every queued HTML string in one Deno process."
   (if (null? jobs)
-      '()
-      (begin
-        (ensure-dir ".cache")
-        (write-highlight-jobs jobs highlight-input)
-        (let ((status (status:exit-val
-                       (system* "deno" "run" "-P=publish" "tools/highlight.js"
-                                "--in" highlight-input
-                                "--out" highlight-output))))
-          (unless (and status (zero? status))
-            (error "guile-publish: highlight.js failed"))
-          (let loop ((i 0) (acc '()))
-            (if (= i (length jobs))
-                (reverse acc)
-                (loop (+ i 1)
-                      (cons (slurp-file
-                             (string-append highlight-output "/"
-                                            (number->string i) ".html"))
-                            acc))))))))
+    '()
+    (begin
+      (ensure-dir ".cache")
+      (write-highlight-jobs jobs highlight-input)
+      (let ((status (status:exit-val
+                     (system* "deno" "run" "-P=publish" "tools/highlight.js"
+                              "--in" highlight-input
+                              "--out" highlight-output))))
+        (unless (and status (zero? status))
+          (error "guile-publish: highlight.js failed"))
+        (let loop ((i 0) (acc '()))
+          (if (= i (length jobs))
+            (reverse acc)
+            (loop (+ i 1)
+                  (cons (slurp-file
+                         (string-append highlight-output "/"
+                                        (number->string i) ".html"))
+                        acc))))))))
 
 (define (write-og-manifest)
   (let ((path ".cache/og-manifest.json"))
     (ensure-dir ".cache")
     (call-with-output-file path
-      (lambda (port)
-        (display
-         (json-string
-          (list->vector
-           (map (lambda (entry)
-                  (list (cons 'org (assoc-ref entry 'org))
-                        (cons 'url (assoc-ref entry 'url))
-                        (cons 'title (assoc-ref entry 'title))
-                        (cons 'description (assoc-ref entry 'description))
-                        (cons 'author (assoc-ref entry 'author))
-                        (cons 'date (assoc-ref entry 'date))))
-                posts)))
-         port)))))
+                           (lambda (port)
+                             (display
+                              (json-string
+                               (list->vector
+                                (map (lambda (entry)
+                                       (list (cons 'org (assoc-ref entry 'org))
+                                             (cons 'url (assoc-ref entry 'url))
+                                             (cons 'title (assoc-ref entry 'title))
+                                             (cons 'description (assoc-ref entry 'description))
+                                             (cons 'author (assoc-ref entry 'author))
+                                             (cons 'date (assoc-ref entry 'date))))
+                                     posts)))
+                              port)))))
 
 (define (run-og)
   (write-og-manifest)
@@ -273,28 +273,28 @@ posts carry frozen reading_words; new posts use this fallback."
      (unless (or is-article? is-wiki-page?)
        (let ((flat (try-read-public file)))
          (if (not flat)
-             (let* ((rel (if (string-suffix? ".html" file)
-                             (string-drop-right file 5)
-                             file))
-                    (dir (if (string-suffix? "/index" rel)
-                             #f
-                             (string-append rel "/index.html"))))
-               (if (or (not dir) (not (try-read-public dir)))
-                   (error "publish: missing " file)))
-             (let* ((html (fix-links flat))
-                    (html (if (string-contains html "<h2")
-                              (promote-headings (remove-first-title html))
-                              html))
-                    (pre (inject-toc (anchor-headings html 1))))
-               (queue!
-                pre #t
-                (lambda (highlighted)
-                  (let ((meta (append
-                               (list (cons 'type "website")
-                                     (cons 'kind "website"))
-                               entry)))
-                    (write-public file
-                                  (wrap (label-tables highlighted) meta)))))))))))
+           (let* ((rel (if (string-suffix? ".html" file)
+                         (string-drop-right file 5)
+                         file))
+                  (dir (if (string-suffix? "/index" rel)
+                         #f
+                         (string-append rel "/index.html"))))
+             (when (or (not dir) (not (try-read-public dir)))
+               (error "publish: missing " file)))
+           (let* ((linked (fix-links flat))
+                  (html (if (string-contains linked "<h2")
+                          (promote-headings (remove-first-title linked))
+                          linked))
+                  (pre (inject-toc (anchor-headings html 1))))
+             (queue!
+              pre #t
+              (lambda (highlighted)
+                (let ((meta (append
+                             (list (cons 'type "website")
+                                   (cons 'kind "website"))
+                             entry)))
+                  (write-public file
+                                (wrap (label-tables highlighted) meta)))))))))))
  all)
 
 ;;; ----------------------------------------------------------- wiki pages
@@ -308,28 +308,28 @@ posts carry frozen reading_words; new posts use this fallback."
 
 (define (project-href project-name slug)
   (if (string=? slug "index")
-      (string-append "/wiki/" project-name "/")
-      (string-append "/wiki/" project-name "/" slug "/")))
+    (string-append "/wiki/" project-name "/")
+    (string-append "/wiki/" project-name "/" slug "/")))
 
 (define (read-dir-names path)
   (let ((port (opendir path)))
     (let loop ((acc '()))
       (let ((entry (readdir port)))
         (if (eof-object? entry)
-            (begin (closedir port) (reverse acc))
-            (if (member entry '("." ".."))
-                (loop acc)
-                (loop (cons entry acc))))))))
+          (begin (closedir port) (reverse acc))
+          (if (member entry '("." ".."))
+            (loop acc)
+            (loop (cons entry acc))))))))
 
 (define (directory? path)
   (and (file-exists? path)
-       (eq? (stat:type (stat path)) 'directory)))
+    (eq? (stat:type (stat path)) 'directory)))
 
 (define (wiki-entry o prefix plen)
   (let* ((rest (substring o plen))
          (slug (if (string-suffix? ".org" rest)
-                   (string-drop-right rest 4)
-                   rest))
+                 (string-drop-right rest 4)
+                 rest))
          (title (org-title o))
          (entry (find (lambda (d)
                         (string=? (assoc-ref d 'org)
@@ -350,8 +350,8 @@ posts carry frozen reading_words; new posts use this fallback."
                         (esc (assoc-ref p 'title))
                         "</a>")))
             (if (string=? (assoc-ref p 'slug) "index")
-                (string-append "<li><strong>" anch "</strong></li>")
-                (string-append "<li>" anch "</li>"))))
+              (string-append "<li><strong>" anch "</strong></li>")
+              (string-append "<li>" anch "</li>"))))
         sorted)))
 
 (define (queue-wiki-page! entry project-name name links file)
@@ -394,13 +394,13 @@ posts carry frozen reading_words; new posts use this fallback."
    (lambda (project-name)
      (let ((project-path (string-append public-dir "/wiki/" project-name)))
        (when (and (directory? project-path)
-                  (not (string=? project-name "projects")))
+               (not (string=? project-name "projects")))
          (let* ((prefix (string-append "wiki/" project-name "/"))
                 (plen (string-length prefix))
                 (orgs (filter
                        (lambda (o)
                          (and (string-prefix? prefix o)
-                              (not (string-contains (substring o plen) "/"))))
+                           (not (string-contains (substring o plen) "/"))))
                        wiki-orgs))
                 (pages (map (lambda (o) (wiki-entry o prefix plen)) orgs))
                 (index-page (find (lambda (p)
@@ -408,7 +408,7 @@ posts carry frozen reading_words; new posts use this fallback."
                                   pages))
                 (name (wiki-name project-name
                                  (and index-page
-                                      (assoc-ref index-page 'title))))
+                                   (assoc-ref index-page 'title))))
                 (sorted (sort pages
                               (lambda (a b)
                                 (string<? (assoc-ref a 'title)
@@ -430,8 +430,8 @@ posts carry frozen reading_words; new posts use this fallback."
                     (cons 'display name)
                     (cons 'description
                           (if index-page
-                              (assoc-ref (assoc-ref index-page 'doc) 'description)
-                              ""))
+                            (assoc-ref (assoc-ref index-page 'doc) 'description)
+                            ""))
                     (cons 'pages
                           (map (lambda (p)
                                  (list
@@ -476,11 +476,11 @@ posts carry frozen reading_words; new posts use this fallback."
              (let* ((reading-words (assoc-ref entry 'reading-words))
                     (reading-minutes (assoc-ref entry 'reading-minutes))
                     (words (if (> reading-words 0)
-                               reading-words
-                               (count-reading-words raw)))
+                             reading-words
+                             (count-reading-words raw)))
                     (minutes (if (> reading-minutes 0)
-                                 reading-minutes
-                                 (max 1 (quotient (+ words 274) 275))))
+                               reading-minutes
+                               (max 1 (quotient (+ words 274) 275))))
                     (meta (post-meta-html entry words minutes))
                     (doc (cons (cons 'type "article") entry))
                     (pre (inject-toc
@@ -492,10 +492,10 @@ posts carry frozen reading_words; new posts use this fallback."
                 (lambda (highlighted)
                   (let* ((html (label-tables highlighted))
                          (with-meta (if (string-contains html "post-meta")
-                                        html
-                                        (replace-first html "</h1>"
-                                                       (string-append
-                                                        "</h1>" meta)))))
+                                      html
+                                      (replace-first html "</h1>"
+                                                     (string-append
+                                                      "</h1>" meta)))))
                     (write-public source with-meta)
                     (write-public
                      (string-append "posts/" type "/" name "/index.html")
@@ -529,16 +529,16 @@ posts carry frozen reading_words; new posts use this fallback."
    "</div><p>"
    (esc (let ((sample (assoc-ref entry 'sample)))
           (if (string-null? sample)
-              (assoc-ref entry 'description)
-              sample)))
+            (assoc-ref entry 'description)
+            sample)))
    "</p><a href=\"" (assoc-ref entry 'url)
    "\">Leer más...</a></article>"))
 
 (define (take-n list n)
   (let loop ((rest list) (i 0) (acc '()))
     (if (or (null? rest) (= i n))
-        (reverse acc)
-        (loop (cdr rest) (+ i 1) (cons (car rest) acc)))))
+      (reverse acc)
+      (loop (cdr rest) (+ i 1) (cons (car rest) acc)))))
 
 (write-public
  "index.html"
@@ -551,9 +551,9 @@ posts carry frozen reading_words; new posts use this fallback."
    (string-concatenate
     (let loop ((rest (take-n posts 3)) (i 0) (acc '()))
       (if (null? rest)
-          (reverse acc)
-          (loop (cdr rest) (+ i 1)
-                (cons (home-card (car rest) i) acc)))))
+        (reverse acc)
+        (loop (cdr rest) (+ i 1)
+              (cons (home-card (car rest) i) acc)))))
    "</div></section>")))
 
 (write-public
@@ -575,7 +575,7 @@ posts carry frozen reading_words; new posts use this fallback."
           (first (car list))
           (label (or (find (lambda (tag) (string=? (slugify tag) k))
                            (assoc-ref first 'tags))
-                     k))
+                   k))
           (title (string-append "Posts etiquetados como " label)))
      (write-public
       (string-append "tags/" k "/index.html")
@@ -609,32 +609,32 @@ posts carry frozen reading_words; new posts use this fallback."
 (define project-cards
   (let loop ((rest wiki-projects) (i 0) (acc '()))
     (if (null? rest)
-        (string-concatenate (reverse acc))
-        (let* ((p (car rest))
-               (pages (assoc-ref p 'pages))
-               (card-pages
-                (string-concatenate
-                 (map (lambda (page)
-                        (string-append "<li><a href=\""
-                                       (esc (assoc-ref page 'url)) "\">"
-                                       (esc (assoc-ref page 'title))
-                                       "</a></li>"))
-                      pages))))
-          (loop
-           (cdr rest) (+ i 1)
-           (cons
-            (string-append
-             "<article class=\"box flex-grow:1\" aria-labelledby=\"project-"
-             (number->string i) "\"><h2 id=\"project-" (number->string i)
-             "\"><a href=\"/wiki/projects/"
-             (esc (assoc-ref p 'slug)) "/\">"
-             (esc (assoc-ref p 'display))
-             "</a></h2><p><strong>" (number->string (length pages))
-             " páginas</strong></p><p>"
-             (esc (assoc-ref p 'description))
-             "</p><ul class=\"list-of-links\">"
-             card-pages "</ul></article>")
-            acc))))))
+      (string-concatenate (reverse acc))
+      (let* ((p (car rest))
+             (pages (assoc-ref p 'pages))
+             (card-pages
+              (string-concatenate
+               (map (lambda (page)
+                      (string-append "<li><a href=\""
+                                     (esc (assoc-ref page 'url)) "\">"
+                                     (esc (assoc-ref page 'title))
+                                     "</a></li>"))
+                    pages))))
+        (loop
+         (cdr rest) (+ i 1)
+         (cons
+          (string-append
+           "<article class=\"box flex-grow:1\" aria-labelledby=\"project-"
+           (number->string i) "\"><h2 id=\"project-" (number->string i)
+           "\"><a href=\"/wiki/projects/"
+           (esc (assoc-ref p 'slug)) "/\">"
+           (esc (assoc-ref p 'display))
+           "</a></h2><p><strong>" (number->string (length pages))
+           " páginas</strong></p><p>"
+           (esc (assoc-ref p 'description))
+           "</p><ul class=\"list-of-links\">"
+           card-pages "</ul></article>")
+          acc))))))
 
 (write-public
  "wiki/index.html"
@@ -685,25 +685,25 @@ posts carry frozen reading_words; new posts use this fallback."
        (call-with-values (lambda () (post-path entry))
          (lambda (type name)
            (if type
-               (let ((flat (string-append public-dir "/blog/articles/"
-                                          type "/" name ".html")))
-                 (catch #t (lambda () (delete-file flat)) (lambda _ #t)))
-               (let* ((org (assoc-ref entry 'org))
-                      (rel (if (string-prefix? "content/" org)
+             (let ((flat (string-append public-dir "/blog/articles/"
+                                        type "/" name ".html")))
+               (catch #t (lambda () (delete-file flat)) (lambda _ #t)))
+             (let* ((org (assoc-ref entry 'org))
+                    (org-rel (if (string-prefix? "content/" org)
                                (substring org (string-length "content/"))
                                org))
-                      (rel (if (string-suffix? ".org" rel)
-                               (string-drop-right rel 4)
-                               rel)))
-                 (unless (or (member rel '("404" "offline"))
-                             (string-suffix? "/index" rel))
-                   (let ((flat (string-append public-dir "/" rel ".html")))
-                     (let ((content (try-read-public (string-append rel ".html"))))
-                       (when content
-                         (write-public (string-append rel "/index.html") content)
-                         (catch #t
-                           (lambda () (delete-file flat))
-                           (lambda _ #t)))))))))))))
+                    (rel (if (string-suffix? ".org" org-rel)
+                           (string-drop-right org-rel 4)
+                           org-rel)))
+               (unless (or (member rel '("404" "offline"))
+                         (string-suffix? "/index" rel))
+                 (let ((flat (string-append public-dir "/" rel ".html")))
+                   (let ((content (try-read-public (string-append rel ".html"))))
+                     (when content
+                       (write-public (string-append rel "/index.html") content)
+                       (catch #t
+                              (lambda () (delete-file flat))
+                              (lambda _ #t)))))))))))))
  all)
 
 ;; Pages earlier builds of this port served that the live site does not.
@@ -724,30 +724,30 @@ posts carry frozen reading_words; new posts use this fallback."
             (let loop ((acc '()))
               (let ((entry (readdir types-port)))
                 (if (eof-object? entry)
-                    (begin (closedir types-port) (reverse acc))
-                    (if (member entry '("." ".."))
-                        (loop acc)
-                        (loop (cons entry acc))))))))
+                  (begin (closedir types-port) (reverse acc))
+                  (if (member entry '("." ".."))
+                    (loop acc)
+                    (loop (cons entry acc))))))))
       (for-each
        (lambda (type)
          (let ((type-dir (string-append public-dir "/posts/" type)))
            (when (and (file-exists? type-dir)
-                      (eq? (stat:type (stat type-dir)) 'directory))
+                   (eq? (stat:type (stat type-dir)) 'directory))
              (let* ((port (opendir type-dir))
                     (names
                      (let loop ((acc '()))
                        (let ((entry (readdir port)))
                          (if (eof-object? entry)
-                             (begin (closedir port) (reverse acc))
-                             (if (member entry '("." ".."))
-                                 (loop acc)
-                                 (loop (cons entry acc))))))))
+                           (begin (closedir port) (reverse acc))
+                           (if (member entry '("." ".."))
+                             (loop acc)
+                             (loop (cons entry acc))))))))
                (for-each
                 (lambda (name)
                   (let ((path (string-append type-dir "/" name)))
                     (when (and (eq? (stat:type (stat path)) 'directory)
-                               (not (member (string-append type "/" name)
-                                            kept)))
+                            (not (member (string-append type "/" name)
+                                         kept)))
                       (remove-tree path))))
                 names)))))
        types))))
@@ -771,9 +771,9 @@ posts carry frozen reading_words; new posts use this fallback."
 
 (define (latest entries)
   (if (null? entries)
-      0
-      (apply max (map (lambda (entry) (mtime (assoc-ref entry 'org)))
-                      entries))))
+    0
+    (apply max (map (lambda (entry) (mtime (assoc-ref entry 'org)))
+                    entries))))
 
 (define (hash-values table)
   (let ((out '()))
@@ -834,19 +834,19 @@ posts carry frozen reading_words; new posts use this fallback."
         (lambda (a b) (string<? (car a) (car b)))))
 
 (call-with-output-file sitemap-out
-  (lambda (port)
-    (display "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" port)
-    (display (string-append
-              "<urlset"
-              " xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\""
-              " xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">")
-             port)
-    (for-each
-     (lambda (entry)
-       (format port "<url><loc>~a~a</loc><lastmod>~a</lastmod></url>"
-               SITE (car entry) (cdr entry)))
-     ordered-sitemap)
-    (display "</urlset>\n" port)))
+                       (lambda (port)
+                         (display "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" port)
+                         (display (string-append
+                                   "<urlset"
+                                   " xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\""
+                                   " xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">")
+                                  port)
+                         (for-each
+                          (lambda (entry)
+                            (format port "<url><loc>~a~a</loc><lastmod>~a</lastmod></url>"
+                                    site-url (car entry) (cdr entry)))
+                          ordered-sitemap)
+                         (display "</urlset>\n" port)))
 
 (format #t "sitemap: ~a URLs at ~a~%" (length ordered-sitemap) sitemap-out)
 
@@ -868,12 +868,12 @@ posts carry frozen reading_words; new posts use this fallback."
   "Remove the first OPEN … CLOSE block, as the Deno regexes did."
   (let ((start (string-contains text open)))
     (if start
-        (let ((end (string-contains text close start)))
-          (if end
-              (string-append (substring text 0 start)
-                             (substring text (+ end (string-length close))))
-              text))
-        text)))
+      (let ((end (string-contains text close start)))
+        (if end
+          (string-append (substring text 0 start)
+                         (substring text (+ end (string-length close))))
+          text))
+      text)))
 
 (define (post-parts entry)
   (let* ((rel (substring (assoc-ref entry 'org)
@@ -892,12 +892,12 @@ posts carry frozen reading_words; new posts use this fallback."
              (open (string-contains html "<main")))
         (let* ((body
                 (if open
-                    (let ((gt (string-index html #\> open))
-                          (end (string-contains html "</main>" open)))
-                      (if (and gt end)
-                          (substring html (+ gt 1) end)
-                          ""))
-                    "")))
+                  (let ((gt (string-index html #\> open))
+                        (end (string-contains html "</main>" open)))
+                    (if (and gt end)
+                      (substring html (+ gt 1) end)
+                      ""))
+                  "")))
           (drop-block
            (drop-block body "<p class=\"post-meta\">" "</p>")
            "<div class=\"container\">Etiquetas:" "</div>"))))))
@@ -942,14 +942,14 @@ feed output reproducible across builds."
       [else "Thu, 01 Jan 1970 00:00:00 GMT"])))
 
 (define (rss-item entry)
-  (let* ((url (string-append SITE (assoc-ref entry 'url)))
+  (let* ((url (string-append site-url (assoc-ref entry 'url)))
          (date (entry-date entry))
          (body (string-replace-all
                 (string-replace-all (feed-body entry)
                                     "href=\"#"
                                     (string-append "href=\"" url "#"))
                 "src=\"/"
-                (string-append "src=\"" SITE "/"))))
+                (string-append "src=\"" site-url "/"))))
     (string-append
      "<item>\n"
      "      <title>" (xml-escape (assoc-ref entry 'title)) "</title>\n"
@@ -975,8 +975,8 @@ feed output reproducible across builds."
    " xmlns:slash=\"http://purl.org/rss/1.0/modules/slash/\""
    " version=\"2.0\">\n"
    "  <channel>\n"
-   "    <link>" SITE "/</link>\n"
-   "    <atom:link href=\"" SITE "/posts.rss\" rel=\"self\" "
+   "    <link>" site-url "/</link>\n"
+   "    <atom:link href=\"" site-url "/posts.rss\" rel=\"self\" "
    "type=\"application/rss+xml\"/>\n"
    "    <lastBuildDate>" (last-build-rfc-822) "</lastBuildDate>\n"
    "    <language>es</language>\n"
@@ -989,10 +989,10 @@ feed output reproducible across builds."
    "</rss>"))
 
 (call-with-output-file rss-out
-  (lambda (port) (display rss port)))
+                       (lambda (port) (display rss port)))
 
 (define (json-item entry)
-  (let* ((url (string-append SITE (assoc-ref entry 'url)))
+  (let* ((url (string-append site-url (assoc-ref entry 'url)))
          (date (entry-date entry)))
     (append
      (list (cons "id" url)
@@ -1001,23 +1001,23 @@ feed output reproducible across builds."
            (cons "language" "es")
            (cons "content_html" (feed-body entry)))
      (if (string-null? date)
-         '()
-         (list (cons "date_published"
-                     (string-append date "T00:00:00.000Z"))))
+       '()
+       (list (cons "date_published"
+                   (string-append date "T00:00:00.000Z"))))
      (list (cons "tags" (list->vector (assoc-ref entry 'tags)))))))
 
 (define json-feed
   (scm->json-string
    (list (cons "version" "https://jsonfeed.org/version/1.1")
-         (cons "home_page_url" (string-append SITE "/"))
-         (cons "feed_url" (string-append SITE "/posts.json"))
+         (cons "home_page_url" (string-append site-url "/"))
+         (cons "feed_url" (string-append site-url "/posts.json"))
          (cons "language" "es")
          (cons "authors" (vector (list (cons "name" "FuncProgLinux"))))
          (cons "items" (list->vector (map json-item posts))))
    #:pretty #f))
 
 (call-with-output-file json-out
-  (lambda (port) (display json-feed port)))
+                       (lambda (port) (display json-feed port)))
 
 (format #t "feeds: ~a posts at ~a and ~a~%" (length posts) rss-out json-out)
 
@@ -1039,50 +1039,50 @@ feed output reproducible across builds."
 
 (define (search-read-cached-text rel html)
   (catch #t
-    (lambda ()
-      (call-with-input-file (search-cache-file rel)
-        (lambda (port)
-          (and (equal? (get-line port) (search-cache-key html))
-               (get-string-all port)))))
-    (lambda _ #f)))
+         (lambda ()
+           (call-with-input-file (search-cache-file rel)
+                                 (lambda (port)
+                                   (and (equal? (get-line port) (search-cache-key html))
+                                     (get-string-all port)))))
+         (lambda _ #f)))
 
 (define (search-write-cached-text rel html text)
   (catch #t
-    (lambda ()
-      (let ((file (search-cache-file rel)))
-        (ensure-dir (dirname file))
-        (call-with-output-file file
-          (lambda (port)
-            (display (search-cache-key html) port)
-            (newline port)
-            (display text port)))))
-    (lambda _ #f)))
+         (lambda ()
+           (let ((file (search-cache-file rel)))
+             (ensure-dir (dirname file))
+             (call-with-output-file file
+                                    (lambda (port)
+                                      (display (search-cache-key html) port)
+                                      (newline port)
+                                      (display text port)))))
+         (lambda _ #f)))
 
 (define (text-for-url url)
   (let* ((rel (published-file url))
          (path (string-append public-dir "/" rel)))
     (if (file-exists? path)
-        (let ((html (slurp-file path)))
-          (or (search-read-cached-text rel html)
-              (let ((text (text-of html)))
-                (search-write-cached-text rel html text)
-                text)))
-        "")))
+      (let ((html (slurp-file path)))
+        (or (search-read-cached-text rel html)
+          (let ((text (text-of html)))
+            (search-write-cached-text rel html text)
+            text)))
+      "")))
 
 (define (remove-delimited text open close)
   "Remove every OPEN ... CLOSE block, replacing it with a space."
   (let loop ((start 0) (parts '()))
     (let ((hit (string-contains text open start)))
       (if hit
-          (let ((end (string-contains text close (+ hit (string-length open)))))
-            (if end
-                (loop (+ end (string-length close))
-                      (cons " "
-                            (cons (substring text start hit) parts)))
-                (string-concatenate
-                 (reverse (cons (substring text start) parts)))))
-          (string-concatenate
-           (reverse (cons (substring text start) parts)))))))
+        (let ((end (string-contains text close (+ hit (string-length open)))))
+          (if end
+            (loop (+ end (string-length close))
+                  (cons " "
+                        (cons (substring text start hit) parts)))
+            (string-concatenate
+             (reverse (cons (substring text start) parts)))))
+        (string-concatenate
+         (reverse (cons (substring text start) parts)))))))
 
 (define (element-rx tag)
   (make-regexp (string-append "<" tag "([ \t\r\n][^>]*)?>")
@@ -1098,77 +1098,77 @@ feed output reproducible across builds."
     (let loop ((start 0) (parts '()))
       (let ((match (regexp-exec open text start)))
         (if match
-            (let ((end (regexp-exec close text (match:end match 0))))
-              (if end
-                  (loop (match:end end 0)
-                        (cons " "
-                              (cons (substring text start (match:start match 0))
-                                    parts)))
-                  (string-concatenate
-                   (reverse (cons (substring text start) parts)))))
-            (string-concatenate
-             (reverse (cons (substring text start) parts))))))))
+          (let ((end (regexp-exec close text (match:end match 0))))
+            (if end
+              (loop (match:end end 0)
+                    (cons " "
+                          (cons (substring text start (match:start match 0))
+                                parts)))
+              (string-concatenate
+               (reverse (cons (substring text start) parts)))))
+          (string-concatenate
+           (reverse (cons (substring text start) parts))))))))
 
 (define (nav-end text class hit)
   "End of the NAV starting at HIT when it carries CLASS, otherwise #f."
   (let ((len (string-length text))
         (after (+ hit 4)))
     (and (< after len)
-         (or (char=? (string-ref text after) #\>)
-             (char-whitespace? (string-ref text after)))
-         (let ((gt (string-index text #\> after)))
-           (and gt
-                (string-contains
-                 (string-downcase (substring text hit (+ gt 1)))
-                 class)
-                (let ((close (string-contains-ci text "</nav" (+ gt 1))))
-                  (and close (string-index text #\> close))))))))
+      (or (char=? (string-ref text after) #\>)
+        (char-whitespace? (string-ref text after)))
+      (let ((gt (string-index text #\> after)))
+        (and gt
+          (string-contains
+           (string-downcase (substring text hit (+ gt 1)))
+           class)
+          (let ((close (string-contains-ci text "</nav" (+ gt 1))))
+            (and close (string-index text #\> close))))))))
 
 (define (remove-nav-class text class)
   "Remove `<nav ... class=CLASS ...> ... </nav>`, as the regexes did."
   (define (ranges search found)
     (let ((hit (string-contains-ci text "<nav" search)))
       (if hit
-          (let ((end (nav-end text class hit)))
-            (if end
-                (ranges end (cons (cons hit (+ end 1)) found))
-                (ranges (+ hit 1) found)))
-          (reverse found))))
+        (let ((end (nav-end text class hit)))
+          (if end
+            (ranges end (cons (cons hit (+ end 1)) found))
+            (ranges (+ hit 1) found)))
+        (reverse found))))
   (define (remove start remaining parts)
     (if (null? remaining)
-        (string-concatenate
-         (reverse (cons (substring text start) parts)))
-        (let ((range (car remaining)))
-          (remove (cdr range) (cdr remaining)
-                  (cons " " (cons (substring text start (car range))
-                                  parts))))))
+      (string-concatenate
+       (reverse (cons (substring text start) parts)))
+      (let ((range (car remaining)))
+        (remove (cdr range) (cdr remaining)
+                (cons " " (cons (substring text start (car range))
+                                parts))))))
   (remove 0 (ranges 0 (quote ())) (quote ())))
 
 (define (remove-literal-block text open close)
   (let loop ((start 0) (parts '()))
     (let ((hit (string-contains text open start)))
       (if hit
-          (let ((end (string-contains text close (+ hit (string-length open)))))
-            (if end
-                (loop (+ end (string-length close))
-                      (cons " " (cons (substring text start hit) parts)))
-                (string-concatenate
-                 (reverse (cons (substring text start) parts)))))
-          (string-concatenate
-           (reverse (cons (substring text start) parts)))))))
+        (let ((end (string-contains text close (+ hit (string-length open)))))
+          (if end
+            (loop (+ end (string-length close))
+                  (cons " " (cons (substring text start hit) parts)))
+            (string-concatenate
+             (reverse (cons (substring text start) parts)))))
+        (string-concatenate
+         (reverse (cons (substring text start) parts)))))))
 
 (define (main-content html)
   (let ((hit (string-contains-ci html "<main")))
     (if (and hit
-             (< (+ hit 5) (string-length html))
-             (or (char=? (string-ref html (+ hit 5)) #\>)
-                 (char-whitespace? (string-ref html (+ hit 5)))))
-        (let ((start (string-index html #\> hit)))
-          (if start
-              (let ((close (string-contains-ci html "</main" (+ start 1))))
-                (if close (substring html (+ start 1) close) ""))
-              ""))
-        "")))
+          (< (+ hit 5) (string-length html))
+          (or (char=? (string-ref html (+ hit 5)) #\>)
+            (char-whitespace? (string-ref html (+ hit 5)))))
+      (let ((start (string-index html #\> hit)))
+        (if start
+          (let ((close (string-contains-ci html "</main" (+ start 1))))
+            (if close (substring html (+ start 1) close) ""))
+          ""))
+      "")))
 
 (define entities
   '(("amp" . "&") ("lt" . "<") ("gt" . ">") ("quot" . "\"")
@@ -1183,58 +1183,58 @@ feed output reproducible across builds."
 
 (define (entity-value body match)
   (if (string-prefix? "#" body)
-      (let* ((hex? (and (> (string-length body) 1)
-                        (memv (string-ref body 1) '(#\x #\X))))
-             (digits (substring body (if hex? 2 1)))
-             (code (string->number digits (if hex? 16 10))))
-        (if (and code (<= 0 code #x10ffff))
-            (string (integer->char code))
-            match))
-      (or (assoc-ref entities (string-downcase body)) match)))
+    (let* ((hex? (and (> (string-length body) 1)
+                   (memv (string-ref body 1) '(#\x #\X))))
+           (digits (substring body (if hex? 2 1)))
+           (code (string->number digits (if hex? 16 10))))
+      (if (and code (<= 0 code #x10ffff))
+        (string (integer->char code))
+        match))
+    (or (assoc-ref entities (string-downcase body)) match)))
 
 (define (decode-entities text)
   (let loop ((start 0) (parts '()))
     (let ((match (regexp-exec entity-rx text start)))
       (if match
-          (loop (match:end match 0)
-                (cons (entity-value (match:substring match 1)
-                                    (match:substring match 0))
-                      (cons (substring text start (match:start match 0))
-                            parts)))
-          (string-concatenate
-           (reverse (cons (substring text start) parts)))))))
+        (loop (match:end match 0)
+              (cons (entity-value (match:substring match 1)
+                                  (match:substring match 0))
+                    (cons (substring text start (match:start match 0))
+                          parts)))
+        (string-concatenate
+         (reverse (cons (substring text start) parts)))))))
 
 (define (strip-tags text)
   "Replace every `<...>` with a space, like the regex `<[^>]*>` did."
   (let ((len (string-length text)))
     (let loop ((i 0) (start 0) (parts '()))
       (if (>= i len)
-          (string-concatenate
-           (reverse (cons (substring text start) parts)))
-          (if (char=? (string-ref text i) #\<)
-              (let ((end (string-index text #\> i)))
-                (if end
-                    (loop (+ end 1) (+ end 1)
-                          (cons " " (cons (substring text start i) parts)))
-                    (string-concatenate
-                     (reverse (cons (substring text start) parts)))))
-              (loop (+ i 1) start parts))))))
+        (string-concatenate
+         (reverse (cons (substring text start) parts)))
+        (if (char=? (string-ref text i) #\<)
+          (let ((end (string-index text #\> i)))
+            (if end
+              (loop (+ end 1) (+ end 1)
+                    (cons " " (cons (substring text start i) parts)))
+              (string-concatenate
+               (reverse (cons (substring text start) parts)))))
+          (loop (+ i 1) start parts))))))
 
 (define (collapse-space text)
   (let ((len (string-length text)))
     (define (skip i)
       (if (and (< i len) (char-whitespace? (string-ref text i)))
-          (skip (+ i 1))
-          i))
+        (skip (+ i 1))
+        i))
     (let loop ((i 0) (start 0) (parts '()))
       (if (>= i len)
-          (string-trim-both
-           (string-concatenate (reverse (cons (substring text start) parts))))
-          (if (char-whitespace? (string-ref text i))
-              (let ((next (skip (+ i 1))))
-                (loop next next
-                      (cons " " (cons (substring text start i) parts))))
-              (loop (+ i 1) start parts))))))
+        (string-trim-both
+         (string-concatenate (reverse (cons (substring text start) parts))))
+        (if (char-whitespace? (string-ref text i))
+          (let ((next (skip (+ i 1))))
+            (loop next next
+                  (cons " " (cons (substring text start i) parts))))
+          (loop (+ i 1) start parts))))))
 
 (define (text-of html)
   (let* ((main (main-content html))
@@ -1270,8 +1270,8 @@ feed output reproducible across builds."
         (lambda (k)
           (let ((hit (assoc k groups)))
             (if hit
-                (set-cdr! hit (cons entry (cdr hit)))
-                (set! groups (acons k (list entry) groups)))))
+              (set-cdr! hit (cons entry (cdr hit)))
+              (set! groups (acons k (list entry) groups)))))
         (key entry)))
      entries)
     (map (lambda (group) (cons (car group) (reverse (cdr group))))
@@ -1282,7 +1282,7 @@ feed output reproducible across builds."
          (first (cadr group)))
     (or (find (lambda (tag) (string=? (slugify tag) slug))
               (assoc-ref first 'tags))
-        slug)))
+      slug)))
 
 (define (archive-entry url title description)
   (list (cons 'url url)
@@ -1340,8 +1340,8 @@ feed output reproducible across builds."
          (index (list->vector
                  (map search-index-entry (append all archive)))))
     (call-with-output-file (string-append public-dir "/search.json")
-      (lambda (port)
-        (display (scm->json-string index #:pretty #f) port)))
+                           (lambda (port)
+                             (display (scm->json-string index #:pretty #f) port)))
     (length all)))
 
 (define search-count (write-search))
@@ -1353,13 +1353,13 @@ feed output reproducible across builds."
     (unless (file-exists? dir)
       (mkdir dir))
     (call-with-output-file (string-append dir "/trust.txt")
-      (lambda (port)
-        (display "contact=https://urutau-ltd.org/contact\n" port)
-        (display "datatrainingallowed=no" port)))
+                           (lambda (port)
+                             (display "contact=https://urutau-ltd.org/contact\n" port)
+                             (display "datatrainingallowed=no" port)))
     (call-with-output-file (string-append dir "/gpc.json")
-      (lambda (port)
-        (display "{\n  \"gpc\": true,\n  \"lastUpdate\": \"2026-07-15\"\n}"
-                 port)))))
+                           (lambda (port)
+                             (display "{\n  \"gpc\": true,\n  \"lastUpdate\": \"2026-07-15\"\n}"
+                                      port)))))
 
 (write-well-known)
 (format #t "well-known: trust.txt and gpc.json at ~a/.well-known~%"

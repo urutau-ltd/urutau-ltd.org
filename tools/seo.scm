@@ -125,17 +125,17 @@
 
 (define (decode-entities text)
   (if (not (string-contains text "&"))
-      text
-      (let loop ((start 0) (parts '()))
-        (let ((match (regexp-exec entity-rx text start)))
-          (if match
-              (loop (match:end match 0)
-                    (cons (entity-value (match:substring match 1)
-                                        (match:substring match 0))
-                          (cons (substring text start (match:start match 0))
-                                parts)))
-              (string-concatenate
-               (reverse (cons (substring text start) parts))))))))
+    text
+    (let loop ((start 0) (parts '()))
+      (let ((match (regexp-exec entity-rx text start)))
+        (if match
+          (loop (match:end match 0)
+                (cons (entity-value (match:substring match 1)
+                                    (match:substring match 0))
+                      (cons (substring text start (match:start match 0))
+                            parts)))
+          (string-concatenate
+           (reverse (cons (substring text start) parts))))))))
 
 (define (tag-end text start)
   "Index of the `>' closing the tag starting at START, respecting quotes."
@@ -257,28 +257,28 @@
     ;; scanning every word for uppercase characters. Fall back when a character
     ;; expands under downcasing (e.g. U+0130), which would shift word boundaries.
     (if (not (= (string-length lower) (string-length text)))
-        (common-percentage-fallback text)
-        (let ((len (string-length lower))
-              (words (make-hash-table)))
-          (let loop ((i 0) (start #f))
-            (if (>= i len)
-                (begin
-                  (when start
-                    (hash-set! words (substring lower start i) #t))
-                  (let ((total 0) (common 0))
-                    (hash-for-each
-                     (lambda (word _)
-                       (set! total (+ total 1))
-                       (when (hash-ref common-set word)
-                         (set! common (+ common 1))))
-                     words)
-                    (if (zero? total) 0 (* 100.0 (/ common total)))))
-                (if (word-char? (string-ref lower i))
-                    (loop (+ i 1) (or start i))
-                    (begin
-                      (when start
-                        (hash-set! words (substring lower start i) #t))
-                      (loop (+ i 1) #f)))))))))
+      (common-percentage-fallback text)
+      (let ((len (string-length lower))
+            (words (make-hash-table)))
+        (let loop ((i 0) (start #f))
+          (if (>= i len)
+            (begin
+              (when start
+                (hash-set! words (substring lower start i) #t))
+              (let ((total 0) (common 0))
+                (hash-for-each
+                 (lambda (word _)
+                   (set! total (+ total 1))
+                   (when (hash-ref common-set word)
+                     (set! common (+ common 1))))
+                 words)
+                (if (zero? total) 0 (* 100.0 (/ common total)))))
+            (if (word-char? (string-ref lower i))
+              (loop (+ i 1) (or start i))
+              (begin
+                (when start
+                  (hash-set! words (substring lower start i) #t))
+                (loop (+ i 1) #f)))))))))
 
 ;;; -------------------------------------------------------------- HTML lookup
 
@@ -322,9 +322,9 @@
             (let ((tag (substring html hit (+ end 1))))
               (if (and (tag-boundary? html (+ hit 5))
                     (string-contains-ci tag "name=\"description\""))
-                  (let ((value (attr-value tag "content")))
-                    (if value value (loop (+ end 1))))
-                  (loop (+ end 1))))
+                (let ((value (attr-value tag "content")))
+                  (if value value (loop (+ end 1))))
+                (loop (+ end 1))))
             #f))
         #f))))
 
@@ -408,10 +408,10 @@
     (cond
       [(and min (< count min)) (list 'too-short count)]
       [(and max (> count max)) (list 'too-long count)]
-      [(and max-common
-            (let ((value (common-percentage text)))
-              (and (>= value max-common) (list 'common value))))]
-      [else #f])))
+      [else
+        (and max-common
+          (let ((value (common-percentage text)))
+            (and (>= value max-common) (list 'common value))))])))
 
 (define (unit-name unit)
   (case unit

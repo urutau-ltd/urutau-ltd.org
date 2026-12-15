@@ -10,12 +10,12 @@
 (define args (cdr (command-line)))
 
 (cond
-  ((and (pair? args) (string=? (car args) "harvest"))
-   (harvest-debt))
-  ((or (null? args) (string=? (car args) "mcp"))
-   (run-mcp-server))
-  (else
-   (format (current-error-port)
-           "code-tools: usage: code-tools.scm [harvest|mcp]\n")
-   (exit 2)))
+  [(and (pair? args) (string=? (car args) "harvest"))
+   (harvest-debt)]
+  [(or (null? args) (string=? (car args) "mcp"))
+   (run-mcp-server)]
+  [else
+    (format (current-error-port)
+            "code-tools: usage: code-tools.scm [harvest|mcp]\n")
+    (exit 2)])
 ;;; code-tools.scm ends here.

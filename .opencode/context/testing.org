@@ -5,9 +5,11 @@
 | Guile tools     | GNU Guile + SRFI-64         | =tools/tests/nyc-test.scm=           | 32         |
 | Deno utilities  | =Deno.test= + =@std/assert= | =tools/tests/og.test.js=             | 2          |
 
-=maak ci= runs both, plus =maak nyc doctor=, =deno check=, =deno lint=
-and =deno fmt --check=. The CI workflow installs =guile-3.0= and
-=guile-json= and runs =deno install --allow-scripts= before =maak ci=.
+=maak ci= runs both, plus =maak nyc doctor=, =sift ci .=, =deno check=,
+=deno lint=, =deno fmt --check= and =deno test=. The CI workflow installs
+=guile-3.0= and =guile-json=, runs =deno install --allow-scripts=, repeats
+the =maak ci= steps and runs the pinned =jjba23/sift@v1.46.5= action.
+=sift= is configured by =sift.yaml= and checks only =*.scm= sources.
 
 ** Guile suite
 #+begin_example

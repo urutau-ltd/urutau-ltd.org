@@ -19,42 +19,42 @@
 (define %profile "/tmp/urutau-debug")
 
 (define (port-open? port)
-    "Return #t if a Chrome DevTools Protocol endpoint already accepts connections on 127.0.0.1:PORT."
-    (let ((sock (socket AF_INET SOCK_STREAM 0)))
-        (catch #t
-            (lambda ()
-                (connect sock AF_INET (inet-pton AF_INET "127.0.0.1") port)
-                (close sock)
-                #t)
-            (lambda (key . args)
-                (close sock)
-                #f))))
+  "Return #t if a Chrome DevTools Protocol endpoint already accepts connections on 127.0.0.1:PORT."
+  (let ((sock (socket AF_INET SOCK_STREAM 0)))
+    (catch #t
+           (lambda ()
+             (connect sock AF_INET (inet-pton AF_INET "127.0.0.1") port)
+             (close sock)
+             #t)
+           (lambda (key . args)
+             (close sock)
+             #f))))
 
 (define (cleanup)
-    "Delete the throwaway debug profile."
-    (system* "rm" "-rf" %profile))
+  "Delete the throwaway debug profile."
+  (system* "rm" "-rf" %profile))
 
 (define (launch)
-    "Run chromium; report spawn failures instead of dying silently."
-    (catch #t
-        (lambda ()
-            (system* "flatpak"
-                     "run"
-                     "--share=network"
-                     "--command=chromium"
-                     "io.github.ungoogled_software.ungoogled_chromium"
-                     (format #f "--remote-debugging-port=~a" %port)
-                     (format #f "--user-data-dir=~a" %profile)))
-        (lambda (key . args)
-            (format (current-error-port)
-                    "Could not launch flatpak (~a). Is flatpak installed?~%" key)
-            (exit 1))))
+  "Run chromium; report spawn failures instead of dying silently."
+  (catch #t
+         (lambda ()
+           (system* "flatpak"
+                    "run"
+                    "--share=network"
+                    "--command=chromium"
+                    "io.github.ungoogled_software.ungoogled_chromium"
+                    (format #f "--remote-debugging-port=~a" %port)
+                    (format #f "--user-data-dir=~a" %profile)))
+         (lambda (key . args)
+           (format (current-error-port)
+                   "Could not launch flatpak (~a). Is flatpak installed?~%" key)
+           (exit 1))))
 
 (if (port-open? %port)
-    (begin
-        (format #t "Chrome DevTools Protocol already listening on 127.0.0.1:~a, skipping launch.~%" %port)
-        (exit 0))
-    (let ((status (launch)))
-        (cleanup)
-        (exit status)))
+  (begin
+    (format #t "Chrome DevTools Protocol already listening on 127.0.0.1:~a, skipping launch.~%" %port)
+    (exit 0))
+  (let ((status (launch)))
+    (cleanup)
+    (exit status)))
 ;;; launch-flatpak.scm ends here.

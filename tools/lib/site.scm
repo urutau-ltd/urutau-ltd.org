@@ -15,17 +15,17 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
   #:use-module (srfi srfi-19)
-  #:export (SITE public-dir content-dir default-description
-            slurp-file write-public try-read-public
-            org-files url-of doc docs post-path post-entry? is-post?
-            by-date-desc group-by esc
-            anchor-headings promote-headings fix-links label-tables
-            inject-toc short-date format-date
-            page bare-page wrap wrap-post published-path org-title
-            feed link-list schema json-string
-            replace-first string-replace-all))
+  #:export (site-url public-dir content-dir default-description
+                     slurp-file write-public try-read-public
+                     org-files url-of doc docs post-path post-entry? is-post?
+                     by-date-desc group-by esc
+                     anchor-headings promote-headings fix-links label-tables
+                     inject-toc short-date format-date
+                     page bare-page wrap wrap-post published-path org-title
+                     feed link-list schema json-string
+                     replace-first string-replace-all))
 
-(define SITE "https://urutau-ltd.org")
+(define site-url "https://urutau-ltd.org")
 (define public-dir "public")
 (define content-dir "content")
 (define default-description "Una instalación perdida en tu oído")
@@ -34,42 +34,42 @@
 
 (define (char-space? c)
   (or (char-whitespace? c)
-      (char=? c (integer->char #xa0))
-      (char=? c (integer->char #x2028))
-      (char=? c (integer->char #x2029))
-      (char=? c (integer->char #xfeff))))
+    (char=? c (integer->char #xa0))
+    (char=? c (integer->char #x2028))
+    (char=? c (integer->char #x2029))
+    (char=? c (integer->char #xfeff))))
 
 (define (js-trim value)
   "Trim whitespace like JavaScript's String.prototype.trim."
   (let* ((len (string-length value))
          (start (let loop ((i 0))
                   (if (and (< i len) (char-space? (string-ref value i)))
-                      (loop (+ i 1))
-                      i)))
+                    (loop (+ i 1))
+                    i)))
          (end (let loop ((i len))
                 (if (and (> i start) (char-space? (string-ref value (- i 1))))
-                    (loop (- i 1))
-                    i))))
+                  (loop (- i 1))
+                  i))))
     (substring value start end)))
 
 (define (string-replace-all text from to)
   (if (string-null? from)
-      text
-      (let loop ((start 0) (parts '()))
-        (let ((hit (string-contains text from start)))
-          (if hit
-              (loop (+ hit (string-length from))
-                    (cons to (cons (substring text start hit) parts)))
-              (string-concatenate
-               (reverse (cons (substring text start) parts))))))))
+    text
+    (let loop ((start 0) (parts '()))
+      (let ((hit (string-contains text from start)))
+        (if hit
+          (loop (+ hit (string-length from))
+                (cons to (cons (substring text start hit) parts)))
+          (string-concatenate
+           (reverse (cons (substring text start) parts))))))))
 
 (define (replace-first text from to)
   (let ((hit (string-contains text from)))
     (if hit
-        (string-append (substring text 0 hit)
-                       to
-                       (substring text (+ hit (string-length from))))
-        text)))
+      (string-append (substring text 0 hit)
+                     to
+                     (substring text (+ hit (string-length from))))
+      text)))
 
 (define tag-rx (make-regexp "<[^>]+>"))
 
@@ -77,10 +77,10 @@
   (let loop ((start 0) (parts '()))
     (let ((match (regexp-exec tag-rx text start)))
       (if match
-          (loop (match:end match 0)
-                (cons (substring text start (match:start match 0)) parts))
-          (string-concatenate
-           (reverse (cons (substring text start) parts)))))))
+        (loop (match:end match 0)
+              (cons (substring text start (match:start match 0)) parts))
+        (string-concatenate
+         (reverse (cons (substring text start) parts)))))))
 
 (define (esc value)
   (string-replace-all
@@ -111,41 +111,41 @@
   (let ((path (string-append public-dir "/" rel)))
     (ensure-dir (dirname path))
     (call-with-output-file path
-      (lambda (port) (display text port)))))
+                           (lambda (port) (display text port)))))
 
 (define (try-read-public rel)
   (let ((path (string-append public-dir "/" rel)))
     (catch #t
-      (lambda () (slurp-file path))
-      (lambda _ #f))))
+           (lambda () (slurp-file path))
+           (lambda _ #f))))
 
 (define (org-files)
   "Every .org under content/, relative to it, in readdir order."
   (define (walk rel)
     (let ((port (opendir (if (string-null? rel)
-                             content-dir
-                             (string-append content-dir "/" rel)))))
+                           content-dir
+                           (string-append content-dir "/" rel)))))
       (let loop ((acc '()))
         (let ((entry (readdir port)))
           (if (eof-object? entry)
-              (begin (closedir port) (reverse acc))
-              (if (member entry '("." ".."))
-                  (loop acc)
-                  (let* ((path (if (string-null? rel)
-                                   entry
-                                   (string-append rel "/" entry)))
-                         (full (string-append content-dir "/" path)))
-                    (if (eq? (stat:type (stat full)) 'directory)
-                        (loop (append (reverse (walk path)) acc))
-                        (if (string-suffix? ".org" entry)
-                            (loop (cons path acc))
-                            (loop acc))))))))))
+            (begin (closedir port) (reverse acc))
+            (if (member entry '("." ".."))
+              (loop acc)
+              (let* ((path (if (string-null? rel)
+                             entry
+                             (string-append rel "/" entry)))
+                     (full (string-append content-dir "/" path)))
+                (if (eq? (stat:type (stat full)) 'directory)
+                  (loop (append (reverse (walk path)) acc))
+                  (if (string-suffix? ".org" entry)
+                    (loop (cons path acc))
+                    (loop acc))))))))))
   (walk ""))
 
 (define (content-relative path)
   (if (string-prefix? "content/" path)
-      (substring path (string-length "content/"))
-      path))
+    (substring path (string-length "content/"))
+    path))
 
 (define (url-of path)
   (let ((p (content-relative path)))
@@ -157,15 +157,15 @@
        (let* ((rest (substring p (string-length "blog/articles/")))
               (slash (string-index rest #\/)))
          (if (and slash (string-suffix? ".org" rest))
-             (let ((type (substring rest 0 slash))
-                   (name (string-drop-right (substring rest (+ slash 1)) 4)))
-               (string-append "/posts/" type "/" name "/"))
-             (string-append "/" (string-drop-right p 4) "/")))]
+           (let ((type (substring rest 0 slash))
+                 (name (string-drop-right (substring rest (+ slash 1)) 4)))
+             (string-append "/posts/" type "/" name "/"))
+           (string-append "/" (string-drop-right p 4) "/")))]
       [else
-       (let ((q (string-drop-right p 4)))
-         (if (string-suffix? "/index" q)
-             (string-append "/" (string-drop-right q 6) "/")
-             (string-append "/" q "/")))])))
+        (let ((q (string-drop-right p 4)))
+          (if (string-suffix? "/index" q)
+            (string-append "/" (string-drop-right q 6) "/")
+            (string-append "/" q "/")))])))
 
 (define (field keys key)
   (or (keyword-ref keys key) ""))
@@ -203,20 +203,20 @@
   "Return (values type name) for a post URL, or #f values otherwise."
   (let ((url (assoc-ref entry 'url)))
     (if (and url
-             (string-prefix? "/posts/" url)
-             (string-suffix? "/" url))
-        (let* ((rest (substring url 7 (- (string-length url) 1)))
-               (slash (string-index rest #\/)))
-          (if slash
-              (let ((type (substring rest 0 slash))
-                    (name (substring rest (+ slash 1))))
-                (if (and (not (string-null? type))
-                         (not (string-null? name))
-                         (not (string-contains name "/")))
-                    (values type name)
-                    (values #f #f)))
+          (string-prefix? "/posts/" url)
+          (string-suffix? "/" url))
+      (let* ((rest (substring url 7 (- (string-length url) 1)))
+             (slash (string-index rest #\/)))
+        (if slash
+          (let ((type (substring rest 0 slash))
+                (name (substring rest (+ slash 1))))
+            (if (and (not (string-null? type))
+                  (not (string-null? name))
+                  (not (string-contains name "/")))
+              (values type name)
               (values #f #f)))
-        (values #f #f))))
+          (values #f #f)))
+      (values #f #f))))
 
 (define (post-entry? entry)
   (call-with-values (lambda () (post-path entry))
@@ -238,8 +238,8 @@
         (lambda (k)
           (let ((hit (assoc k groups)))
             (if hit
-                (set-cdr! hit (append (cdr hit) (list entry)))
-                (set! groups (append groups (list (cons k (list entry))))))))
+              (set-cdr! hit (append (cdr hit) (list entry)))
+              (set! groups (append groups (list (cons k (list entry))))))))
         (key entry)))
      entries)
     groups))
@@ -249,10 +249,10 @@
          (keys (parse-keywords (slurp-file full)))
          (title (field keys "title")))
     (if (string-null? title)
-        (if (string-suffix? ".org" rel)
-            (string-drop-right rel 4)
-            rel)
-        title)))
+      (if (string-suffix? ".org" rel)
+        (string-drop-right rel 4)
+        rel)
+      title)))
 
 (define (published-path entry)
   (let ((org (content-relative (assoc-ref entry 'org))))
@@ -264,7 +264,7 @@
 
 (define (digit-value c)
   (and (char>=? c #\0) (char<=? c #\9)
-       (- (char->integer c) (char->integer #\0))))
+    (- (char->integer c) (char->integer #\0))))
 
 (define (hex-byte b)
   (let ((hex "0123456789ABCDEF"))
@@ -283,16 +283,16 @@
              (logior #x80 (logand (ash n -6) #x3F))
              (logior #x80 (logand n #x3F)))]
       [else
-       (list (logior #xF0 (ash n -18))
-             (logior #x80 (logand (ash n -12) #x3F))
-             (logior #x80 (logand (ash n -6) #x3F))
-             (logior #x80 (logand n #x3F)))])))
+        (list (logior #xF0 (ash n -18))
+              (logior #x80 (logand (ash n -12) #x3F))
+              (logior #x80 (logand (ash n -6) #x3F))
+              (logior #x80 (logand n #x3F)))])))
 
 (define (uri-unreserved? c)
   (or (and (char>=? c #\a) (char<=? c #\z))
-      (and (char>=? c #\A) (char<=? c #\Z))
-      (and (char>=? c #\0) (char<=? c #\9))
-      (memv c (list #\- #\_ #\. #\! #\~ #\* #\' #\( #\)))))
+    (and (char>=? c #\A) (char<=? c #\Z))
+    (and (char>=? c #\0) (char<=? c #\9))
+    (memv c (list #\- #\_ #\. #\! #\~ #\* #\' #\( #\)))))
 
 (define (encode-uri-component value)
   (with-output-to-string
@@ -300,11 +300,11 @@
       (string-for-each
        (lambda (c)
          (if (uri-unreserved? c)
-             (display c)
-             (for-each (lambda (b)
-                         (display "%")
-                         (display (hex-byte b)))
-                       (utf8-bytes c))))
+           (display c)
+           (for-each (lambda (b)
+                       (display "%")
+                       (display (hex-byte b)))
+                     (utf8-bytes c))))
        value))))
 
 (define (collapse-whitespace-hyphen value)
@@ -313,8 +313,8 @@
       [(null? chars) (list->string (reverse out))]
       [(char-space? (car chars))
        (if prev-space
-           (loop (cdr chars) out #t)
-           (loop (cdr chars) (cons #\- out) #t))]
+         (loop (cdr chars) out #t)
+         (loop (cdr chars) (cons #\- out) #t))]
       [else (loop (cdr chars) (cons (car chars) out) #f)])))
 
 (define (find-close-heading html level start)
@@ -329,60 +329,60 @@
     (let loop ((search 0) (last 0) (parts '()))
       (let ((lt (string-contains html "<h" search)))
         (if (not lt)
-            (string-concatenate
-             (reverse (cons (substring html last) parts)))
-            (let* ((level (and (< (+ lt 2) (string-length html))
-                               (digit-value (string-ref html (+ lt 2)))))
-                   (gt (and level (string-contains html ">" (+ lt 2)))))
-              (if (and level (>= level from) (<= level 6) gt)
-                  (let ((close-start (find-close-heading html level (+ gt 1))))
-                    (if close-start
-                        (let* ((close-end (+ close-start
-                                             (heading-close-length level)))
-                               (inner (substring html (+ gt 1) close-start))
-                               (text (js-trim inner))
-                               (plain (js-trim (strip-tags text)))
-                               (id (encode-uri-component
-                                    (collapse-whitespace-hyphen
-                                     (string-downcase plain))))
-                               (tag (string-append
-                                     "<h" (number->string level)
-                                     " id=\"" id "\" tabindex=\"-1\"><a class=\"text-decoration-none\" href=\"#"
-                                     id "\">§</a> " text "</h"
-                                     (number->string level) ">")))
-                          (loop close-end close-end
-                                (cons tag (cons (substring html last lt)
-                                                parts))))
-                        (loop (+ lt 2) last parts)))
-                  (loop (+ lt 2) last parts))))))))
+          (string-concatenate
+           (reverse (cons (substring html last) parts)))
+          (let* ((level (and (< (+ lt 2) (string-length html))
+                          (digit-value (string-ref html (+ lt 2)))))
+                 (gt (and level (string-contains html ">" (+ lt 2)))))
+            (if (and level (>= level from) (<= level 6) gt)
+              (let ((close-start (find-close-heading html level (+ gt 1))))
+                (if close-start
+                  (let* ((close-end (+ close-start
+                                       (heading-close-length level)))
+                         (inner (substring html (+ gt 1) close-start))
+                         (text (js-trim inner))
+                         (plain (js-trim (strip-tags text)))
+                         (id (encode-uri-component
+                              (collapse-whitespace-hyphen
+                               (string-downcase plain))))
+                         (tag (string-append
+                               "<h" (number->string level)
+                               " id=\"" id "\" tabindex=\"-1\"><a class=\"text-decoration-none\" href=\"#"
+                               id "\">§</a> " text "</h"
+                               (number->string level) ">")))
+                    (loop close-end close-end
+                          (cons tag (cons (substring html last lt)
+                                          parts))))
+                  (loop (+ lt 2) last parts)))
+              (loop (+ lt 2) last parts))))))))
 
 (define (promote-headings html)
   (let ((rx (make-regexp "<h([2-6])([^>]*)>")))
     (let loop ((start 0) (last 0) (promoted #f) (parts '()))
       (let ((match (regexp-exec rx html start)))
         (if (not match)
-            (string-concatenate
-             (reverse (cons (substring html last) parts)))
-            (let* ((level (string->number (match:substring match 1)))
-                   (attrs (match:substring match 2))
-                   (gt (match:end match 0))
-                   (close (string-append "</h" (number->string level) ">"))
-                   (close-start (string-contains html close gt)))
-              (if (not close-start)
-                  (loop gt last promoted parts)
-                  (let* ((close-end (+ close-start (string-length close)))
-                         (inner (substring html gt close-start))
-                         (prefix (substring html last (match:start match 0))))
-                    (if promoted
-                        (loop close-end close-end promoted
-                              (cons (substring html (match:start match 0)
-                                               close-end)
-                                    (cons prefix parts)))
-                        (let* ((new-level (number->string (- level 1)))
-                               (tag (string-append "<h" new-level attrs ">"
-                                                   inner "</h" new-level ">")))
-                          (loop close-end close-end #t
-                                (cons tag (cons prefix parts)))))))))))))
+          (string-concatenate
+           (reverse (cons (substring html last) parts)))
+          (let* ((level (string->number (match:substring match 1)))
+                 (attrs (match:substring match 2))
+                 (gt (match:end match 0))
+                 (close (string-append "</h" (number->string level) ">"))
+                 (close-start (string-contains html close gt)))
+            (if (not close-start)
+              (loop gt last promoted parts)
+              (let* ((close-end (+ close-start (string-length close)))
+                     (inner (substring html gt close-start))
+                     (prefix (substring html last (match:start match 0))))
+                (if promoted
+                  (loop close-end close-end promoted
+                        (cons (substring html (match:start match 0)
+                                         close-end)
+                              (cons prefix parts)))
+                  (let* ((new-level (number->string (- level 1)))
+                         (tag (string-append "<h" new-level attrs ">"
+                                             inner "</h" new-level ">")))
+                    (loop close-end close-end #t
+                          (cons tag (cons prefix parts)))))))))))))
 
 (define (fix-links html)
   (string-replace-all
@@ -396,30 +396,30 @@
   (let loop ((start 0) (acc '()))
     (let ((lt (string-contains html "<h" start)))
       (if (not lt)
-          (reverse acc)
-          (let* ((level (and (< (+ lt 2) (string-length html))
-                             (digit-value (string-ref html (+ lt 2)))))
-                 (gt (and level (>= level 1) (<= level 6)
-                          (string-contains html ">" (+ lt 2)))))
-            (if (not gt)
+        (reverse acc)
+        (let* ((level (and (< (+ lt 2) (string-length html))
+                        (digit-value (string-ref html (+ lt 2)))))
+               (gt (and level (>= level 1) (<= level 6)
+                     (string-contains html ">" (+ lt 2)))))
+          (if (not gt)
+            (loop (+ lt 2) acc)
+            (let ((close-start (find-close-heading html level (+ gt 1))))
+              (if (not close-start)
                 (loop (+ lt 2) acc)
-                (let ((close-start (find-close-heading html level (+ gt 1))))
-                  (if (not close-start)
-                      (loop (+ lt 2) acc)
-                      (let* ((close-end (+ close-start
-                                           (heading-close-length level)))
-                             (inner (substring html (+ gt 1) close-start))
-                             (text (strip-tags inner))
-                             (plain (if (string-prefix? "§" text)
-                                        (let ((rest (substring text 1)))
-                                          (let loop ((i 0))
-                                            (if (and (< i (string-length rest))
-                                                     (char-space? (string-ref rest i)))
-                                                (loop (+ i 1))
-                                                (substring rest i))))
-                                        text))
-                             (label (js-trim plain)))
-                        (loop close-end (cons (cons lt label) acc)))))))))))
+                (let* ((close-end (+ close-start
+                                     (heading-close-length level)))
+                       (inner (substring html (+ gt 1) close-start))
+                       (text (strip-tags inner))
+                       (plain (if (string-prefix? "§" text)
+                                (let ((rest (substring text 1)))
+                                  (let loop ((i 0))
+                                    (if (and (< i (string-length rest))
+                                          (char-space? (string-ref rest i)))
+                                      (loop (+ i 1))
+                                      (substring rest i))))
+                                text))
+                       (label (js-trim plain)))
+                  (loop close-end (cons (cons lt label) acc)))))))))))
 
 (define (label-tables html)
   (let* ((headings (heading-positions html))
@@ -427,108 +427,110 @@
     (let loop ((start 0) (last 0) (parts '()))
       (let ((lt (string-contains html table-prefix start)))
         (if (not lt)
-            (string-concatenate
-             (reverse (cons (substring html last) parts)))
-            (let* ((after (+ lt (string-length table-prefix)))
-                   (boundary (and (< after (string-length html))
-                                  (string-ref html after)))
-                   (valid-boundary? (or (not boundary)
-                                        (not (or (char-alphabetic? boundary)
-                                                 (char-numeric? boundary)
-                                                 (char=? boundary #\_)))))
-                   (gt (and valid-boundary?
-                            (string-contains html ">" after))))
-              (if (not gt)
-                  (loop (+ lt (string-length table-prefix)) last parts)
-                  (let* ((match (substring html lt (+ gt 1)))
-                         (attrs (substring html after gt))
-                         (replacement
-                          (if (string-contains match "aria-label=")
-                              match
-                              (let ((before (filter (lambda (h) (< (car h) lt))
-                                                    headings)))
-                                (let ((label (if (pair? before)
-                                                 (cdr (car (last-pair before)))
-                                                 "Tabla")))
-                                  (string-append "<table aria-label=\""
-                                                 (esc label) "\""
-                                                 attrs ">"))))))
-                    (loop (+ gt 1) (+ gt 1)
-                          (cons replacement (cons (substring html last lt) parts)))))))))))
+          (string-concatenate
+           (reverse (cons (substring html last) parts)))
+          (let* ((after (+ lt (string-length table-prefix)))
+                 (boundary (and (< after (string-length html))
+                             (string-ref html after)))
+                 (valid-boundary? (or (not boundary)
+                                    (not (or (char-alphabetic? boundary)
+                                           (char-numeric? boundary)
+                                           (char=? boundary #\_)))))
+                 (gt (and valid-boundary?
+                       (string-contains html ">" after))))
+            (if (not gt)
+              (loop (+ lt (string-length table-prefix)) last parts)
+              (let* ((match (substring html lt (+ gt 1)))
+                     (attrs (substring html after gt))
+                     (replacement
+                      (if (string-contains match "aria-label=")
+                        match
+                        (let ((before (filter (lambda (h) (< (car h) lt))
+                                              headings)))
+                          (let ((label (if (pair? before)
+                                         (cdr (car (last-pair before)))
+                                         "Tabla")))
+                            (string-append "<table aria-label=\""
+                                           (esc label) "\""
+                                           attrs ">"))))))
+                (loop (+ gt 1) (+ gt 1)
+                      (cons replacement (cons (substring html last lt) parts)))))))))))
 
+;; Deeply nested by construction: one pass over heading markers in generated HTML.
+;; sift:disable-next-line nesting-depth
 (define (toc-heading-matches html)
   (let loop ((start 0) (acc '()))
     (let ((lt (string-contains html "<h" start)))
       (if (not lt)
-          (reverse acc)
-          (let* ((level (and (< (+ lt 2) (string-length html))
-                             (digit-value (string-ref html (+ lt 2)))))
-                 (gt (and level (>= level 2) (<= level 6)
-                          (string-contains html ">" (+ lt 2)))))
-            (if (not gt)
+        (reverse acc)
+        (let* ((level (and (< (+ lt 2) (string-length html))
+                        (digit-value (string-ref html (+ lt 2)))))
+               (gt (and level (>= level 2) (<= level 6)
+                     (string-contains html ">" (+ lt 2)))))
+          (if (not gt)
+            (loop (+ lt 2) acc)
+            (let* ((attrs (substring html (+ lt 2) gt))
+                   (id-at (string-contains attrs "id=\"")))
+              (if (not id-at)
                 (loop (+ lt 2) acc)
-                (let* ((attrs (substring html (+ lt 2) gt))
-                       (id-at (string-contains attrs "id=\"")))
-                  (if (not id-at)
-                      (loop (+ lt 2) acc)
-                      (let* ((id-start (+ id-at 4))
-                             (id (if (< id-start (string-length attrs))
-                                     (let ((quote (string-index attrs #\" id-start)))
-                                       (and quote (substring attrs id-start quote)))
-                                     #f)))
-                        (if (not id)
-                            (loop (+ lt 2) acc)
-                            (let ((close-start (find-close-heading html level (+ gt 1))))
-                              (if (not close-start)
-                                  (loop (+ lt 2) acc)
-                                  (let* ((close-end (+ close-start
-                                                       (heading-close-length
-                                                        level)))
-                                         (inner (substring html (+ gt 1) close-start))
-                                         (text (strip-tags inner))
-                                         (rest (if (and (> (string-length text) 0)
-                                                        (char=? (string-ref text 0) #\§))
-                                                   (substring text 1)
-                                                   text))
-                                         (trimmed (let loop ((i 0))
-                                                    (if (and (< i (string-length rest))
-                                                             (char-space? (string-ref rest i)))
-                                                        (loop (+ i 1))
-                                                        (substring rest i))))
-                                         (label (js-trim trimmed)))
-                                    (loop close-end
-                                          (cons (list level id label) acc)))))))))))))))
+                (let* ((id-start (+ id-at 4))
+                       (id (if (< id-start (string-length attrs))
+                             (let ((quote (string-index attrs #\" id-start)))
+                               (and quote (substring attrs id-start quote)))
+                             #f)))
+                  (if (not id)
+                    (loop (+ lt 2) acc)
+                    (let ((close-start (find-close-heading html level (+ gt 1))))
+                      (if (not close-start)
+                        (loop (+ lt 2) acc)
+                        (let* ((close-end (+ close-start
+                                             (heading-close-length
+                                              level)))
+                               (inner (substring html (+ gt 1) close-start))
+                               (text (strip-tags inner))
+                               (rest (if (and (> (string-length text) 0)
+                                           (char=? (string-ref text 0) #\§))
+                                       (substring text 1)
+                                       text))
+                               (trimmed (let loop ((i 0))
+                                          (if (and (< i (string-length rest))
+                                                (char-space? (string-ref rest i)))
+                                            (loop (+ i 1))
+                                            (substring rest i))))
+                               (label (js-trim trimmed)))
+                          (loop close-end
+                                (cons (list level id label) acc)))))))))))))))
 
 (define (inject-toc html)
   (if (not (string-contains html "<!--TOC-->"))
-      html
-      (let ((headings (toc-heading-matches html)))
-        (if (null? headings)
-            (replace-first html "<!--TOC-->" "")
-            (let loop ((rest headings) (open '()) (out ""))
-              (if (null? rest)
-                  (let cleanup ((open open) (out out))
-                    (if (null? open)
-                        (replace-first
-                         html "<!--TOC-->"
-                         (string-append "<nav class=\"table-of-contents\">"
-                                        out "</nav>"))
-                        (cleanup (cdr open) (string-append out "</li></ul>"))))
-                  (let* ((heading (car rest))
-                         (level (car heading))
-                         (id (cadr heading))
-                         (label (caddr heading)))
-                    (let close ((open open) (out out))
-                      (if (and (pair? open) (< level (car open)))
-                          (close (cdr open) (string-append out "</li></ul>"))
-                          (if (and (pair? open) (= level (car open)))
-                              (loop (cdr rest) open
-                                    (string-append out "</li><li><a href=\"#"
-                                                   id "\">" label "</a>"))
-                              (loop (cdr rest) (cons level open)
-                                    (string-append
-                                     out "<ul class=\"nested-list\"><li><a href=\"#"
-                                     id "\">" label "</a>"))))))))))))
+    html
+    (let ((headings (toc-heading-matches html)))
+      (if (null? headings)
+        (replace-first html "<!--TOC-->" "")
+        (let loop ((rest headings) (open '()) (out ""))
+          (if (null? rest)
+            (let cleanup ((open open) (out out))
+              (if (null? open)
+                (replace-first
+                 html "<!--TOC-->"
+                 (string-append "<nav class=\"table-of-contents\">"
+                                out "</nav>"))
+                (cleanup (cdr open) (string-append out "</li></ul>"))))
+            (let* ((heading (car rest))
+                   (level (car heading))
+                   (id (cadr heading))
+                   (label (caddr heading)))
+              (let close ((open open) (out out))
+                (if (and (pair? open) (< level (car open)))
+                  (close (cdr open) (string-append out "</li></ul>"))
+                  (if (and (pair? open) (= level (car open)))
+                    (loop (cdr rest) open
+                          (string-append out "</li><li><a href=\"#"
+                                         id "\">" label "</a>"))
+                    (loop (cdr rest) (cons level open)
+                          (string-append
+                           out "<ul class=\"nested-list\"><li><a href=\"#"
+                           id "\">" label "</a>"))))))))))))
 
 ;;; ----------------------------------------------------------------- dates
 
@@ -545,9 +547,9 @@
   (let ((match (regexp-exec (make-regexp "^([0-9]{4})-([0-9]{2})-([0-9]{2})$")
                             date)))
     (and match
-         (list (string->number (match:substring match 1))
-               (string->number (match:substring match 2))
-               (string->number (match:substring match 3))))))
+      (list (string->number (match:substring match 1))
+            (string->number (match:substring match 2))
+            (string->number (match:substring match 3))))))
 
 (define (date-weekday y m d)
   (let* ((moment (string->date (format #f "~a-~2,'0d-~2,'0dT12:00:00" y m d)
@@ -557,22 +559,22 @@
 (define (format-date date)
   (let ((parts (parse-y-m-d date)))
     (if (not parts)
-        date
-        (let* ((y (car parts)) (m (cadr parts)) (d (caddr parts)))
-          (format #f "~a de ~a de ~a"
-                  d (vector-ref months-long (- m 1)) y)))))
+      date
+      (let* ((y (car parts)) (m (cadr parts)) (d (caddr parts)))
+        (format #f "~a de ~a de ~a"
+                d (vector-ref months-long (- m 1)) y)))))
 
 (define (short-date date)
   (let ((parts (parse-y-m-d date)))
     (if (not parts)
-        date
-        (let* ((y (car parts)) (m (cadr parts)) (d (caddr parts))
-               (wd (date-weekday y m d)))
-          (format #f "~a, ~a de ~a de ~a"
-                  (vector-ref weekdays-short wd)
-                  d
-                  (vector-ref months-short (- m 1))
-                  y)))))
+      date
+      (let* ((y (car parts)) (m (cadr parts)) (d (caddr parts))
+             (wd (date-weekday y m d)))
+        (format #f "~a, ~a de ~a de ~a"
+                (vector-ref weekdays-short wd)
+                d
+                (vector-ref months-short (- m 1))
+                y)))))
 
 ;;; --------------------------------------------------------------- metadata
 
@@ -582,29 +584,29 @@
 
 (define (absolute-url value)
   (if (or (string-prefix? "http://" value)
-          (string-prefix? "https://" value))
-      value
-      (string-append SITE
-                     (if (string-prefix? "/" value)
-                         value
-                         (string-append "/" value)))))
+        (string-prefix? "https://" value))
+    value
+    (string-append site-url
+                   (if (string-prefix? "/" value)
+                     value
+                     (string-append "/" value)))))
 
 (define (og-image url)
   (if (or (string=? url "/posts/")
-          (let* ((prefix "/posts/")
-                 (len (string-length prefix)))
-            (and (string-prefix? prefix url)
-                 (string-suffix? "/" url)
-                 (let* ((rest (substring url len (- (string-length url) 1)))
-                        (slash (string-index rest #\/)))
-                   (and slash
-                        (not (string-contains (substring rest (+ slash 1)) "/"))
-                        (not (string-null? (substring rest 0 slash)))
-                        (not (string-null? (substring rest (+ slash 1)))))))))
-      (string-append SITE url "index.png")
-      (string-append SITE "/img/urutau-ltd-og.png")))
+        (let* ((prefix "/posts/")
+               (len (string-length prefix)))
+          (and (string-prefix? prefix url)
+            (string-suffix? "/" url)
+            (let* ((rest (substring url len (- (string-length url) 1)))
+                   (slash (string-index rest #\/)))
+              (and slash
+                (not (string-contains (substring rest (+ slash 1)) "/"))
+                (not (string-null? (substring rest 0 slash)))
+                (not (string-null? (substring rest (+ slash 1)))))))))
+    (string-append site-url url "index.png")
+    (string-append site-url "/img/urutau-ltd-og.png")))
 
-(define HEAD
+(define head-html
   "<script src=\"/js/theme-init.js\"></script><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\"><meta name=\"referrer\" content=\"no-referrer\"><meta name=\"author\" content=\"FuncProgLinux\"><meta name=\"theme-color\" content=\"#A5D8FF\"><meta name=\"application-name\" content=\"Urutaú Limited\"><link rel=\"stylesheet\" href=\"/assets/site.css\"><script type=\"module\" src=\"/assets/site.js\"></script><script defer src=\"/js/register-sw.js\"></script><script defer src=\"/js/contact-reveal.js\"></script><link rel=\"jslicense\" href=\"/jslicense/\"><link rel=\"icon\" sizes=\"32x32\" href=\"/favicon.ico\"><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-touch-icon.png\"><link rel=\"icon\" sizes=\"any\" href=\"/img/favicon.svg\" type=\"image/svg+xml\"><link rel=\"manifest\" href=\"/manifest.json\">")
 
 (define (metas title description url type)
@@ -618,15 +620,15 @@
      edesc "\"><meta property=\"og:type\" content=\"" type
      "\"><meta property=\"og:locale\" content=\"es\"><meta property=\"og:site_name\" content=\"Urutaú Limited\"><meta property=\"og:title\" content=\""
      etitle "\"><meta property=\"og:description\" content=\"" edesc
-     "\"><meta property=\"og:url\" content=\"" SITE url
-     "\"><link rel=\"canonical\" href=\"" SITE url
+     "\"><meta property=\"og:url\" content=\"" site-url url
+     "\"><link rel=\"canonical\" href=\"" site-url url
      "\"><meta property=\"og:image\" content=\"" image
      "\"><meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"600\"><meta property=\"og:image:type\" content=\"image/png\"><meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:image\" content=\""
      image "\">")))
 
-(define ORG_AUTHOR
+(define org-author
   (string-append "{\"@type\":\"Organization\",\"name\":\"Urutaú Limited\",\"url\":\""
-                 SITE "/\"}"))
+                 site-url "/\"}"))
 
 (define (schema title description meta)
   (let* ((kind (meta-get meta 'kind "website"))
@@ -638,8 +640,8 @@
                               (if (string-null? img) "/posts/index.png" img))))
                     (date (meta-get meta 'date ""))
                     (date-ok (and (not (string-null? date))
-                                  (parse-y-m-d date)
-                                  #t))
+                               (parse-y-m-d date)
+                               #t))
                     (author (meta-get meta 'author default-author)))
                (string-append
                 "{\"@context\":\"https://schema.org\",\"@type\":\"BlogPosting\",\"headline\":"
@@ -647,10 +649,10 @@
                 ",\"description\":" (json-string description)
                 ",\"image\":" (json-string image)
                 (if date-ok
-                    (string-append ",\"datePublished\":"
-                                   (json-string
-                                    (string-append date "T00:00:00.000Z")))
-                    "")
+                  (string-append ",\"datePublished\":"
+                                 (json-string
+                                  (string-append date "T00:00:00.000Z")))
+                  "")
                 ",\"inLanguage\":\"es\",\"author\":{\"@type\":\"Person\",\"name\":"
                 (json-string author) "}}"))]
             [(string=? kind "wiki")
@@ -658,20 +660,20 @@
               "{\"@context\":\"https://schema.org\",\"@type\":\"TechArticle\",\"headline\":"
               (json-string title)
               ",\"description\":" (json-string description)
-              ",\"inLanguage\":\"es\",\"author\":" ORG_AUTHOR "}")]
+              ",\"inLanguage\":\"es\",\"author\":" org-author "}")]
             [else
-             (string-append
-              "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"name\":\"Urutaú Limited\",\"url\":\""
-              SITE "/\",\"description\":"
-              (json-string (if (string-null? description)
-                               default-description
-                               description))
-              ",\"inLanguage\":\"es\",\"author\":" ORG_AUTHOR "}")])))
+              (string-append
+               "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"name\":\"Urutaú Limited\",\"url\":\""
+               site-url "/\",\"description\":"
+               (json-string (if (string-null? description)
+                              default-description
+                              description))
+               ",\"inLanguage\":\"es\",\"author\":" org-author "}")])))
     (string-append "<script type=\"application/ld+json\">" object
                    "</script>")))
 
 (define (head title description url meta type)
-  (string-append HEAD
+  (string-append head-html
                  (metas title description url (or type "website"))
                  (schema title description meta)))
 
@@ -679,9 +681,9 @@
 
 (define (is-active? current target)
   (if (string=? target "/")
-      (string=? current "/")
-      (or (string=? current target)
-          (string-prefix? (string-append target "/") current))))
+    (string=? current "/")
+    (or (string=? current target)
+      (string-prefix? (string-append target "/") current))))
 
 (define (nav-item current href text)
   (let* ((on (is-active? current href))
@@ -692,10 +694,10 @@
                 (if on " aria-current=\"page\"" "")
                 ">" text "</a>")))
     (if on
-        (string-append "<li><strong>" link "</strong></li>")
-        (string-append "<li>" link "</li>"))))
+      (string-append "<li><strong>" link "</strong></li>")
+      (string-append "<li>" link "</li>"))))
 
-(define EXTERNAL
+(define external-links
   "<li><strong><a href=\"https://forge.urutau-ltd.org/\" class=\"<button> inline-size:100%\" target=\"_blank\" rel=\"noopener noreferrer\">IT-Tools<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href=\"https://tool.urutau-ltd.org/\" class=\"<button> inline-size:100%\" target=\"_blank\" rel=\"noopener noreferrer\">CyberChef<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href=\"https://siren.urutau-ltd.org/\" class=\"<button> inline-size:100%\" target=\"_blank\" rel=\"noopener noreferrer\">Mermaid Editor<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li>")
 
 (define (nav current)
@@ -720,9 +722,9 @@
    (nav-item current "/libre-licenses/" "Licencias de código libre")
    "<li></li>"
    (nav-item current "/llm-policy/" "Política de uso de LLM's")
-   "</ul></li>" EXTERNAL "</ul></nav></header><div><main style=\"--line-length: 60rem\">"))
+   "</ul></li>" external-links "</ul></nav></header><div><main style=\"--line-length: 60rem\">"))
 
-(define NAVBAR
+(define navbar-html
   "<header class=\"navbar\"><nav aria-label=\"Navegación\"><ul role=\"list\"><li><a href=\"/\">← Regresar al inicio</a></li></ul></nav></header>")
 
 (define (copyright-years)
@@ -756,7 +758,7 @@
      "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\">"
      (head title description url meta #f)
      "</head><body>"
-     NAVBAR
+     navbar-html
      "<div class=\"container margin:auto\" style=\"--line-length: 60rem\"><div id=\"search\"></div></div><main style=\"--line-length: 60rem\">"
      body
      "</main>"
@@ -765,47 +767,47 @@
 
 (define (wrap html doc)
   (if (string-contains html "class=\"sidebar-layout\"")
-      html
-      (let* ((title (meta-get doc 'title ""))
-             (description (meta-get doc 'description ""))
-             (url (meta-get doc 'url ""))
-             (type (meta-get doc 'type "website")))
-        (replace-first
-         (replace-first
-          (replace-first html "</head>"
-                        (string-append
-                         (head title description url doc type)
-                         "</head>"))
-          "<body>"
-          (string-append "<body>" (nav url)))
-         "</body>"
-         (string-append "</main>" (footer-inner)
-                        "</div></div></body>")))))
+    html
+    (let* ((title (meta-get doc 'title ""))
+           (description (meta-get doc 'description ""))
+           (url (meta-get doc 'url ""))
+           (type (meta-get doc 'type "website")))
+      (replace-first
+       (replace-first
+        (replace-first html "</head>"
+                       (string-append
+                        (head title description url doc type)
+                        "</head>"))
+        "<body>"
+        (string-append "<body>" (nav url)))
+       "</body>"
+       (string-append "</main>" (footer-inner)
+                      "</div></div></body>")))))
 
 (define (wrap-post html doc)
   (if (string-contains html "class=\"navbar\"")
-      html
-      (let* ((title (meta-get doc 'title ""))
-             (description (meta-get doc 'description ""))
-             (url (meta-get doc 'url ""))
-             (type (meta-get doc 'type "website"))
-             (meta (let loop ((rest doc) (acc '()))
-                     (if (null? rest)
-                         (cons (cons 'kind "post") acc)
-                         (if (eq? (caar rest) 'type)
-                             (loop (cdr rest) acc)
-                             (loop (cdr rest) (cons (car rest) acc)))))))
-        (replace-first
-         (replace-first
-          (replace-first html "</head>"
-                        (string-append
-                         (head title description url meta type)
-                         "</head>"))
-          "<body>"
-          (string-append "<body>" NAVBAR
-                         "<main style=\"--line-length: 50rem\"><article>"))
-         "</body>"
-         (string-append "</article></main>" (footer-inner) "</body>")))))
+    html
+    (let* ((title (meta-get doc 'title ""))
+           (description (meta-get doc 'description ""))
+           (url (meta-get doc 'url ""))
+           (type (meta-get doc 'type "website"))
+           (meta (let loop ((rest doc) (acc '()))
+                   (if (null? rest)
+                     (cons (cons 'kind "post") acc)
+                     (if (eq? (caar rest) 'type)
+                       (loop (cdr rest) acc)
+                       (loop (cdr rest) (cons (car rest) acc)))))))
+      (replace-first
+       (replace-first
+        (replace-first html "</head>"
+                       (string-append
+                        (head title description url meta type)
+                        "</head>"))
+        "<body>"
+        (string-append "<body>" navbar-html
+                       "<main style=\"--line-length: 50rem\"><article>"))
+       "</body>"
+       (string-append "</article></main>" (footer-inner) "</body>")))))
 
 ;;; ------------------------------------------------------------ cards & feeds
 
@@ -820,10 +822,10 @@
      "\"><h3 id=\"post-" (number->string i) "\"><a href=\"" url "\">"
      (esc title) "</a></h3>"
      (if (and date (not (string-null? date)))
-         (string-append
-          "<time datetime=\"" date "T00:00:00.000Z\">Publicado el: "
-          (format-date date) "</time> ")
-         "")
+       (string-append
+        "<time datetime=\"" date "T00:00:00.000Z\">Publicado el: "
+        (format-date date) "</time> ")
+       "")
      "<div class=\"container margin\">"
      (string-join
       (map (lambda (tag)
@@ -837,15 +839,15 @@
   (let ((note (if (pair? rest) (car rest) "")))
     (let loop ((items list) (i 0) (cards '()))
       (if (null? items)
-          (string-append
-           "<h1>" (esc title)
-           "</h1><h2 id=\"feed-label\">El blog actual contiene: "
-           (number->string (length list))
-           " artículos disponibles</h2>" note
-           "<section role=\"feed\" aria-labelledby=\"feed-label\" aria-busy=\"false\">"
-           (string-concatenate (reverse cards)) "</section>")
-          (loop (cdr items) (+ i 1)
-                (cons (card (car items) i) cards))))))
+        (string-append
+         "<h1>" (esc title)
+         "</h1><h2 id=\"feed-label\">El blog actual contiene: "
+         (number->string (length list))
+         " artículos disponibles</h2>" note
+         "<section role=\"feed\" aria-labelledby=\"feed-label\" aria-busy=\"false\">"
+         (string-concatenate (reverse cards)) "</section>")
+        (loop (cdr items) (+ i 1)
+              (cons (card (car items) i) cards))))))
 
 (define (link-list title list)
   (string-append

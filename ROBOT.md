@@ -65,7 +65,8 @@ lands in exactly one bucket and is marked:
 1. **Read the file.** File contents carried from an earlier turn are stale after
    any edit then re-read.
 2. **Type and lint claims** require `deno check <paths>` and `deno lint <paths>`
-   with the exit status quoted. No exit status quoted == no claim.
+   for JavaScript, and `sift ci .` for Scheme, with the exit status quoted. No
+   exit status quoted == no claim.
 3. **Build and output claims** require running the build and inspecting emitted
    files under `public/`. Reading source does not establish what ships.
 4. **If a command was not run, say so in the same sentence as the claim.**
@@ -122,9 +123,10 @@ Detail lives in `.opencode/context/fonts-and-css.org`. Invariants:
 
 ## 6. Coding Style
 
-`deno fmt` is authoritative for formatting. Rules below cover what it cannot.
-The Deno sources are plain JavaScript with JSDoc; `deno.json` enables `checkJs`
-so `deno check` type-checks the annotations.
+`deno fmt` is authoritative for JavaScript formatting and `sift format` for
+Scheme; `sift.yaml` configures the Scheme formatter and linter. Rules below
+cover what they cannot. The Deno sources are plain JavaScript with JSDoc;
+`deno.json` enables `checkJs` so `deno check` type-checks the annotations.
 
 ### Functions
 
