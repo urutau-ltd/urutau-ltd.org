@@ -11,6 +11,7 @@
 
 (use-modules (ice-9 format)
              (ice-9 ftw)
+             (ice-9 textual-ports)
              (rnrs bytevectors)
              (srfi srfi-1)
              (srfi srfi-13)
@@ -37,9 +38,37 @@
     (let ((code (status:exit-val status)))
       (and code (zero? code)))))
 
+(define dev-log ".cache/dev.log")
+
+(define (ensure-dev-cache)
+  (unless (file-exists? ".cache")
+    (catch #t (lambda () (mkdir ".cache")) (lambda _ #t))))
+
+(define (show-log)
+  "Print the captured command output after a failure."
+  (when (file-exists? dev-log)
+    (call-with-input-file dev-log
+                          (lambda (port)
+                            (let ((text (get-string-all port)))
+                              (unless (string-null? text)
+                                (display text (current-error-port))
+                                (force-output (current-error-port))))))))
+
+(define (run-status args)
+  "Run ARGS with stdout and stderr captured to .cache/dev.log."
+  (ensure-dev-cache)
+  (apply system* "sh" "-c"
+         "exec \"$@\" >.cache/dev.log 2>&1" "sh" args))
+
 (define (run-ok? . args)
-  "Run @var{args} and return true when the command exits zero."
-  (status-ok? (apply system* args)))
+  "Run @var{args}; show the captured output only when the command fails."
+  (let ((status (run-status args)))
+    (if (status-ok? status)
+      #t
+      (begin
+        (warn "command failed: ~a" (string-join args " "))
+        (show-log)
+        #f))))
 
 ;;; --------------------------------------------------------------- Emacs dump
 
@@ -70,7 +99,7 @@
                        "(progn (require 'ox-publish) (require 'ox-html) \
 (require 'org) (delete-all-overlays) (dump-emacs-portable ~s))"
                        simple-dump-path))
-         (status (system* "emacs" "-Q" "--batch" "--eval" form))
+         (status (run-status (list "emacs" "-Q" "--batch" "--eval" form)))
          (ok? (and (status-ok? status)
                 (usable-dump? simple-dump-path))))
     (unless ok?
@@ -183,8 +212,10 @@
       (list "emacs" "-Q" "--batch" "-l" "./site.el"))))
 
 (define (run-emacs env)
-  "Run Emacs with @var{env}; a publish error is not a dump error."
-  (apply system* (append (list "env") env (emacs-command))))
+  "Run Emacs with @var{env}; show its log only on failure."
+  (let ((status (run-status (append (list "env") env (emacs-command)))))
+    (unless (status-ok? status) (show-log))
+    status))
 
 ;;; ---------------------------------------------------------------- publish
 
