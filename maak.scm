@@ -73,15 +73,13 @@
 (define %deno-dir
   (string-append %home "/.deno/bin"))
 
-;;; Every TypeScript entry point deno check must see.
+;;; Every JavaScript entry point deno check must see.
 (define %deno-sources
-  '("tools/assets.ts" "tools/debt_harvester.ts" "tools/fonts.ts"
-    "tools/highlight.ts" "tools/og.ts"
-    "tools/urutau_mcp.ts"
-    "tools/lib/debt_harvester.ts"
-    "tools/tests/debt_harvester.test.ts" "tools/tests/og.test.ts"
-    "server.ts" "vite.config.ts"
-    "entry-client.ts"))
+  '("tools/assets.js" "tools/fonts.js"
+    "tools/highlight.js" "tools/og.js"
+    "tools/tests/og.test.js"
+    "server.js" "vite.config.js"
+    "entry-client.js"))
 
 (define (default)
   "List the available tasks."

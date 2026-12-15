@@ -5,6 +5,7 @@
 ;;; Run: guile -L tools/lib tools/tests/nyc-test.scm
 
 (use-modules (ice-9 format)
+             (code-tools)
              (nyc)
              (site)
              (srfi srfi-1)
@@ -110,6 +111,57 @@
 (test-equal "Spanish short date matches Intl es-ES"
   "jue, 30 de jul de 2026"
   (short-date "2026-07-30"))
+
+(test-assert "skip dirs match only complete names"
+  (and (skip-dir? ".opencode") (not (skip-dir? "Xopencode"))))
+
+(test-equal "parseDebtComment - simple reason only"
+  '((reason . "just a simple reason")
+    (ceiling . #f)
+    (upgrade . #f)
+    (has-trigger . #f))
+  (parse-debt-comment "just a simple reason"))
+
+(test-equal "parseDebtComment - with ceiling"
+  '((reason . "Add caching.")
+    (ceiling . "1000 items")
+    (upgrade . #f)
+    (has-trigger . #f))
+  (parse-debt-comment "Add caching. ceiling: 1000 items"))
+
+(test-equal "parseDebtComment - with upgrade"
+  '((reason . "Global lock inefficient.")
+    (ceiling . #f)
+    (upgrade . "per-account locking")
+    (has-trigger . #t))
+  (parse-debt-comment "Global lock inefficient. upgrade: per-account locking"))
+
+(test-equal "parseDebtComment - with both ceiling and upgrade"
+  '((reason . "Naive O(n²) scan.")
+    (ceiling . "10k items")
+    (upgrade . "optimize when dataset grows")
+    (has-trigger . #t))
+  (parse-debt-comment
+   "Naive O(n²) scan. ceiling: 10k items. upgrade: optimize when dataset grows"))
+
+(test-equal "parseDebtComment - empty upgrade means no trigger"
+  #f
+  (assoc-ref (parse-debt-comment "Something. upgrade: ") 'has-trigger))
+
+(test-equal "parseDebtComment - case-insensitive keys"
+  '((reason . "Temp fix.")
+    (ceiling . "5")
+    (upgrade . "refactor later")
+    (has-trigger . #t))
+  (parse-debt-comment "Temp fix. CEILING: 5. UPGRADE: refactor later"))
+
+(test-equal "parseDebtComment - whitespace handling"
+  '((reason . "Reason  .")
+    (ceiling . "spaces")
+    (upgrade . "also spaces")
+    (has-trigger . #t))
+  (parse-debt-comment
+   "  Reason  .  ceiling:  spaces  .  upgrade:  also spaces  "))
 
 (let ((runner (test-runner-current)))
   (test-end "nyc")

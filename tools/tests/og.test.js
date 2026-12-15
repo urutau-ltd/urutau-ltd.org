@@ -1,7 +1,8 @@
 import { assert, assertNotEquals } from "@std/assert";
-import { cardMarkup, HEIGHT, WIDTH } from "../og.ts";
+import { cardMarkup, HEIGHT, WIDTH } from "../og.js";
 
-const card = (title: string) => ({
+/** @param {string} title @returns {import("../og.js").CardData} */
+const card = (title) => ({
     title,
     description: "Descripción de la entrada.",
     author: "FuncProgLinux",

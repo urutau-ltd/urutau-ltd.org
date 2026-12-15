@@ -1,7 +1,18 @@
 * CHANGELOG
 ** Unreleased
+- Merge =guile-post.scm=, =tools/lib/search.scm= and =guile-labels.scm=
+  into =tools/guile-publish.scm=: one Guile process writes chrome and
+  generated pages plus sitemap, feeds, search and =--labels=; the Org tree
+  is parsed once instead of twice
+- Port =debt_harvester.ts= and =urutau_mcp.ts= to Guile
+  (=tools/lib/code-tools.scm= + =tools/code-tools.scm=); remove their
+  TypeScript sources, tests, std imports and Deno permissions; the MCP
+  CLI and =deno task urutau_mcp= now run Guile
+- Convert the remaining TypeScript to JavaScript with JSDoc and enable
+  =checkJs= in =deno.json=; =deno check= still type-checks all Deno entry
+  points, now as =.js= files
 - Use the =@urutau-ltd/vite-plugin-librejs= JSR module from =deno.json=
-  in =vite.config.ts= and drop the vendored =tools/lib/librejs/= copy;
+  in =vite.config.js= and drop the vendored =tools/lib/librejs/= copy;
   the built client assets and =/jslicense/= stay byte-identical
 - Use =guile-json= (=(json)=) in the Guile SSG, feeds, search index and
   =nyc= JSON output instead of hand-written JSON writers; the Ubuntu/Debian

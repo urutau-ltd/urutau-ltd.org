@@ -2,7 +2,7 @@
 ;;; SPDX-License-Identifier: AGPL-3.0-or-later
 ;;; Copyright © 2024-2026 Urutau-Ltd <softwarelibre@urutau-ltd.org>
 ;;;
-;;; Shared by tools/guile-publish.scm and tools/guile-labels.scm.  The
+;;; Shared by tools/guile-publish.scm and the Guile test suite.  The
 ;;; generated markup must match the old Deno publisher byte for byte; the
 ;;; comments call out the few places where JavaScript string rules matter.
 

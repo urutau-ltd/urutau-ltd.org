@@ -1,15 +1,21 @@
-// Client-side replacement for Pagefind's UI. tools/guile-post.scm emits the index
-// as /search.json; this file rebuilds Pagefind's DOM and interactions on top of
-// it so the --pagefind-ui-* variables keep their meaning. No dependency and no
-// request beyond the same-origin index.
+// Client-side replacement for Pagefind's UI. tools/guile-publish.scm emits the
+// index as /search.json; this file rebuilds Pagefind's DOM and interactions on
+// top of it so the --pagefind-ui-* variables keep their meaning. No dependency
+// and no request beyond the same-origin index.
 //
 // Matching lives in this file, not in a worker: the index for the whole site is
-// one array (see scripts/search.ts), so a query is a linear pass over
+// one array, so a query is a linear pass over
 // prefix-sorted token pairs and stays well under a frame.
 //
-// Loaded by entry-client.ts. The stylesheet that goes with it is
+// Loaded by entry-client.js. The stylesheet that goes with it is
 // assets/search.css. The exported helpers are unused in the browser; they exist
 // so the fixture can benchmark the same code the page runs.
+
+/** @typedef {{ title: string, url: string, description: string, tags: string[], text: string }} SearchEntry */
+
+/** @typedef {{ entry: SearchEntry, title: Array<[string, number, number]>, body: Array<[string, number, number]> }} SearchRow */
+
+/** @typedef {{ row: SearchRow, titleHits: number, bodyHits: number, at: number }} SearchMatch */
 
 const ENDPOINT = "/search.json";
 const PAGE_SIZE = 5;
@@ -25,7 +31,7 @@ const MORE_LABEL = "Ver más resultados";
 const PART = /[\p{L}\p{N}]+/gu;
 
 /**
- * Folding shared with scripts/search.ts: lowercase, decompose, drop marks.
+ * Folding shared with the search index writer: lowercase, decompose, drop marks.
  *
  * @param {string} value
  * @returns {string}
@@ -118,7 +124,7 @@ const tokenPairs = (text) => {
  * older index (no `text`) still work: their title and description are indexed.
  *
  * @param {unknown} raw
- * @returns {object | null}
+ * @returns {SearchRow | null}
  */
 const rowOf = (raw) => {
     if (!raw || typeof raw !== "object") return null;
@@ -147,7 +153,7 @@ const rowOf = (raw) => {
  * malformed index yields no rows, which the UI renders as "no results".
  *
  * @param {unknown} payload
- * @returns {Array<object>}
+ * @returns {SearchRow[]}
  */
 export const prepare = (payload) => {
     if (!Array.isArray(payload)) return [];
@@ -191,9 +197,9 @@ const prefixHits = (pairs, prefix) => {
  * matches rank first, then the documents with more occurrences. Ties keep the
  * index order, so the ordering is reproducible.
  *
- * @param {Array<object>} rows
+ * @param {SearchRow[]} rows
  * @param {string} query
- * @returns {Array<{ row: object, titleHits: number, bodyHits: number, at: number }>}
+ * @returns {SearchMatch[]}
  */
 export const search = (rows, query) => {
     const words = terms(query);
@@ -299,7 +305,7 @@ const windowSegments = (words, start, end, queryTerms) => {
  * `mark` flags, never HTML, so rendering builds nodes instead of injecting
  * markup from the index.
  *
- * @param {{ row: object, at: number }} result
+ * @param {{ row: SearchRow, at: number }} result
  * @param {string} query
  * @returns {Array<{ text: string, mark?: boolean }>}
  */
@@ -320,9 +326,10 @@ export const excerpt = (result, query) => {
 };
 
 /**
- * @param {string} tag
+ * @template {keyof HTMLElementTagNameMap} T
+ * @param {T} tag
  * @param {string} [className]
- * @returns {HTMLElement}
+ * @returns {HTMLElementTagNameMap[T]}
  */
 const make = (tag, className) => {
     const node = document.createElement(tag);
@@ -395,10 +402,10 @@ if (container) {
      * Prepared rows once fetched. null while the request is in flight, [] after
      * a failure so a broken /search.json reads as "no results".
      *
-     * @type {Array<object> | null}
+     * @type {SearchRow[] | null}
      */
     let rows = null;
-    /** @type {Array<{ row: object, titleHits: number, bodyHits: number, at: number }>} */
+    /** @type {SearchMatch[]} */
     let matches = [];
     let shown = 0;
     let term = "";
@@ -429,7 +436,7 @@ if (container) {
     };
 
     /**
-     * @param {{ row: object, at: number }} result
+     * @param {{ row: SearchRow, at: number }} result
      * @returns {HTMLLIElement}
      */
     const card = (result) => {

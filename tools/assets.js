@@ -13,14 +13,13 @@ const probes = new Set([
     "/run/WSL",
 ]);
 const existsSync = fs.existsSync;
-fs.existsSync =
-    ((path: Parameters<typeof existsSync>[0]) =>
-        probes.has(String(path))
-            ? false
-            : existsSync(path)) as typeof existsSync;
+/** @param {Parameters<typeof existsSync>[0]} path */
+const existsSyncProxy = (path) =>
+    probes.has(String(path)) ? false : existsSync(path);
+fs.existsSync = /** @type {typeof existsSync} */ (existsSyncProxy);
 
 const { build } = await import("vite");
-const { default: config } = await import("../vite.config.ts");
+const { default: config } = await import("../vite.config.js");
 
 // Inline config: skip Vite's config bundling, which writes to a temp directory.
 await build({ ...config, configFile: false });

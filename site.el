@@ -32,7 +32,7 @@
       org-html-head-include-scripts nil
       org-html-preamble nil
       org-html-postamble nil
-      ;; Code is highlighted by highlight.js in tools/highlight.ts.  A nil output
+      ;; Code is highlighted by highlight.js in tools/highlight.js.  A nil output
       ;; type makes Org emit plain text instead of requiring htmlize, which is
       ;; deliberately absent from manifest.scm.
       org-html-htmlize-output-type nil

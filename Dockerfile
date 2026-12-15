@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 #
 # v2: Emacs publishes the Org sources, Deno builds the client with Vite, and
-# the runtime image only serves public/ with server.ts.  The builder is Deno's
+# the runtime image only serves public/ with server.js.  The builder is Deno's
 # Debian image, which carries the same Deno version as the runtime and lets apt
-# install Emacs.
+# install Emacs and Guile.
 #
 # === BUILD STAGE ===
 FROM docker.io/denoland/deno:debian-2.9.8 AS builder
@@ -32,7 +32,7 @@ ENV URUTAU_PORT=8000
 ENV URUTAU_HOST=0.0.0.0
 
 COPY --from=builder /srv/public ./public
-COPY --from=builder /srv/server.ts .
+COPY --from=builder /srv/server.js .
 COPY --from=builder /srv/deno.json .
 
 RUN chown -R deno:deno /srv

@@ -48,7 +48,7 @@ CloudFlare, fuck you ten thousand times.
 | =assets/=                                | Client CSS/JS source, bundled by Vite                          |
 | =tools/=                                 | Publish pipeline, search index, highlighter, OG cards, sitemap |
 | =site.el=                                | Org publisher; copies =assets/static/= into =public/=          |
-| =server.ts=                              | Deno static server with gzip and canonical URLs                |
+| =server.js=                              | Deno static server with gzip and canonical URLs                |
 | =tools/bin/nyc.scm=, =tools/lib/nyc.scm= | Guile content manager and library                              |
 | =tools/tests/=                           | SRFI-64 Guile tests and Deno tests                             |
 | =public/=                                | Generated output, never edited                                 |
@@ -100,7 +100,7 @@ Save any =.org= file under =content/=; the Guile/inotify orchestrator
 (=tools/dev.scm=) republishes only that file and the page reloads when
 the post-processing finishes. =site.el=, a new or removed source, and
 =assets/= force a full export; changes under =tools/= only rerun the
-post-processing. =maak dev= sets =URUTAU_DEV=1=, so =server.ts= injects
+post-processing. =maak dev= sets =URUTAU_DEV=1=, so =server.js= injects
 =/__reload.js= and disables caching; the generated tree in =public/= is
 untouched.
 
@@ -151,10 +151,10 @@ the nonfree channel.
 3. Build with =maak build=, develop with =maak dev=.
 
 Emacs with Org is what exports the pages; =deno task publish= runs
-Emacs in batch, then the Guile SSG post-processor (=tools/guile-publish.scm=)
-wraps and generates the site pages with small Deno helpers for highlight.js
-and OG rendering, then =tools/guile-post.scm= writes the sitemap, feeds and
-search index. The Guile scripts also use =guile-json= (=(json)=), which is
+Emacs in batch, then the Guile SSG (=tools/guile-publish.scm=) wraps and
+generates the site pages, runs the small Deno helpers for highlight.js and
+OG rendering, and writes the sitemap, feeds, search index and well-known
+files. The Guile scripts also use =guile-json= (=(json)=), which is
 listed in =manifest.scm= and installed by the CI/Docker builders; =maak build=
 then runs Vite,
 the LibreJS labels, =tools/validate.scm=, which refuses any page that
@@ -212,7 +212,7 @@ the throwaway profile (=/tmp/urutau-debug=) once chromium exits.
 
 ** Deploy
 It's a static site: =maak build= leaves the tree in =public/=, and
-=server.ts= serves it with gzip and canonical URLs. There is no
+=server.js= serves it with gzip and canonical URLs. There is no
 application server.
 
 ** Stance on LLM contributions

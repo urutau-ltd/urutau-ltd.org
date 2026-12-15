@@ -6,25 +6,25 @@ content/**/*.org ──site.el──▶ public/*.html
 assets/static/ ──site.el ───────────▶ public/ (fonts, img, js, pwa, manifest…)
                               │
 tools/guile-publish.scm (Guile) ▶ site chrome, wiki, homepage, archives,
-                              tags, authors, post copies
+                              tags, authors, post copies, sitemap.xml,
+                              posts.rss, posts.json, search.json, well-known
                               │
-  ├─ highlight.ts (Deno) ────▶ syntax-highlighted code
-  └─ og.ts (Deno) ───────────▶ OG cards (Satori + resvg)
-tools/guile-post.scm (Guile) ▶ sitemap.xml, posts.rss, posts.json, search.json
+  ├─ highlight.js (Deno) ────▶ syntax-highlighted code
+  └─ og.js (Deno) ───────────▶ OG cards (Satori + resvg)
                               │
 tools/validate.scm (Guile) ▶ refuses leaked Org markers / file:// links
                               │
-assets/ + entry-client.ts ──Vite──▶ public/assets/site.{css,js}
-tools/guile-labels.scm (Guile) ▶ /jslicense/ from the Vite LibreJS table
+assets/ + entry-client.js ──Vite──▶ public/assets/site.{css,js}
+tools/guile-publish.scm --labels (Guile) ▶ /jslicense/ from the Vite LibreJS table
 #+end_example
 
-=maak build= runs =deno task publish= (Emacs + guile-publish.scm +
-guile-post.scm), then =deno task build= (Vite), =deno task labels=
-(=guile-labels.scm=) and =deno task verify= (=tools/validate.scm= plus
-=tools/seo.scm=). =maak ci= runs =maak nyc doctor=, the Guile tests,
-=deno check=, lint, fmt and =deno test=. The Guile builders import
-=guile-json= (=(json)=); Ubuntu/Debian package it as =guile-json= and
-Guix as =guile-json= in =manifest.scm=.
+=maak build= runs =deno task publish= (Emacs + guile-publish.scm), then
+=deno task build= (Vite), =deno task labels= (=guile-publish.scm --labels=)
+and =deno task verify= (=tools/validate.scm= plus =tools/seo.scm=).
+=maak ci= runs =maak nyc doctor=, the Guile tests, =deno check=, lint, fmt
+and =deno test=. The Guile builders import =guile-json= (=(json)=);
+Ubuntu/Debian package it as =guile-json= and Guix as =guile-json= in
+=manifest.scm=.
 
 ** Source tree
 #+begin_example
@@ -34,25 +34,24 @@ content/                     Org content, the only content source
 └── *.org, privacy-policy/index.org
 assets/static/                   Committed assets copied to public/ by site.el
 site.el                   Publisher: Org export config + static copy
-tools/                  Guile SSG plus small Deno/TypeScript helpers
-│   guile-publish.scm     Site chrome, generated pages, post processing
-│   guile-post.scm        Sitemap, feeds and search
-│   guile-labels.scm      /jslicense/ page from the Vite LibreJS table
-│   highlight.ts          Build-time highlight.js batch pass
-│   og.ts                 Renders OG cards (Satori + resvg)
+tools/                  Guile SSG plus small Deno/JavaScript helpers
+│   guile-publish.scm     Site chrome, generated pages, feeds/search, --labels
+│   highlight.js          Build-time highlight.js batch pass
+│   og.js                 Renders OG cards (Satori + resvg)
 │   validate.scm          Publish guard
 │   seo.scm               SEO report
-│   assets.ts             Vite API entry
-│   fonts.ts              Regenerates assets/static/fonts and assets/fonts.css
+│   assets.js             Vite API entry
+│   fonts.js              Regenerates assets/static/fonts and assets/fonts.css
+│   code-tools.scm        Debt ledger and codebase-search MCP CLI
 assets/                   site.css, fonts.css, search.js, theme.js
-entry-client.ts           Vite entry
-vite.config.ts            Vite 8, outDir public/assets, JSR LibreJS plugin
+entry-client.js           Vite entry
+vite.config.js            Vite 8, outDir public/assets, JSR LibreJS plugin
 tools/lib/site.scm              Guile page chrome, metadata and HTML helpers
 tools/lib/nyc.scm               Guile content library
-tools/lib/search.scm            Guile search index
+tools/lib/code-tools.scm        Debt scanning and MCP implementation
 tools/bin/nyc.scm               Guile content manager
 tools/tests/                    SRFI-64 Guile tests + Deno tests
-server.ts                 Deno static server (gzip, canonical URLs)
+server.js                 Deno static server (gzip, canonical URLs)
 public/                   Generated output, never edited
 #+end_example
 

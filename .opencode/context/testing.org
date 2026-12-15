@@ -2,8 +2,8 @@
 ** Two suites
 | Suite           | Runner                      | Location                             | Assertions |
 |-----------------+-----------------------------+--------------------------------------+------------|
-| Content manager | GNU Guile + SRFI-64         | =tools/tests/nyc-test.scm=           | 24         |
-| Deno utilities  | =Deno.test= + =@std/assert= | =tools/tests/debt_harvester.test.ts= | 8          |
+| Guile tools     | GNU Guile + SRFI-64         | =tools/tests/nyc-test.scm=           | 32         |
+| Deno utilities  | =Deno.test= + =@std/assert= | =tools/tests/og.test.js=             | 2          |
 
 =maak ci= runs both, plus =maak nyc doctor=, =deno check=, =deno lint=
 and =deno fmt --check=. The CI workflow installs =guile-3.0= and
@@ -14,26 +14,27 @@ and =deno fmt --check=. The CI workflow installs =guile-3.0= and
 guile -L tools/lib tools/tests/nyc-test.scm
 #+end_example
 
-- Import the library with =(use-modules (nyc))=; it exports the API the
-  CLI uses. =guile-json= provides the =(json)= module used by the
-  serializers and is listed in =manifest.scm= / installed by CI.
+- Import the libraries with =(use-modules (nyc) (site) (code-tools))=.
+  =guile-json= provides the =(json)= module used by the serializers and
+  is listed in =manifest.scm= / installed by CI.
 - =test-begin= / =test-equal= / =test-assert= / =test-end=; exit code is
   the failure count check on =(test-runner-current)=.
 - Cover parsing, keyword writing, slugification, body extraction, front
-  matter checks and e-mail detection.
+  matter checks, e-mail detection, HTML helpers, dates, JSON and debt
+  comment parsing.
 
 ** Deno suite
 #+begin_example
 deno test
-deno test tools/tests/debt_harvester.test.ts
+deno test tools/tests/og.test.js
 #+end_example
 
 - Flat =Deno.test= functions, no describe/it, no fixtures.
-- Import shared helpers through =$urutau/= (mapped to the repository
-  root) or =@std/*=.
+- Plain JavaScript with JSDoc; =deno.json= enables =checkJs= so =deno check=
+  type-checks the JSDoc annotations.
 
 ** What is not tested
-=tools/lib/search.scm=, =tools/validate.scm=, =tools/seo.scm=,
-=tools/guile-publish.scm=, =tools/highlight.ts= and =tools/og.ts= have no
+=tools/validate.scm=, =tools/seo.scm=, =tools/guile-publish.scm=,
+=tools/code-tools.scm=, =tools/highlight.js= and =tools/og.js= have no
 committed tests; verify them with =maak build= plus a page check, or add a test
 file under =tools/tests/=.

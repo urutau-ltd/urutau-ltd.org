@@ -19,6 +19,7 @@ const current = () =>
         ? "dark"
         : "light";
 
+/** @param {string} value */
 const apply = (value) => {
     root.classList.toggle("-dark-theme", value === "dark");
     root.classList.toggle("-no-dark-theme", value === "light");

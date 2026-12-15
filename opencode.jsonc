@@ -55,10 +55,11 @@
       "urutau": {
         "type": "local",
         "command": [
-          "deno",
-          "run",
-          "-P=urutau_mcp",
-          "tools/urutau_mcp.ts"
+          "guile",
+          "-L",
+          "tools/lib",
+          "tools/code-tools.scm",
+          "mcp"
         ]
       },
       "chrome-devtools": {

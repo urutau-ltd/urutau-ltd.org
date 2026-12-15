@@ -14,77 +14,74 @@
  * (`/posts/index.png`).
  */
 
-import type { SatoriOptions } from "satori";
+/** @typedef {{ org: string, url: string, title: string, description: string, author: string, date: string }} OgDoc */
+
+/** @typedef {{ title: string, description: string, author: string, date?: string, url: string }} CardData */
+
+/** @typedef {import("satori").SatoriOptions["fonts"]} SatoriFonts */
 
 /** Repository root, for the Org sources that feed each card. */
 const REPO = new URL("../", import.meta.url);
 const publicRoot = new URL("public/", REPO);
 const SITE = "https://urutau-ltd.org";
 
-const esc = (s: string): string =>
+/** @param {string} s @returns {string} */
+const esc = (s) =>
     s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** What the Guile publisher writes to the OG manifest for each post. */
-type OgDoc = {
-    org: string;
-    url: string;
-    title: string;
-    description: string;
-    author: string;
-    date: string;
-};
-
-const postPath = (doc: OgDoc): [string, string] | undefined => {
+/** @param {OgDoc} doc @returns {[string, string] | undefined} */
+const postPath = (doc) => {
     const m = doc.url.match(/^\/posts\/([^/]+)\/([^/]+)\/$/);
-    return m ? [m[1], m[2]] : undefined;
+    return m ? /** @type {[string, string]} */ ([m[1], m[2]]) : undefined;
 };
 
 /** Card size. Matches v1's `og:image` (1200x600), the ratio `summary_large_image` wants. */
-export const WIDTH: number = 1200;
-export const HEIGHT: number = 600;
+export const WIDTH = 1200;
+export const HEIGHT = 600;
 
 /** Straight from v1's layout. */
-const BACKGROUND: string = "#121210";
-const INK: string = "#e3aa19";
-const BODY: string = "#8FBADC";
-const MUTED: string = "#9ca3af";
-const FAINT: string = "#6b7280";
-const RULE: string = "#374151";
-const PAPER: string = "#F8FAFB";
+const BACKGROUND = "#121210";
+const INK = "#e3aa19";
+const BODY = "#8FBADC";
+const MUTED = "#9ca3af";
+const FAINT = "#6b7280";
+const RULE = "#374151";
+const PAPER = "#F8FAFB";
 
 /** The bird mark: the `<path>` of v1's OG layout, unchanged. */
-const MARK_PATH: string =
+const MARK_PATH =
     "M123 263c-13-2-18-3-25-6-9-3-20-9-25-15-3-3-11-17-14-23-5-11-9-29-11-43a385 385 0 0 1 4-76c1-9 6-29 8-34q3-8 12-10 7-1 20 8c7 5 9 7 9 16l-1 11a280 280 0 0 0-7 47 80 80 0 0 0 13 48q8 11 16 15 3 2 9 2 10 1 16-6 14-12 18-36v-37l-5-40q0-7 2-10 4-7 11-12c8-4 19-6 24-3q6 3 8 10a326 326 0 0 1 5 126q-7 33-16 44-11 14-32 21l-13 2zm0-190q-8-3 5-31c10-22 11-23 16-28q8-8 16-8 7 0 13 5 4 4 6 11v10l-13 12-13 11a97 97 0 0 1-27 19z";
 
-const MARK_URI: string = `data:image/svg+xml;base64,${
+const MARK_URI = `data:image/svg+xml;base64,${
     btoa(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 265 265"><path fill="${INK}" d="${MARK_PATH}"/></svg>`,
     )
 }`;
 
-/** What a card says; `date` is already `YYYY-MM-DD` or empty. */
-export type CardData = {
-    title: string;
-    description: string;
-    author: string;
-    date?: string;
-    url: string;
-};
-
-/** Keep the footer from bleeding when a slug is unusually long. */
-const shorten = (value: string, limit: number): string =>
+/**
+ * @param {string} value
+ * @param {number} limit
+ * @returns {string}
+ */
+const shorten = (value, limit) =>
     value.length > limit ? `${value.slice(0, limit - 1)}…` : value;
 
-/** Satori clips at `lineClamp` without an ellipsis, so cut at a word first. */
-const clamp = (value: string, limit: number): string => {
+/**
+ * Satori clips at `lineClamp` without an ellipsis, so cut at a word first.
+ * @param {string} value
+ * @param {number} limit
+ * @returns {string}
+ */
+const clamp = (value, limit) => {
     if (value.length <= limit) return value;
     const cut = value.slice(0, limit - 1);
     const space = cut.lastIndexOf(" ");
     return `${(space > limit / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
 };
 
-export const cardMarkup = (card: CardData): string => {
+/** @param {CardData} card @returns {string} */
+export const cardMarkup = (card) => {
     const title = esc(clamp(card.title, 100));
     const description = esc(clamp(card.description, 150));
     const author = esc(clamp(card.author, 48));
@@ -119,18 +116,22 @@ const FONT = new URL(
     import.meta.url,
 );
 
-let fonts: Promise<SatoriOptions["fonts"]> | undefined;
+/** @type {Promise<SatoriFonts> | undefined} */
+let fonts;
 
 /**
  * Satori wants one entry per weight. Lora is a variable font, so the same file
  * covers the title and the body; read it once per process.
+ * @returns {Promise<SatoriFonts>}
  */
-const loadFonts = (): Promise<SatoriOptions["fonts"]> => {
+const loadFonts = () => {
     fonts ??= Deno.readFile(FONT).then((data) => {
-        const buffer = data.buffer.slice(
-            data.byteOffset,
-            data.byteOffset + data.byteLength,
-        ) as ArrayBuffer;
+        const buffer = /** @type {ArrayBuffer} */ (
+            data.buffer.slice(
+                data.byteOffset,
+                data.byteOffset + data.byteLength,
+            )
+        );
         return [
             { name: "Lora", data: buffer, weight: 400, style: "normal" },
             { name: "Lora", data: buffer, weight: 700, style: "normal" },
@@ -142,8 +143,10 @@ const loadFonts = (): Promise<SatoriOptions["fonts"]> => {
 /**
  * One PNG for one card. Exported so tests can call the full renderer.
  * Satori and resvg load lazily so importing `cardMarkup` needs no native addon.
+ * @param {CardData} card
+ * @returns {Promise<Uint8Array>}
  */
-export const renderCard = async (card: CardData): Promise<Uint8Array> => {
+export const renderCard = async (card) => {
     const [{ default: satori }, { Resvg }, { html }] = await Promise.all([
         import("satori"),
         import("@resvg/resvg-js"),
@@ -157,13 +160,19 @@ export const renderCard = async (card: CardData): Promise<Uint8Array> => {
     return new Resvg(svg).render().asPng();
 };
 
-const write = (root: URL, rel: string, bytes: Uint8Array): void => {
+/**
+ * @param {URL} root
+ * @param {string} rel
+ * @param {Uint8Array} bytes
+ */
+const write = (root, rel, bytes) => {
     const url = new URL(rel, root);
     Deno.mkdirSync(new URL(".", url), { recursive: true });
     Deno.writeFileSync(url, bytes);
 };
 
-const cardFor = (doc: OgDoc): CardData => ({
+/** @param {OgDoc} doc @returns {CardData} */
+const cardFor = (doc) => ({
     title: doc.title,
     description: doc.description,
     author: doc.author,
@@ -171,7 +180,8 @@ const cardFor = (doc: OgDoc): CardData => ({
     url: doc.url,
 });
 
-const ARCHIVE: CardData = {
+/** @type {CardData} */
+const ARCHIVE = {
     title: "Archivo de publicación",
     description:
         "Archivo del blog de Urutaú Limited con todas las publicaciones ordenadas por fecha.",
@@ -183,12 +193,14 @@ const ARCHIVE: CardData = {
 const CACHE_DIR = new URL(".cache/og/", REPO);
 
 /** A card is stale when its source, the template or the font is newer. */
-const SOURCES: URL[] = [
+/** @type {URL[]} */
+const SOURCES = [
     new URL(import.meta.url),
     FONT,
 ];
 
-const mtime = (url: URL): number => {
+/** @param {URL} url @returns {number} */
+const mtime = (url) => {
     try {
         return Deno.statSync(url).mtime?.getTime() ?? 0;
     } catch {
@@ -196,12 +208,14 @@ const mtime = (url: URL): number => {
     }
 };
 
-const needsRender = (png: URL, sources: URL[]): boolean => {
+/** @param {URL} png @param {URL[]} sources @returns {boolean} */
+const needsRender = (png, sources) => {
     const target = mtime(png);
     return target === 0 || sources.some((source) => mtime(source) > target);
 };
 
-const sha256 = async (value: string): Promise<string> => {
+/** @param {string} value @returns {Promise<string>} */
+const sha256 = async (value) => {
     const digest = await crypto.subtle.digest(
         "SHA-256",
         new TextEncoder().encode(value),
@@ -212,8 +226,12 @@ const sha256 = async (value: string): Promise<string> => {
     ).join("");
 };
 
-/** Read the card from the persistent cache, rendering and storing it on miss. */
-const renderCached = async (card: CardData): Promise<Uint8Array> => {
+/**
+ * Read the card from the persistent cache, rendering and storing it on miss.
+ * @param {CardData} card
+ * @returns {Promise<Uint8Array>}
+ */
+const renderCached = async (card) => {
     const key = await sha256(
         `og-v1\n${mtime(new URL(import.meta.url))}\n${mtime(FONT)}\n${
             cardMarkup(card)
@@ -237,11 +255,11 @@ const renderCached = async (card: CardData): Promise<Uint8Array> => {
  * so a clean build falls back to `.cache/og/` and only renders misses. `posts`
  * is the filtered list from the Guile OG manifest; `root` exists for tests,
  * which point it at a scratch dir.
+ * @param {OgDoc[]} posts
+ * @param {URL} [root]
+ * @returns {Promise<void>}
  */
-export const generateOg = async (
-    posts: OgDoc[],
-    root: URL = publicRoot,
-): Promise<void> => {
+export const generateOg = async (posts, root = publicRoot) => {
     const archive = new URL("posts/index.png", root);
     if (needsRender(archive, SOURCES)) {
         write(root, "posts/index.png", await renderCached(ARCHIVE));
@@ -270,10 +288,11 @@ if (import.meta.main) {
     const manifestFlag = args.indexOf("--manifest");
     const manifest = manifestFlag >= 0 ? args[manifestFlag + 1] : undefined;
     if (!manifest) {
-        console.error("og: usage: og.ts --manifest FILE [--out DIR]");
+        console.error("og: usage: og.js --manifest FILE [--out DIR]");
         Deno.exit(2);
     }
-    const posts = JSON.parse(await Deno.readTextFile(manifest)) as OgDoc[];
+    /** @type {OgDoc[]} */
+    const posts = JSON.parse(await Deno.readTextFile(manifest));
     await generateOg(posts, out);
     console.log(`og: ${posts.length + 1} cards at ${out}`);
 }

@@ -220,11 +220,10 @@
 ;;; ---------------------------------------------------------------- publish
 
 (define (post-process drafts?)
-  "Run the Guile post-processor and the sitemap, feed and search writer."
+  "Run the merged Guile SSG: chrome, generated pages, feeds and search."
   (log "post-process")
   (let ((env (if drafts? "URUTAU_DRAFTS=include" "URUTAU_DRAFTS=exclude")))
-    (and (run-ok? "env" env "guile" "-L" "tools/lib" "tools/guile-publish.scm")
-      (run-ok? "env" env "guile" "-L" "tools/lib" "tools/guile-post.scm"))))
+    (run-ok? "env" env "guile" "-L" "tools/lib" "tools/guile-publish.scm")))
 
 (define (publish-full drafts?)
   "Force a full Org export and post-process it."
@@ -509,7 +508,7 @@ Invalid UTF-8 becomes a placeholder so the rest of the batch survives."
       (begin
         (setenv "URUTAU_DEV" "1")
         (execlp "sh" "sh" "-c"
-                "exec deno run -P=serve server.ts >.cache/dev-server.log 2>&1")
+                "exec deno run -P=serve server.js >.cache/dev-server.log 2>&1")
         (primitive-exit 1))
       (set! server-pid pid))))
 
