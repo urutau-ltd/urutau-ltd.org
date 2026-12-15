@@ -1,5 +1,9 @@
 * CHANGELOG
 ** Unreleased
+- Cache static-file bytes and gzipped bodies in =server.js= by path,
+  mtime and size, so the live server does not re-read or recompress
+  unchanged files on every request (search.json drops from ~12 ms to
+  ~0.8 ms warm; HTML/assets from ~1–2 ms to ~0.5 ms)
 - Merge =guile-post.scm=, =tools/lib/search.scm= and =guile-labels.scm=
   into =tools/guile-publish.scm=: one Guile process writes chrome and
   generated pages plus sitemap, feeds, search and =--labels=; the Org tree
