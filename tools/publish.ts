@@ -189,7 +189,7 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
             ? `/wiki/${project.name}/`
             : `/wiki/${project.name}/${slug}/`;
     const links = sorted.map((p) => {
-        const anchor = `<a href="${href(p.slug)}">${p.title}</a>`;
+        const anchor = `<a href="${esc(href(p.slug))}">${esc(p.title)}</a>`;
         return `<li>${
             p.slug === "index" ? `<strong>${anchor}</strong>` : anchor
         }</li>`;
@@ -206,7 +206,13 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
         );
         const content = labelTables(codeHtml(anchorHeadings(inner, 2), false));
         const body =
-            `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/projects/${project.name}/">${name}</a></li><li><span aria-current="page">${p.doc.title}</span></li></ol></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${content}</article><aside class="flex-grow:1" aria-label="Páginas del proyecto"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><nav aria-label="Navegación del proyecto"><ul>${links}</ul></nav></div></aside></section>`;
+            `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/projects/${project.name}/">${
+                esc(name)
+            }</a></li><li><span aria-current="page">${
+                esc(p.doc.title)
+            }</span></li></ol></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${content}</article><aside class="flex-grow:1" aria-label="Páginas del proyecto"><div class="box"><h2>${
+                esc(name)
+            }</h2><p>Navegación interna del proyecto.</p><nav aria-label="Navegación del proyecto"><ul>${links}</ul></nav></div></aside></section>`;
         writePublic(
             file,
             injectToc(page(p.doc.title, p.doc.description, p.doc.url, body, {
@@ -230,11 +236,15 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
 
 /** `/wiki/` index: one card per project, as v1 generated from its data files. */
 const projectCards = wikiProjects.map((p, index) =>
-    `<article class="box flex-grow:1" aria-labelledby="project-${index}"><h2 id="project-${index}"><a href="/wiki/projects/${p.slug}/">${p.display}</a></h2><p><strong>${p.pages.length} páginas</strong></p><p>${
+    `<article class="box flex-grow:1" aria-labelledby="project-${index}"><h2 id="project-${index}"><a href="/wiki/projects/${
+        esc(p.slug)
+    }/">${
+        esc(p.display)
+    }</a></h2><p><strong>${p.pages.length} páginas</strong></p><p>${
         esc(p.description)
     }</p><ul class="list-of-links">${
         p.pages.map((page) =>
-            `<li><a href="${page.url}">${page.title}</a></li>`
+            `<li><a href="${esc(page.url)}">${esc(page.title)}</a></li>`
         )
             .join("")
     }</ul></article>`
@@ -267,14 +277,15 @@ for (const d of posts) {
     const minutes = d.readingMinutes ||
         Math.max(1, Math.ceil(words / 275));
     const tags = d.tags.map((t) =>
-        `<chip class="info"><a href="/tags/${slug(t)}/">${t}</a></chip>`
+        `<chip class="info"><a href="/tags/${slug(t)}/">${esc(t)}</a></chip>`
     ).join("");
-    const meta =
-        `<p class="post-meta">${d.description}<br><strong>Escrito por</strong>: &nbsp;<chip><a href="/author/${
-            slug(d.author)
-        }/">${d.author}</a></chip>&nbsp; el: &nbsp; ${
-            shortDate(d.date)
-        }<br><strong>Tiempo de lectura: ${minutes} minutos | ${words} palabras.</strong></p><div class="container">Etiquetas:&nbsp;${tags}</div>`;
+    const meta = `<p class="post-meta">${
+        esc(d.description)
+    }<br><strong>Escrito por</strong>: &nbsp;<chip><a href="/author/${
+        slug(d.author)
+    }/">${esc(d.author)}</a></chip>&nbsp; el: &nbsp; ${
+        shortDate(d.date)
+    }<br><strong>Tiempo de lectura: ${minutes} minutos | ${words} palabras.</strong></p><div class="container">Etiquetas:&nbsp;${tags}</div>`;
     const withMeta = html.includes("post-meta")
         ? html
         : html.replace(/<\/h1>/, `</h1>${meta}`);
@@ -412,6 +423,33 @@ for (
         Deno.removeSync(new URL(stale, publicRoot), { recursive: true });
     } catch { /* already gone */ }
 }
+
+// Drop canonical post directories for drafts or removed posts left by a
+// previous dev export; production must never ship them.
+const keptPosts = new Set(posts.map((d) => postPath(d)!.join("/")));
+try {
+    for (const type of Deno.readDirSync(new URL("posts/", publicRoot))) {
+        if (!type.isDirectory) continue;
+        for (
+            const entry of Deno.readDirSync(
+                new URL(`posts/${type.name}/`, publicRoot),
+            )
+        ) {
+            if (!entry.isDirectory) continue;
+            if (!keptPosts.has(`${type.name}/${entry.name}`)) {
+                try {
+                    Deno.removeSync(
+                        new URL(
+                            `posts/${type.name}/${entry.name}/`,
+                            publicRoot,
+                        ),
+                        { recursive: true },
+                    );
+                } catch { /* already gone */ }
+            }
+        }
+    }
+} catch { /* posts/ may not exist yet */ }
 
 console.log(
     `publish: ${all.length} documents, ${posts.length} articles, ${tags.size} tags`,

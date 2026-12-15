@@ -21,6 +21,18 @@
   "los-taumaturgos-del-silicio"
   (slugify "Los taumaturgos del silicio"))
 
+(test-equal "slugs remove punctuation like site.ts"
+  "foobar"
+  (slugify "  foo.bar  "))
+
+(test-equal "slugs trim trailing accented punctuation"
+  "acentos"
+  (slugify "  ¿Acentos?  "))
+
+(test-equal "slugs collapse hyphens"
+  "foo-bar-baz"
+  (slugify "foo--bar  baz"))
+
 (test-equal "set-keyword replaces an existing value"
   "#+title: A\n#+draft: true"
   (set-keyword "#+title: A\n#+draft: false" "draft" "true"))

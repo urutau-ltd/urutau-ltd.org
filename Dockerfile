@@ -19,7 +19,9 @@ COPY . .
 
 RUN deno install && \
     deno task publish && \
-    deno task build
+    deno task build && \
+    deno task labels && \
+    deno task verify
 
 # === RUNTIME STAGE ===
 FROM docker.io/denoland/deno:alpine-2.9.8

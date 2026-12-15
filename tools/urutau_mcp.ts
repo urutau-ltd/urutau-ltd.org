@@ -49,9 +49,13 @@ const SOURCE_EXTENSIONS: string[] = [
 
 const SOURCE_DIRS: readonly string[] = [
     "tools",
-    "tools/lib",
-    "tools/tests",
     "assets/static",
+];
+
+const ROOT_SOURCES: readonly string[] = [
+    "server.ts",
+    "vite.config.ts",
+    "entry-client.ts",
 ];
 
 const TOOLS: readonly ToolDescriptor[] = [
@@ -135,6 +139,13 @@ const sourceFiles = async (): Promise<string[]> => {
             }
         } catch {
             /* Directory may not exist, do nothing */
+        }
+    }
+    for (const file of ROOT_SOURCES) {
+        try {
+            if (Deno.statSync(file).isFile) results.push(file);
+        } catch {
+            /* File may not exist, do nothing */
         }
     }
     return results;
@@ -380,7 +391,7 @@ const main = async (): Promise<void> => {
 
     let buffer: string = "";
     for await (const chunk of Deno.stdin.readable) {
-        buffer += DECODER.decode(chunk);
+        buffer += DECODER.decode(chunk, { stream: true });
         if (buffer.length > 1_000_000) {
             console.error("[MCP] Buffer exceeded 1MB, closing");
             Deno.exit(1);

@@ -172,17 +172,24 @@
           (and (ascii-alnum? (string-ref path i))
             (loop (+ i 1))))))))
 
+(define (safe-target? path)
+  (not (any (lambda (part) (string=? part ".."))
+            (string-split path #\/))))
+
 (define (target-path raw)
   "The file under PUBLIC a site-relative URL should resolve to, or #f."
   (and (string-prefix? "/" raw)
     (not (string-prefix? "//" raw))
     (let* ((url (before-char (before-char raw #\#) #\?))
-           (path (percent-decode (substring url 1))))
-      (cond
-        [(string-null? path) "index.html"]
-        [(string-suffix? "/" url) (string-append path "index.html")]
-        [(has-extension? path) path]
-        [else (string-append path "/index.html")]))))
+           (path (catch #t
+                   (lambda () (percent-decode (substring url 1)))
+                   (lambda _ #f))))
+      (and path (safe-target? path)
+        (cond
+          [(string-null? path) "index.html"]
+          [(string-suffix? "/" url) (string-append path "index.html")]
+          [(has-extension? path) path]
+          [else (string-append path "/index.html")])))))
 
 (define (html-links html)
   (let loop ((href (string-contains html "href=\""))

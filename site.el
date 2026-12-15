@@ -108,6 +108,29 @@
             (when (re-search-forward "^[ \t]*#\\+\\(?:INCLUDE\\|SETUPFILE\\):" nil t)
                 (error "Refusing to export %s: %s" file (match-string 0))))))
 
+(defun site--include-drafts-p ()
+    "True when URUTAU_DRAFTS asks for draft previews."
+    (equal (getenv "URUTAU_DRAFTS") "include"))
+
+(defun site--draft-p (file)
+    "True when FILE declares #+draft: true."
+    (with-temp-buffer
+        (insert-file-contents file)
+        (goto-char (point-min))
+        (let ((case-fold-search t))
+            (re-search-forward "^[ \t]*#\\+draft:[ \t]*true[ \t]*$" nil t))))
+
+(defun site--remove-draft-outputs ()
+    "Remove flat HTML written for drafts when drafts are excluded."
+    (dolist (file (site--org-files))
+        (when (site--draft-p file)
+            (let* ((rel (file-relative-name file "content"))
+                   (out (expand-file-name
+                         (concat (file-name-sans-extension rel) ".html")
+                         "public")))
+                (when (file-exists-p out)
+                    (delete-file out))))))
+
 ;; A dev watcher can ask for one file; everything else keeps the
 ;; incremental/forced project-wide path.
 (let ((file (getenv "URUTAU_FILE"))
@@ -126,6 +149,10 @@
    (t
     (org-publish-all (site--force-publish-p))
     (site--write-org-stamp))))
+
+(unless (site--include-drafts-p)
+  (site--remove-draft-outputs))
+
 ;; assets/static/ is the only committed asset tree; Emacs copies it into public/.
 (defun site--copy-tree (from to)
     "Copy every file under FROM into TO, keeping relative paths."

@@ -36,15 +36,13 @@
   . ((fill-column . 80)
      (tab-width   .  8)
      (sentence-end-double-space . nil)
-     (compile-command . "make ci")
+     (compile-command . "maak ci")
      ;; For use with 'bug-reference-prog-mode'
      (bug-reference-url-format . "https://sl.urutau-ltd.org/urutau-ltd/urutau-ltd.org/issues/%s")
      (bug-reference-bug-regexp
       . "\\(#\\([0-9]+\\)\\)")
      (geiser-insert-actual-lambda . nil)
      (eval . (progn
-               (add-to-list 'completion-ignored-extensions ".go")
-               (add-to-list 'auto-mode-alist '("\\.mdx\\'" . markdown-mode))
                (when (derived-mode-p 'prog-mode 'text-mode)
                  (bug-reference-mode 1))))))
  (emacs-lisp-mode . ((indent-tabs-mode . nil)))
@@ -105,8 +103,10 @@
                 (tab-width . 2)
                 (fill-column . 80)))
  (scheme-mode .
-              ((geiser-guile-binary . ("guile"))
-               (eval . (put 'sxml-match 'scheme-indent-function 1))))
+              ((geiser-guile-binary . "guile")
+               (geiser-guile-load-path . ("tools/lib"))
+               (indent-tabs-mode . nil)
+               (tab-width . 2)))
  (makefile-gmake-mode .
            ((indent-tabs-mode . t)
             (tab-width . 4)

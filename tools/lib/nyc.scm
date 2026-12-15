@@ -125,23 +125,31 @@
 ;;; -------------------------------------------------------------------- util
 
 (define (slugify value)
-  (let* ((folded (string-normalize-nfd (string-downcase (string-trim value))))
+  "Lowercase ASCII slug, matching slug() in tools/site.ts."
+  (let* ((folded (string-normalize-nfkd
+                  (string-downcase (string-trim-both value))))
          (bare (string-filter
                 (lambda (c)
-                  (not (memv c (map integer->char '(#x300 #x301 #x302 #x303
-                                                     #x308 #x30a #x30c #x30d)))))
+                  (let ((n (char->integer c)))
+                    (not (and (>= n #x300) (<= n #x36f)))))
                 folded))
-         (dashed (string-map (lambda (c)
-                               (if (or (char-alphabetic? c) (char-numeric? c))
-                                   c #\-))
-                             bare)))
-    (string-trim-both (string-fold (lambda (c acc)
-                                     (if (and (char=? c #\-) (string-suffix? "-" acc))
-                                         acc
-                                         (string-append acc (string c))))
-                                   ""
-                                   dashed)
-                      #\-)))
+         (kept (string-filter
+                (lambda (c)
+                  (or (char-whitespace? c)
+                      (char=? c #\-)
+                      (and (char>=? c #\a) (char<=? c #\z))
+                      (and (char>=? c #\0) (char<=? c #\9))))
+                bare))
+         (dashed (string-map (lambda (c) (if (char-whitespace? c) #\- c))
+                             kept)))
+    (let loop ((chars (string->list dashed)) (out '()) (prev-hyphen #f))
+      (cond
+        [(null? chars) (list->string (reverse out))]
+        [(char=? (car chars) #\-)
+         (if prev-hyphen
+             (loop (cdr chars) out #t)
+             (loop (cdr chars) (cons #\- out) #t))]
+        [else (loop (cdr chars) (cons (car chars) out) #f)]))))
 
 (define (normalize-tag value) (slugify value))
 (define (tag-url value) (string-append "/tags/" (normalize-tag value) "/"))

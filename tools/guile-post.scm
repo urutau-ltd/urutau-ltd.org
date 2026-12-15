@@ -80,23 +80,7 @@
 
 (define (site-slug value)
   "Slug with the same rules as slug in tools/site.ts."
-  (let* ((folded (string-normalize-nfkd (string-downcase (string-trim value))))
-         (bare (string-filter
-                (lambda (c)
-                  (let ((n (char->integer c)))
-                    (not (and (>= n #x300) (<= n #x36f)))))
-                folded))
-         (kept (string-filter
-                (lambda (c)
-                  (or (char=? c #\space)
-                    (char=? c #\-)
-                    (and (char>=? c #\a) (char<=? c #\z))
-                    (and (char>=? c #\0) (char<=? c #\9))))
-                bare))
-         (dashed (string-map (lambda (c) (if (char=? c #\space) #\- c))
-                             kept))
-         (collapsed (regexp-substitute/global #f "-+" dashed 'pre "-" 'post)))
-    (string-trim-both collapsed #\-)))
+  (slugify value))
 
 (define (post-entry? entry)
   (post-path? (assoc-ref entry 'path)))
@@ -346,6 +330,25 @@
             (date-minute moment)
             (date-second moment))))
 
+(define (last-build-rfc-822)
+  "Latest post date, or SOURCE_DATE_EPOCH when the builder pins one. Keeps
+feed output reproducible across builds."
+  (let ((epoch (getenv "SOURCE_DATE_EPOCH")))
+    (cond
+      [(and epoch (string->number epoch))
+       (let ((moment (time-utc->date
+                      (make-time time-utc 0 (string->number epoch)) 0)))
+         (format #f "~a, ~2,'0d ~a ~4,'0d ~2,'0d:~2,'0d:~2,'0d GMT"
+                 (vector-ref days (date-week-day moment))
+                 (date-day moment)
+                 (vector-ref months (- (date-month moment) 1))
+                 (date-year moment)
+                 (date-hour moment)
+                 (date-minute moment)
+                 (date-second moment)))]
+      [(pair? posts) (rfc-822 (entry-date (car posts)))]
+      [else "Thu, 01 Jan 1970 00:00:00 GMT"])))
+
 (define (rss-item entry)
   (let* ((url (string-append site (url-of (assoc-ref entry 'path))))
          (date (entry-date entry))
@@ -383,7 +386,7 @@
    "    <link>" site "/</link>\n"
    "    <atom:link href=\"" site "/posts.rss\" rel=\"self\" "
    "type=\"application/rss+xml\"/>\n"
-   "    <lastBuildDate>" (now-rfc-822) "</lastBuildDate>\n"
+   "    <lastBuildDate>" (last-build-rfc-822) "</lastBuildDate>\n"
    "    <language>es</language>\n"
    "    <generator>Emacs</generator>\n"
    "    <author>\n"

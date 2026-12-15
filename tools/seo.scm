@@ -25,7 +25,8 @@
     (cond
       [(string=? (car args) "--out-dir")
        (unless (pair? (cdr args))
-         (format (current-error-port) "seo: --out-dir needs a path\n"))
+         (format (current-error-port) "seo: --out-dir needs a path\n")
+         (exit 2))
        (set! public (cadr args))
        (loop (cddr args))]
       [(string=? (car args) "--strict")

@@ -62,10 +62,10 @@
   (let* ((root (assoc-ref opts 'root))
          (raw (if (absolute-file-name? path) (substring path 1) path))
          (rel (if (string-prefix? "./" raw) (substring raw 2) raw))
-         (full (string-append root "/" rel)))
-    (if (string-prefix? ".." rel)
-        (die (format #f "Path '~a' escapes the root." path)))
-    (values full rel)))
+         (parts (string-split rel #\/)))
+    (when (any (lambda (part) (string=? part "..")) parts)
+      (die (format #f "Path '~a' escapes the root." path)))
+    (values (string-append root "/" rel) rel)))
 
 ;;; --------------------------------------------------------------- options
 

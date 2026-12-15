@@ -82,7 +82,8 @@
     "tools/lib/debt_harvester.ts"
     "tools/lib/librejs/mod.ts" "tools/lib/librejs/plugin.ts"
     "tools/lib/librejs/weblabels.ts" "tools/lib/librejs/licenses.ts"
-    "tools/tests/debt_harvester.test.ts" "server.ts" "vite.config.ts"
+    "tools/tests/debt_harvester.test.ts" "tools/tests/og.test.ts"
+    "server.ts" "vite.config.ts"
     "entry-client.ts"))
 
 (define (default)

@@ -27,23 +27,7 @@
 
 (define (site-slug value)
   "Slug with the same rules as slug in tools/site.ts."
-  (let* ((folded (string-normalize-nfkd (string-downcase (string-trim value))))
-         (bare (string-filter
-                (lambda (c)
-                  (let ((n (char->integer c)))
-                    (not (and (>= n #x300) (<= n #x36f)))))
-                folded))
-         (kept (string-filter
-                (lambda (c)
-                  (or (char=? c #\space)
-                    (char=? c #\-)
-                    (and (char>=? c #\a) (char<=? c #\z))
-                    (and (char>=? c #\0) (char<=? c #\9))))
-                bare))
-         (dashed (string-map (lambda (c) (if (char=? c #\space) #\- c))
-                             kept))
-         (collapsed (regexp-substitute/global #f "-+" dashed 'pre "-" 'post)))
-    (string-trim-both collapsed #\-)))
+  (slugify value))
 
 (define (tags-of keys)
   (if keys
@@ -395,22 +379,9 @@
         (cons 'description description)
         (cons 'tags '())))
 
-(define (description-only? entry)
-  "Deno indexed these before publish.ts moved the flat file to its directory:
-  standalone pages and wiki subpages. Posts and `index.org` pages were already
-  at their canonical paths when the index ran."
-  (let ((path (assoc-ref entry 'path)))
-    (and path
-      (not (member path '("content/404.org" "content/offline.org")))
-      (not (string-prefix? "content/blog/articles/" path))
-      (not (string=? (car (last-pair (string-split path #\/)))
-                     "index.org")))))
-
 (define (index-entry entry)
   (let* ((description (string-trim (assoc-ref entry 'description)))
-         (text (if (description-only? entry)
-                 ""
-                 (text-for-url (assoc-ref entry 'url))))
+         (text (text-for-url (assoc-ref entry 'url)))
          (tags (filter (lambda (tag) (not (string-null? tag)))
                        (map string-trim-both (doc-tags entry)))))
     (json-object

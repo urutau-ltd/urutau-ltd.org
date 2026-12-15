@@ -62,9 +62,7 @@ const outUrl = (rel: string): URL => new URL(rel, PUBLIC);
 
 export const writePublic = (rel: string, text: string): void => {
     const u = outUrl(rel);
-    Deno.mkdirSync(u.pathname.slice(0, u.pathname.lastIndexOf("/")), {
-        recursive: true,
-    });
+    Deno.mkdirSync(new URL(".", u), { recursive: true });
     Deno.writeTextFileSync(u, text);
 };
 
@@ -257,9 +255,10 @@ const schema = (meta: SchemaMeta): string => {
             author: ORG_AUTHOR,
         };
     }
-    return `<script type="application/ld+json">${
-        JSON.stringify(object)
-    }</script>`;
+    // Escape `<` so titles/descriptions containing `</script>` cannot break out
+    // of the JSON-LD script element; the JSON remains equivalent.
+    const json = JSON.stringify(object).replace(/</g, "\\u003c");
+    return `<script type="application/ld+json">${json}</script>`;
 };
 
 /** Same rule as v1's siteNavbar.tsx: exact match, or a child path. */

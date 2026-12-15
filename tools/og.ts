@@ -143,9 +143,7 @@ export const renderCard = async (card: CardData): Promise<Uint8Array> => {
 
 const write = (root: URL, rel: string, bytes: Uint8Array): void => {
     const url = new URL(rel, root);
-    Deno.mkdirSync(url.pathname.slice(0, url.pathname.lastIndexOf("/")), {
-        recursive: true,
-    });
+    Deno.mkdirSync(new URL(".", url), { recursive: true });
     Deno.writeFileSync(url, bytes);
 };
 
