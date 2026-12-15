@@ -194,7 +194,8 @@ maak genmail --verify-challenge --challenge 'u2.17.part1.part2.part3.part4' \
 #+end_src
 
 For people and tools that care about policy files, the site also ships
-=/.well-known/security.txt=, =/llms.txt= and =/jslicense/=.
+=/.well-known/security.txt=, =/.well-known/trust.txt=,
+=/.well-known/gpc.json=, =/llms.txt= and =/jslicense/=.
 
 ** Browser debugging
 =tools/launch-flatpak.scm= launches the ungoogled-chromium flatpak with

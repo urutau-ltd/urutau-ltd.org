@@ -460,4 +460,21 @@
 
 (define search-count (write-search all out-dir))
 (format #t "search: ~a documents at ~a/search.json~%" search-count out-dir)
+
+(define (write-well-known)
+  "Write the trust.txt and gpc.json that v1's wellKnown plugin generated."
+  (let ((dir (string-append out-dir "/.well-known")))
+    (unless (file-exists? dir)
+      (mkdir dir))
+    (call-with-output-file (string-append dir "/trust.txt")
+                           (lambda (port)
+                             (display "contact=https://urutau-ltd.org/contact\n" port)
+                             (display "datatrainingallowed=no" port)))
+    (call-with-output-file (string-append dir "/gpc.json")
+                           (lambda (port)
+                             (display "{\n  \"gpc\": true,\n  \"lastUpdate\": \"2026-07-15\"\n}"
+                                      port)))))
+
+(write-well-known)
+(format #t "well-known: trust.txt and gpc.json at ~a/.well-known~%" out-dir)
 ;;; guile-post.scm ends here.
