@@ -46,9 +46,10 @@
 ;;; NO_COLOR turns them off.
 (define %color-enabled? (not (getenv "NO_COLOR")))
 
-;; `maak dev` speaks through tools/dev.scm's [dev] lines; suppress maak's
-;; banner, task header and $ command echoes for that task only.
-(when (member "dev" (command-line))
+;; `maak dev` speaks through tools/dev.scm's [dev] lines and `maak env` hands
+;; the terminal to an interactive shell; suppress maak's banner, task header and
+;; $ command echoes for those tasks only.
+(when (or (member "dev" (command-line)) (member "env" (command-line)))
   (quiet? #t))
 
 (define (paint code)
@@ -99,12 +100,31 @@
         (loop (cdr chars) (cons (string (car chars)) out))))))
 
 (define (env)
-  "Enter the Guix development shell for this channel."
-  ($ (list "guix" "shell" "--emulate-fhs" "--container" "--network"
-           "--nesting" (string-append "--expose=" %deno-dir)
-           "-m" "manifest.scm" "--" "bash" "-c"
-           (string-append "export PATH=" (shell-quote %deno-dir) ":$PATH; "
-                          "export TERM=xterm-256color; exec bash"))))
+  "Enter the Guix development shell with a clean interactive Bash."
+  (let ((shell-init
+         (string-append
+          "export PATH=" (shell-quote %deno-dir) ":\"$PATH\"; "
+          "export TERM=xterm-256color; "
+          "mkdir -p .cache; "
+          "cat > .cache/urutau-env.bash <<'URUTAU_ENV'\n"
+          "export HISTFILE=\"$PWD/.cache/urutau-env-history\"\n"
+          "export HISTSIZE=10000\n"
+          "export HISTFILESIZE=20000\n"
+          "export HISTCONTROL=ignoreboth:erasedups\n"
+          "export HISTIGNORE='ls:cd:pwd:exit'\n"
+          "export PROMPT_COMMAND='history -a'\n"
+          "shopt -s histappend checkwinsize\n"
+          "bind 'set completion-ignore-case on' 2>/dev/null || true\n"
+          "PS1=$'\\[\\033[1;32m\\][urutau-dev]\\[\\033[0m\\] \\w \\$ '\n"
+          "alias ls='ls --color=auto'\n"
+          "alias ll='ls -alF'\n"
+          "alias la='ls -A'\n"
+          "URUTAU_ENV\n"
+          "exec bash --noprofile --rcfile .cache/urutau-env.bash -i")))
+    ($ (list "guix" "shell" "--emulate-fhs" "--container" "--network"
+             "--nesting" (string-append "--expose=" %deno-dir)
+             "-m" "manifest.scm" "--" "bash" "-c"
+             (shell-quote shell-init)))))
 
 (define (publish)
   "Publish the Org sources including drafts, for local preview."
