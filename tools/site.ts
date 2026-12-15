@@ -23,6 +23,7 @@ export type Doc = {
     author: string;
     tags: string[];
     sample: string;
+    image: string;
     draft: boolean;
     words: number;
     readingWords: number;
@@ -133,6 +134,7 @@ export const docs = (): Doc[] =>
             tags: field(raw, "keywords").split(",").map((t) => t.trim())
                 .filter(Boolean),
             sample: field(raw, "sample"),
+            image: field(raw, "image"),
             draft: field(raw, "draft").toLowerCase() === "true",
             words: raw.split(/\s+/).length,
             readingWords: Number(field(raw, "reading_words")) || 0,
@@ -201,22 +203,78 @@ const metas = (
     }">`;
 };
 
-const schema = (title: string, description: string, url: string): string =>
-    `<script type="application/ld+json">${
-        JSON.stringify({
+export type SchemaMeta = {
+    title: string;
+    description: string;
+    url: string;
+    date?: string;
+    author?: string;
+    image?: string;
+    kind?: "website" | "post" | "wiki";
+};
+
+const absoluteUrl = (value: string): string =>
+    /^https?:\/\//.test(value)
+        ? value
+        : `${SITE}${value.startsWith("/") ? value : `/${value}`}`;
+
+/**
+ * JSON-LD matching v1.5.2: WebSite for default pages, BlogPosting for posts
+ * (from `src/posts/_data.ts`) and TechArticle for wiki pages.
+ */
+const schema = (meta: SchemaMeta): string => {
+    const kind = meta.kind ?? "website";
+    let object: Record<string, unknown>;
+    if (kind === "post") {
+        const date = meta.date ? new Date(meta.date) : undefined;
+        object = {
             "@context": "https://schema.org",
-            "@type": "WebPage",
-            name: title,
-            description,
-            url: `${SITE}${url}`,
+            "@type": "BlogPosting",
+            headline: meta.title,
+            description: meta.description,
+            image: absoluteUrl(meta.image || "/posts/index.png"),
+            ...(date && !Number.isNaN(date.getTime())
+                ? { datePublished: date.toISOString() }
+                : {}),
             inLanguage: "es",
-            isPartOf: {
-                "@type": "WebSite",
+            author: {
+                "@type": "Person",
+                name: meta.author || "FuncProgLinux",
+            },
+        };
+    } else if (kind === "wiki") {
+        object = {
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            headline: meta.title,
+            description: meta.description,
+            inLanguage: "es",
+            author: {
+                "@type": "Organization",
                 name: "Urutaú Limited",
                 url: `${SITE}/`,
             },
-        })
+        };
+    } else {
+        object = {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Urutaú Limited",
+            url: `${SITE}/`,
+            description: meta.description ||
+                "Una instalación perdida en tu oído",
+            inLanguage: "es",
+            author: {
+                "@type": "Organization",
+                name: "Urutaú Limited",
+                url: `${SITE}/`,
+            },
+        };
+    }
+    return `<script type="application/ld+json">${
+        JSON.stringify(object)
     }</script>`;
+};
 
 /** Same rule as v1's siteNavbar.tsx: exact match, or a child path. */
 const isActive = (current: string, target: string): boolean => {
@@ -279,10 +337,11 @@ export const page = (
     description: string,
     url: string,
     body: string,
+    meta: Partial<SchemaMeta> = {},
 ): string =>
     `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">${HEAD}${
         metas(title, description, url)
-    }${schema(title, description, url)}</head><body>${
+    }${schema({ ...meta, title, description, url })}</head><body>${
         nav(url)
     }${body}</main>${FOOTER_INNER}</div></div></body></html>`;
 
@@ -291,11 +350,12 @@ export const barePage = (
     description: string,
     url: string,
     body: string,
+    meta: Partial<SchemaMeta> = {},
 ): string =>
     `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">${HEAD}${
         metas(title, description, url)
     }${
-        schema(title, description, url)
+        schema({ ...meta, title, description, url })
     }</head><body>${NAVBAR}<div class="container margin:auto" style="--line-length: 60rem"><div id="search"></div></div><main style="--line-length: 60rem">${body}</main>${FOOTER_INNER}</body></html>`;
 
 /**
@@ -304,14 +364,14 @@ export const barePage = (
  */
 export const wrap = (
     html: string,
-    doc: { title: string; description: string; url: string; type?: string },
+    doc: SchemaMeta & { type?: string },
 ): string => {
     if (html.includes('class="sidebar-layout"')) return html;
     return html
         .replace(
             "</head>",
             `${HEAD}${metas(doc.title, doc.description, doc.url, doc.type)}${
-                schema(doc.title, doc.description, doc.url)
+                schema(doc)
             }</head>`,
         )
         .replace("<body>", `<body>${nav(doc.url)}`)
@@ -325,14 +385,14 @@ export const publishedPath = (d: Doc): string =>
 /** Articles use the same full-width chrome as the archive, not the sidebar. */
 export const wrapPost = (
     html: string,
-    doc: { title: string; description: string; url: string; type?: string },
+    doc: SchemaMeta & { type?: string },
 ): string => {
     if (html.includes('class="navbar"')) return html;
     return html
         .replace(
             "</head>",
             `${HEAD}${metas(doc.title, doc.description, doc.url, doc.type)}${
-                schema(doc.title, doc.description, doc.url)
+                schema({ ...doc, kind: "post" })
             }</head>`,
         )
         .replace(

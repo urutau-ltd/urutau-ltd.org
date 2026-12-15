@@ -144,6 +144,7 @@ for (const d of all) {
             description: d.description,
             url: d.url,
             type: isPost(d) ? "article" : "website",
+            kind: "website",
         }),
     );
 }
@@ -204,7 +205,10 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
             `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/projects/${project.name}/">${name}</a></li><li><span aria-current="page">${p.doc.title}</span></li></ol></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${content}</article><aside class="flex-grow:1" aria-label="Páginas del proyecto"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><nav aria-label="Navegación del proyecto"><ul>${links}</ul></nav></div></aside></section>`;
         writePublic(
             file,
-            injectToc(page(p.doc.title, p.doc.description, p.doc.url, body)),
+            injectToc(page(p.doc.title, p.doc.description, p.doc.url, body, {
+                ...p.doc,
+                kind: "wiki",
+            })),
         );
     }
 
@@ -241,6 +245,7 @@ writePublic(
         "Bienvenid@ a la wiki de Urutaú Limited.",
         "/wiki/",
         `<div class="margin:auto"><div id="search"></div></div><section class="flex-switch" style="--f-switch-threshold:72ch"><article><h1>Wiki</h1><p>Bienvenid@ a la wiki de Urutaú Limited.</p><p>En esta página se encuentra toda la documentación de nuestros proyectos en formato wiki. Aquí actualizaremos los instructivos o guías de uso del software que hemos publicado.</p><div class="flex-switch"><section class="box"><h2>Proyectos</h2><div class="flex-column">${projectCards}</div></section></div></article></section>`,
+        { kind: "wiki" },
     ),
 );
 
@@ -259,6 +264,9 @@ for (const d of posts) {
                         description: d.description,
                         url: d.url,
                         type: "article",
+                        date: d.date,
+                        author: d.author,
+                        image: d.image,
                     })),
                     2,
                 ),
