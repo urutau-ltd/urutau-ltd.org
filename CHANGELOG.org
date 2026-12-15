@@ -1,4 +1,27 @@
 * CHANGELOG
+** v2.2.0-rain-dances
+- Port the site generator from TypeScript to Guile: =tools/lib/site.scm=
+  (chrome, metadata, anchors, TOC, tables, dates), =tools/guile-publish.scm=
+  (wiki, home, archive, tags, authors, post copies) and
+  =tools/guile-labels.scm= (/jslicense/); remove =site.ts=, =publish.ts=
+  and =labels.ts=
+- Keep Deno only for Vite, highlight.js and Satori/resvg: =guile-publish.scm=
+  runs =highlight.ts= once in batch and passes OG metadata through
+  =.cache/og-manifest.json=; generated output is byte-identical to the
+  TypeScript publisher for the same Emacs export
+- Use only Ubuntu's =guile-3.0= standard library (=ice-9=, SRFI and local
+  modules): no extra Guile package, Artanis or Haunt code is required
+- Stop drafts from leaking into production builds: =site.el= removes draft
+  HTML and =guile-publish.scm= drops stale canonical post directories
+- Escape JSON-LD =<= and metadata titles/tags, fix URL path writes for
+  spaces/non-ASCII, reject =..= paths in =nyc= and =validate.scm=, guard
+  invalid percent escapes and missing =--out-dir= arguments
+- Index full text for standalone and wiki pages in =search.json=, make
+  =lastBuildDate= reproducible, unify slug rules in =(nyc)= and fix MCP
+  duplicate walks and streamed UTF-8 decoding
+- Consolidate TypeScript modules (merge =og-card.ts= into =og.ts=, fold
+  shared debt types, trim core helpers and MCP) and harden CI/Docker parity
+  plus =.dir-locals.el= / OpenCode formatter DX
 ** v2.1.5-rain-dances
 - Quiet =maak dev= output: child commands are captured to
   =.cache/dev.log= and shown only when they fail, leaving the concise
