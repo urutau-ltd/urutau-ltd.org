@@ -104,6 +104,22 @@ const injectToc = (html: string): string => {
     );
 };
 
+/** `#+begin_example` blocks become plain text code blocks. */
+const exampleBlocks = (html: string): string =>
+    html.replace(
+        /<pre class="example">([\s\S]*?)<\/pre>/g,
+        '<pre><code class="language-text">$1</code></pre>',
+    );
+
+const codeHtml = (html: string, examples = true): string => {
+    const blocks = orgCodeBlocks(html);
+    return highlightHtml(examples ? exampleBlocks(blocks) : blocks);
+};
+
+/** Shared post-processing order: anchors, TOC, code highlighting, table labels. */
+const renderHtml = (html: string, from = 1): string =>
+    labelTables(codeHtml(injectToc(anchorHeadings(html, from))));
+
 /** Emacs publishes content only; add the chrome, metadata and the outline. */
 for (const d of all) {
     const file = publishedPath(d);
@@ -122,30 +138,18 @@ for (const d of all) {
     }
     let html = fixLinks(flat);
     // Lume suppresses the title heading when the page has its own sections, and
-    // promotes the first section to h1. Posts keep the title as their h1.
-    if (!isPost(d) && html.includes("<h2")) {
+    // promotes the first section to h1. Posts are handled below and keep it.
+    if (html.includes("<h2")) {
         html = promoteHeadings(
             html.replace(/<h1 class="title">[\s\S]*?<\/h1>/, ""),
         );
     }
     // Anchors run before the chrome: the sidebar contains `<h2>` inside a class
     // attribute, which the heading regex would otherwise rewrite.
-    html = labelTables(highlightHtml(
-        orgCodeBlocks(injectToc(anchorHeadings(html)))
-            .replace(
-                /<pre class="example">([\s\S]*?)<\/pre>/g,
-                '<pre><code class="language-text">$1</code></pre>',
-            ),
-    ));
+    html = renderHtml(html);
     writePublic(
         file,
-        wrap(html, {
-            title: d.title,
-            description: d.description,
-            url: d.url,
-            type: isPost(d) ? "article" : "website",
-            kind: "website",
-        }),
+        wrap(html, { ...d, type: "website", kind: "website" }),
     );
 }
 
@@ -157,20 +161,19 @@ const wikiProjects: Array<{
     pages: Array<{ slug: string; title: string; url: string }>;
 }> = [];
 
+const wikiOrgs = orgFiles();
+
 for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
     if (!project.isDirectory) continue;
     // `wiki/projects/` holds the legacy alias copies, not a project.
     if (project.name === "projects") continue;
-    const pages = orgFiles()
-        .filter((o) => {
-            const rest = o.slice(`wiki/${project.name}/`.length);
-            return o.startsWith(`wiki/${project.name}/`) && !rest.includes("/");
-        })
+    const prefix = `wiki/${project.name}/`;
+    const pages = wikiOrgs
+        .filter((o) =>
+            o.startsWith(prefix) && !o.slice(prefix.length).includes("/")
+        )
         .map((o) => ({
-            slug: o.slice(`wiki/${project.name}/`.length).replace(
-                /\.org$/,
-                "",
-            ),
+            slug: o.slice(prefix.length).replace(/\.org$/, ""),
             title: orgTitle(o),
             doc: all.find((d) => d.org === `content/${o}`)!,
         }));
@@ -181,13 +184,16 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
     const sorted = pages.slice().sort((a, b) =>
         a.title.localeCompare(b.title, "es")
     );
-    const links = sorted.map((p) =>
-        `<li>${
-            p.slug === "index"
-                ? `<strong><a href="/wiki/${project.name}/">${p.title}</a></strong>`
-                : `<a href="/wiki/${project.name}/${p.slug}/">${p.title}</a>`
-        }</li>`
-    ).join("");
+    const href = (slug: string): string =>
+        slug === "index"
+            ? `/wiki/${project.name}/`
+            : `/wiki/${project.name}/${slug}/`;
+    const links = sorted.map((p) => {
+        const anchor = `<a href="${href(p.slug)}">${p.title}</a>`;
+        return `<li>${
+            p.slug === "index" ? `<strong>${anchor}</strong>` : anchor
+        }</li>`;
+    }).join("");
     for (const p of pages) {
         const file = `wiki/${project.name}/${p.slug}.html`;
         const raw = tryReadPublic(file);
@@ -198,9 +204,7 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
                 .replace(/<\/body>[\s\S]*/, "")
                 .replace("</h1>", `</h1><p>${esc(p.doc.description)}</p>`),
         );
-        const content = labelTables(highlightHtml(
-            orgCodeBlocks(anchorHeadings(inner, 2)),
-        ));
+        const content = labelTables(codeHtml(anchorHeadings(inner, 2), false));
         const body =
             `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/wiki/">Wiki</a></li><li><a href="/wiki/projects/${project.name}/">${name}</a></li><li><span aria-current="page">${p.doc.title}</span></li></ol></nav><section class="flex-switch" style="--f-switch-threshold:72ch"><article>${content}</article><aside class="flex-grow:1" aria-label="Páginas del proyecto"><div class="box"><h2>${name}</h2><p>Navegación interna del proyecto.</p><nav aria-label="Navegación del proyecto"><ul>${links}</ul></nav></div></aside></section>`;
         writePublic(
@@ -219,9 +223,7 @@ for (const project of Deno.readDirSync(new URL("wiki/", publicRoot))) {
         pages: sorted.map((p) => ({
             slug: p.slug,
             title: p.title,
-            url: p.slug === "index"
-                ? `/wiki/${project.name}/`
-                : `/wiki/${project.name}/${p.slug}/`,
+            url: href(p.slug),
         })),
     });
 }
@@ -255,28 +257,10 @@ for (const d of posts) {
     const source = `blog/articles/${type}/${name}.html`;
     const raw = tryReadPublic(source);
     if (!raw) continue;
-    const html = labelTables(highlightHtml(
-        orgCodeBlocks(
-            injectToc(
-                anchorHeadings(
-                    fixLinks(wrapPost(raw, {
-                        title: d.title,
-                        description: d.description,
-                        url: d.url,
-                        type: "article",
-                        date: d.date,
-                        author: d.author,
-                        image: d.image,
-                    })),
-                    2,
-                ),
-            ),
-        )
-            .replace(
-                /<pre class="example">([\s\S]*?)<\/pre>/g,
-                '<pre><code class="language-text">$1</code></pre>',
-            ),
-    ));
+    const html = renderHtml(
+        fixLinks(wrapPost(raw, { ...d, type: "article" })),
+        2,
+    );
     // v1 counted the source at build time. Migrated posts keep their frozen
     // values; new posts are counted from the rendered article.
     const words = d.readingWords || countReadingWords(raw);

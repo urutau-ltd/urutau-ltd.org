@@ -33,7 +33,6 @@ tools/                  Deno/TypeScript generation plus Guile tools
 │   publish.ts            Generated pages, OG, LibreJS
 │   highlight.ts          Build-time highlight.js
 │   og.ts                 Renders OG cards (Satori + resvg)
-│   og-card.ts            OG card text and 1200x600 layout
 │   guile-post.scm        Sitemap, feeds and search (Guile)
 │   validate.scm          Publish guard (Guile)
 │   seo.scm               SEO report (Guile)

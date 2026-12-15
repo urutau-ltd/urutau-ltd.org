@@ -149,48 +149,60 @@ const classifyKind = (line: string): SymbolKind => {
     return "const";
 };
 
-const whereIs = async (name: string): Promise<Hit[]> => {
-    const results: Hit[] = [];
+const readSource = (file: string): string | null => {
+    try {
+        return Deno.readTextFileSync(file);
+    } catch {
+        return null;
+    }
+};
 
-    for (const file of await sourceFiles()) {
-        let content: string;
-        try {
-            content = Deno.readTextFileSync(file);
-        } catch {
-            continue;
+const scanSource = (
+    file: string,
+    content: string,
+    name?: string,
+): Hit[] => {
+    const results: Hit[] = [];
+    const lines: string[] = content.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+        const line: string = lines[i];
+        if (/^\s*\/\//.test(line)) continue;
+        const m: RegExpMatchArray | null = line.match(EXPORT_RE);
+        if (m && (name === undefined || m[1] === name)) {
+            results.push({
+                file,
+                line: i + 1,
+                kind: classifyKind(line),
+                text: line.trim(),
+            });
+            if (name !== undefined) continue;
         }
-        const lines: string[] = content.split("\n");
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
-            if (/^\s*\/\//.test(line)) continue;
-            const m = line.match(EXPORT_RE);
-            if (m && m[1] === name) {
+        for (const rm of line.matchAll(REEXPORT_RE)) {
+            if (name === undefined || rm[1] === name) {
                 results.push({
                     file,
                     line: i + 1,
-                    kind: classifyKind(line),
+                    kind: "reexport",
                     text: line.trim(),
                 });
-                continue;
-            }
-            for (const rm of line.matchAll(REEXPORT_RE)) {
-                if (rm[1] === name) {
-                    results.push({
-                        file,
-                        line: i + 1,
-                        kind: "reexport",
-                        text: line.trim(),
-                    });
-                }
             }
         }
     }
     return results;
 };
 
+const whereIs = async (name: string): Promise<Hit[]> => {
+    const results: Hit[] = [];
+    for (const file of await sourceFiles()) {
+        const content: string | null = readSource(file);
+        if (content !== null) results.push(...scanSource(file, content, name));
+    }
+    return results;
+};
+
 const resolveModule = async (query: string): Promise<string | null> => {
     const norm: string = query.trim().replace(/\\/g, "/");
-    for (const ext of ["", ".ts", ".tsx", ".js", ".jsx"]) {
+    for (const ext of ["", ...SOURCE_EXTENSIONS]) {
         const candidate: string = norm + ext;
         try {
             Deno.statSync(candidate);
@@ -210,54 +222,21 @@ const resolveModule = async (query: string): Promise<string | null> => {
 const outline = async (module: string): Promise<Hit[]> => {
     const resolved: string | null = await resolveModule(module);
     if (!resolved) return [];
-    let content: string;
-    try {
-        content = Deno.readTextFileSync(resolved);
-    } catch {
-        return [];
-    }
-    const results: Hit[] = [];
-    const lines: string[] = content.split("\n");
-    for (let i = 0; i < lines.length; i++) {
-        const line: string = lines[i];
-        if (/^\s*\/\//.test(line)) continue;
-        const m: RegExpMatchArray | null = line.match(EXPORT_RE);
-        if (m) {
-            results.push({
-                file: resolved,
-                line: i + 1,
-                kind: classifyKind(line),
-                text: line.trim(),
-            });
-        }
-        for (const _ of line.matchAll(REEXPORT_RE)) {
-            results.push({
-                file: resolved,
-                line: i + 1,
-                kind: "reexport",
-                text: line.trim(),
-            });
-        }
-    }
-    return results;
+    const content: string | null = readSource(resolved);
+    if (content === null) return [];
+    return scanSource(resolved, content);
 };
 
 const referencesTo = async (name: string): Promise<Hit[]> => {
     const pattern: RegExp = new RegExp("\\b" + escape(name) + "\\b");
     const results: Hit[] = [];
     for (const file of await sourceFiles()) {
-        let content: string;
-        try {
-            content = Deno.readTextFileSync(file);
-        } catch {
-            continue;
-        }
+        const content: string | null = readSource(file);
+        if (content === null) continue;
         const lines: string[] = content.split("\n");
         for (let i = 0; i < lines.length; i++) {
             const line: string = lines[i];
-            if (/^\s*\/\//.test(line)) continue;
-            if (/^\s*\*/.test(line)) continue;
-            if (/^\s*\/\*/.test(line)) continue;
+            if (/^\s*(?:\/\/|\*|\/\*)/.test(line)) continue;
             if (pattern.test(line)) {
                 results.push({
                     file,
@@ -280,6 +259,18 @@ const formatHits = (hits: Hit[], label: string): string => {
         );
     }
     return lines.join("\n");
+};
+
+const requireArg = (
+    toolName: string,
+    param: string,
+    value: string | undefined,
+): string | null => {
+    if (value?.trim()) return value;
+    console.error(
+        `[MCP] Invalid args for ${toolName}: ${param} missing or empty`,
+    );
+    return null;
 };
 
 const processRequest = async (
@@ -318,58 +309,39 @@ const processRequest = async (
         >;
 
         const toolName: string = params.name as string;
-        const args: Record<string, string> = (params.arguments || {}) as Record<
-            string,
-            string
-        >;
+        const args: Record<string, string | undefined> =
+            (params.arguments || {}) as Record<string, string | undefined>;
 
         let text: string;
-        if (toolName === "where_is") {
-            if (!args.name?.trim()) {
-                console.error(
-                    `[MCP] Invalid args for where_is: name missing or empty`,
-                );
+        if (toolName === "where_is" || toolName === "references_to") {
+            const value = requireArg(toolName, "name", args.name);
+            if (value === null) {
                 text = "Error: name parameter required and non-empty";
             } else {
-                const hits = await whereIs(args.name);
+                const hits: Hit[] = toolName === "where_is"
+                    ? await whereIs(value)
+                    : await referencesTo(value);
+                const noun: string = toolName === "where_is"
+                    ? "definition(s) of"
+                    : "reference(s) to";
                 text = formatHits(
                     hits,
-                    hits.length + " definition(s) of " +
-                        JSON.stringify(args.name),
+                    hits.length + " " + noun + " " + JSON.stringify(value),
                 );
             }
         } else if (toolName === "outline") {
-            if (!args.module?.trim()) {
-                console.error(
-                    `[MCP] Invalid args for outline: module missing or empty`,
-                );
+            const value = requireArg(toolName, "module", args.module);
+            if (value === null) {
                 text = "Error: module parameter required and non-empty";
             } else {
-                const hits = await outline(args.module);
-                if (hits.length === 0) {
-                    text = "No module matching " +
-                        JSON.stringify(args.module) +
-                        " or no exports found";
-                } else {
-                    text = formatHits(
+                const hits: Hit[] = await outline(value);
+                text = hits.length === 0
+                    ? "No module matching " + JSON.stringify(value) +
+                        " or no exports found"
+                    : formatHits(
                         hits,
                         hits.length + " export(s) from " + hits[0].file,
                     );
-                }
-            }
-        } else if (toolName === "references_to") {
-            if (!args.name?.trim()) {
-                console.error(
-                    `[MCP] Invalid args for references_to: name missing or empty`,
-                );
-                text = "Error: name parameter required and non-empty";
-            } else {
-                const hits = await referencesTo(args.name);
-                text = formatHits(
-                    hits,
-                    hits.length + " reference(s) to " +
-                        JSON.stringify(args.name),
-                );
             }
         } else {
             return {

@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
-import type { ParsedDebt } from "$urutau/types";
 import {
     buildSkipPattern,
+    type ParsedDebt,
     parseDebtComment,
 } from "$urutau/lib/debt_harvester.ts";
 

@@ -1,6 +1,6 @@
-import type { ParsedDebt } from "$urutau/types";
 import { escape } from "@std/regexp/escape";
 
+// Shared with tools/urutau_mcp.ts and tools/debt_harvester.ts.
 export const SKIPPED_DIRS: string[] = [
     "node_modules",
     ".git",
@@ -18,6 +18,20 @@ export const buildSkipPattern = (dir: string): RegExp =>
 // DEBT: Make this work for multilined JS/TS Comments (*)
 export const DEBT_REGEX: RegExp = /(?:#|\/\/)\s*DEBT:\s*(.+)$/i;
 
+/** One `DEBT:` comment after parsing, before it is tied to file and line. */
+export interface ParsedDebt {
+    reason: string;
+    ceiling?: string;
+    upgrade?: string;
+    hasTrigger: boolean;
+}
+
+/** A parsed marker tied to its source file and line. */
+export interface DebtEntry extends ParsedDebt {
+    file: string;
+    line: number;
+}
+
 /**
  * Parse a DEBT comment's raw text to extract reason, ceiling, upgrade, and trigger status.
  *
@@ -26,39 +40,18 @@ export const DEBT_REGEX: RegExp = /(?:#|\/\/)\s*DEBT:\s*(.+)$/i;
  * @param rawComment - The matched comment text (without DEBT: prefix)
  * @returns Parsed metadata with reason, optional ceiling/upgrade, and hasTrigger flag
  */
-export const parseDebtComment = (
-    rawComment: string,
-): ParsedDebt => {
-    let reason: string = rawComment;
-    let ceiling: string | undefined;
-    let upgrade: string | undefined;
-
-    const upgradeMatch: RegExpMatchArray | null = rawComment.match(
-        /upgrade:\s*([^.]+)/i,
-    );
-    if (upgradeMatch) {
-        upgrade = upgradeMatch[1].trim();
-    }
-
-    const ceilingMatch: RegExpMatchArray | null = rawComment.match(
-        /ceiling:\s*([^.]+)/i,
-    );
-    if (ceilingMatch) {
-        ceiling = ceilingMatch[1].trim();
-    }
-
-    // Clean "what" description by removing ceiling/upgrade substrings
-    reason = reason
+export const parseDebtComment = (rawComment: string): ParsedDebt => {
+    const upgrade = rawComment.match(/upgrade:\s*([^.]+)/i)?.[1].trim();
+    const ceiling = rawComment.match(/ceiling:\s*([^.]+)/i)?.[1].trim();
+    const reason = rawComment
         .replace(/ceiling:\s*[^.]+\.?/i, "")
         .replace(/upgrade:\s*[^.]+\.?/i, "")
         .trim();
-
-    const hasTrigger: boolean = Boolean(upgrade && upgrade.length > 0);
 
     return {
         reason,
         ceiling,
         upgrade,
-        hasTrigger,
+        hasTrigger: Boolean(upgrade),
     };
 };

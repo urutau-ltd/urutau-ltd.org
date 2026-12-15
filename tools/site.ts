@@ -30,9 +30,9 @@ export type Doc = {
     readingMinutes: number;
 };
 
-export const siteRoot = REPO;
 export const publicRoot = PUBLIC;
 export const SITE = "https://urutau-ltd.org";
+const DEFAULT_DESCRIPTION = "Una instalación perdida en tu oído";
 
 export const slug = (s: string): string =>
     s.trim().toLowerCase().normalize("NFKD")
@@ -45,17 +45,20 @@ export const esc = (s: string): string =>
     s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export const formatDate = (d: string): string => {
+const parseDate = (d: string): Date | undefined => {
     const date = new Date(`${d}T12:00:00`);
-    return Number.isNaN(date.getTime()) ? d : date.toLocaleDateString("es-ES", {
+    return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
+const formatDate = (d: string): string =>
+    parseDate(d)?.toLocaleDateString("es-ES", {
         year: "numeric",
         month: "long",
         day: "numeric",
-    });
-};
+    }) ?? d;
 
 /** URL of a published file, e.g. `tags/guix/index.html` under `public/`. */
-export const outUrl = (rel: string): URL => new URL(rel, PUBLIC);
+const outUrl = (rel: string): URL => new URL(rel, PUBLIC);
 
 export const writePublic = (rel: string, text: string): void => {
     const u = outUrl(rel);
@@ -65,8 +68,7 @@ export const writePublic = (rel: string, text: string): void => {
     Deno.writeTextFileSync(u, text);
 };
 
-export const readPublic = (rel: string): string =>
-    Deno.readTextFileSync(outUrl(rel));
+const readPublic = (rel: string): string => Deno.readTextFileSync(outUrl(rel));
 
 /** `undefined` instead of throwing: Emacs may not have published the page. */
 export const tryReadPublic = (rel: string): string | undefined => {
@@ -75,16 +77,6 @@ export const tryReadPublic = (rel: string): string | undefined => {
     } catch {
         return undefined;
     }
-};
-
-/** Every `.html` file under `public/`, relative to it. */
-export const htmlFiles = (dir = "", found: string[] = []): string[] => {
-    for (const e of Deno.readDirSync(new URL(dir, PUBLIC))) {
-        const p = `${dir}${e.name}`;
-        if (e.isDirectory) htmlFiles(`${p}/`, found);
-        else if (e.name.endsWith(".html")) found.push(p);
-    }
-    return found;
 };
 
 /** Every `.org` file under `content/`, relative to it. */
@@ -100,7 +92,7 @@ export const orgFiles = (dir = "", found: string[] = []): string[] => {
 const field = (raw: string, key: string): string =>
     (raw.match(new RegExp(`^#\\+${key}:\\s*(.*)$`, "m")) ?? [, ""])[1].trim();
 
-export const readOrg = (org: string): string =>
+const readOrg = (org: string): string =>
     Deno.readTextFileSync(new URL(org, DOCS));
 
 export const orgTitle = (org: string): string =>
@@ -167,7 +159,7 @@ export const groupBy = (
     return groups;
 };
 
-export const HEAD: string =
+const HEAD: string =
     `<script src="/js/theme-init.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name="referrer" content="no-referrer"><meta name="author" content="FuncProgLinux"><meta name="theme-color" content="#A5D8FF"><meta name="application-name" content="Urutaú Limited"><link rel="stylesheet" href="/assets/site.css"><script type="module" src="/assets/site.js"></script><script defer src="/js/register-sw.js"></script><script defer src="/js/contact-reveal.js"></script><link rel="jslicense" href="/jslicense/"><link rel="icon" sizes="32x32" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" href="/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json">`;
 
 /** Posts and the archive ship a generated card; other pages keep the site card. */
@@ -187,7 +179,8 @@ const metas = (
     type = "website",
 ): string => {
     // v1 fell back to this sentence for pages without a description.
-    const desc = description || "Una instalación perdida en tu oído";
+    const desc = description || DEFAULT_DESCRIPTION;
+    const image = ogImage(url);
     return `<title>${esc(title)}</title><meta name="title" content="${
         esc(title)
     }"><meta name="robots" content="index, follow"><meta name="language" content="Spanish"><meta name="description" content="${
@@ -196,14 +189,10 @@ const metas = (
         esc(title)
     }"><meta property="og:description" content="${
         esc(desc)
-    }"><meta property="og:url" content="${SITE}${url}"><link rel="canonical" href="${SITE}${url}"><meta property="og:image" content="${
-        ogImage(url)
-    }"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><meta property="og:image:type" content="image/png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${
-        ogImage(url)
-    }">`;
+    }"><meta property="og:url" content="${SITE}${url}"><link rel="canonical" href="${SITE}${url}"><meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><meta property="og:image:type" content="image/png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}">`;
 };
 
-export type SchemaMeta = {
+type SchemaMeta = {
     title: string;
     description: string;
     url: string;
@@ -217,6 +206,12 @@ const absoluteUrl = (value: string): string =>
     /^https?:\/\//.test(value)
         ? value
         : `${SITE}${value.startsWith("/") ? value : `/${value}`}`;
+
+const ORG_AUTHOR = {
+    "@type": "Organization",
+    name: "Urutaú Limited",
+    url: `${SITE}/`,
+};
 
 /**
  * JSON-LD matching v1.5.2: WebSite for default pages, BlogPosting for posts
@@ -249,11 +244,7 @@ const schema = (meta: SchemaMeta): string => {
             headline: meta.title,
             description: meta.description,
             inLanguage: "es",
-            author: {
-                "@type": "Organization",
-                name: "Urutaú Limited",
-                url: `${SITE}/`,
-            },
+            author: ORG_AUTHOR,
         };
     } else {
         object = {
@@ -261,14 +252,9 @@ const schema = (meta: SchemaMeta): string => {
             "@type": "WebSite",
             name: "Urutaú Limited",
             url: `${SITE}/`,
-            description: meta.description ||
-                "Una instalación perdida en tu oído",
+            description: meta.description || DEFAULT_DESCRIPTION,
             inLanguage: "es",
-            author: {
-                "@type": "Organization",
-                name: "Urutaú Limited",
-                url: `${SITE}/`,
-            },
+            author: ORG_AUTHOR,
         };
     }
     return `<script type="application/ld+json">${
@@ -277,12 +263,10 @@ const schema = (meta: SchemaMeta): string => {
 };
 
 /** Same rule as v1's siteNavbar.tsx: exact match, or a child path. */
-const isActive = (current: string, target: string): boolean => {
-    if (target === "/") return current === "/";
-    if (!current.startsWith(target)) return false;
-    if (current === target) return true;
-    return current.charAt(target.length) === "/";
-};
+const isActive = (current: string, target: string): boolean =>
+    target === "/"
+        ? current === "/"
+        : current === target || current.startsWith(`${target}/`);
 
 const navItem = (current: string, href: string, text: string): string => {
     const on = isActive(current, href);
@@ -295,7 +279,7 @@ const navItem = (current: string, href: string, text: string): string => {
 const EXTERNAL: string =
     `<li><strong><a href="https://forge.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">IT-Tools<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href="https://tool.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">CyberChef<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li><li><strong><a href="https://siren.urutau-ltd.org/" class="<button> inline-size:100%" target="_blank" rel="noopener noreferrer">Mermaid Editor<v-h>(Abrir en una pestaña nueva)</v-h> ↗︎</a></strong></li>`;
 
-export const nav = (current: string): string =>
+const nav = (current: string): string =>
     `<div class="sidebar-layout"><header><img class="urutau-logo" alt="Logitipo de Urutaú Limited mostrando una caricatura de un ave Nyctibius" src="/img/urutau.png" fetchpriority="high"><p class="<h2>"><strong>Urutaú Limited</strong></p><nav aria-label="Principal"><ul role="list" class="list-of-links"><li></li>${
         navItem(current, "/", "Inicio")
     }<li></li>${
@@ -315,7 +299,7 @@ export const nav = (current: string): string =>
     }</ul></li>${EXTERNAL}</ul></nav></header><div><main style="--line-length: 60rem">`;
 
 /** Archive pages drop the sidebar for a full-width reading column. */
-export const NAVBAR: string =
+const NAVBAR: string =
     `<header class="navbar"><nav aria-label="Navegación"><ul role="list"><li><a href="/">← Regresar al inicio</a></li></ul></nav></header>`;
 
 /**
@@ -324,13 +308,24 @@ export const NAVBAR: string =
  */
 const COPYRIGHT_YEARS = `2025 - ${new Date().getFullYear()}`;
 
-export const FOOTER_INNER: string = `<footer>
+const FOOTER_INNER: string = `<footer>
 <p><small>© ${COPYRIGHT_YEARS} Urutaú Limited. (Casi) todos los derechos reservados. <chip>v2.1.5-rain-dances</chip></small> <button class="<button>" type="button" id="theme-toggle" aria-label="Cambiar al tema oscuro" aria-pressed="false">🌓</button></p>
 <p>Suscribirse via: <a href="/posts.rss">RSS 🔔</a> <a href="/posts.json">JSON 📣</a></p>
 <p>Excepto donde se indique lo contrario, el trabajo escrito, publicaciones, opiniones y parte del contenio visual se encuentran bajo la licencia <a href="https://creativecommons.org/licenses/by-nd/4.0/deed.es" target="_blank" rel="noopener noreferrer">Creative Commons Atribución/Reconocimiento-SinDerivados 4.0 Internacional (CC-BY-ND 4.0)</a>.<br><br>El <a href="https://sl.urutau-ltd.org/urutau-ltd/urutau-ltd.org" target="_blank" rel="noopener noreferrer">código fuente</a> de este sitio web se encuentra bajo la licencia &nbsp; <a href="https://spdx.org/licenses/AGPL-3.0-or-later.html" target="_blank" rel="noopener noreferrer">GNU Affero General Public License v3.0</a>&nbsp; o a tu elección, cualquier versión posterior de la misma licencia.</p>
 <p>Este sitio es compatible con LibreJS</p>
 <p>Hecho con <span class="heart-emoji">🧉</span> en <a href="https://gnu.org/software/emacs" target="_blank" rel="noopener noreferrer">GNU Emacs</a>, <a href="https://guix.gnu.org" target="_blank" rel="noopener noreferrer">GNU Guix</a> y <a href="https://missing.style" target="_blank" rel="noopener noreferrer">missing.css</a>.<br></p>
 </footer>`;
+
+const head = (
+    title: string,
+    description: string,
+    url: string,
+    meta: Partial<SchemaMeta> = {},
+    type?: string,
+): string =>
+    `${HEAD}${metas(title, description, url, type)}${
+        schema({ ...meta, title, description, url })
+    }`;
 
 export const page = (
     title: string,
@@ -339,9 +334,9 @@ export const page = (
     body: string,
     meta: Partial<SchemaMeta> = {},
 ): string =>
-    `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">${HEAD}${
-        metas(title, description, url)
-    }${schema({ ...meta, title, description, url })}</head><body>${
+    `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">${
+        head(title, description, url, meta)
+    }</head><body>${
         nav(url)
     }${body}</main>${FOOTER_INNER}</div></div></body></html>`;
 
@@ -352,10 +347,8 @@ export const barePage = (
     body: string,
     meta: Partial<SchemaMeta> = {},
 ): string =>
-    `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">${HEAD}${
-        metas(title, description, url)
-    }${
-        schema({ ...meta, title, description, url })
+    `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">${
+        head(title, description, url, meta)
     }</head><body>${NAVBAR}<div class="container margin:auto" style="--line-length: 60rem"><div id="search"></div></div><main style="--line-length: 60rem">${body}</main>${FOOTER_INNER}</body></html>`;
 
 /**
@@ -370,8 +363,8 @@ export const wrap = (
     return html
         .replace(
             "</head>",
-            `${HEAD}${metas(doc.title, doc.description, doc.url, doc.type)}${
-                schema(doc)
+            `${
+                head(doc.title, doc.description, doc.url, doc, doc.type)
             }</head>`,
         )
         .replace("<body>", `<body>${nav(doc.url)}`)
@@ -391,8 +384,11 @@ export const wrapPost = (
     return html
         .replace(
             "</head>",
-            `${HEAD}${metas(doc.title, doc.description, doc.url, doc.type)}${
-                schema({ ...doc, kind: "post" })
+            `${
+                head(doc.title, doc.description, doc.url, {
+                    ...doc,
+                    kind: "post",
+                }, doc.type)
             }</head>`,
         )
         .replace(
@@ -423,8 +419,8 @@ export const anchorHeadings = (html: string, from = 1): string =>
 
 /** Wording of the article byline date: `jue, 30 de jul de 2026`. */
 export const shortDate = (date: string): string => {
-    const parsed = new Date(`${date}T12:00:00`);
-    if (Number.isNaN(parsed.getTime())) return date;
+    const parsed = parseDate(date);
+    if (!parsed) return date;
     const parts = new Intl.DateTimeFormat("es-ES", {
         weekday: "short",
         day: "numeric",
@@ -436,7 +432,7 @@ export const shortDate = (date: string): string => {
     return `${at("weekday")}, ${at("day")} de ${at("month")} de ${at("year")}`;
 };
 
-/** `h2…h6` become `h1…h5`; used after dropping the redundant title heading. */
+/** Promote the first `h2…h6` one level; used after dropping the title heading. */
 export const promoteHeadings = (html: string): string => {
     let promoted = false;
     return html.replace(
@@ -484,12 +480,7 @@ export const labelTables = (html: string): string => {
     );
 };
 
-export const textWords = (html: string): number =>
-    html.replace(/<[^>]+>/g, " ").split(/\s+/).filter((w) =>
-        /[\p{L}\p{N}]/u.test(w)
-    ).length;
-
-export const card = (d: Doc, i: number): string =>
+const card = (d: Doc, i: number): string =>
     `<article class="crowded box" aria-labelledby="post-${i}"><h3 id="post-${i}"><a href="${d.url}">${
         esc(d.title)
     }</a></h3>${

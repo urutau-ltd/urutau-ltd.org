@@ -10,7 +10,7 @@ import { page, tryReadPublic, writePublic } from "./site.ts";
 const TABLE = "assets/about/javascript.html";
 
 /** @returns false when the client build has not emitted the table yet. */
-export const writeLabels = (): boolean => {
+const writeLabels = (): boolean => {
     const labels = tryReadPublic(TABLE);
     if (!labels) return false;
     // The plugin writes a fragment for its own outDir; serve it as a page with

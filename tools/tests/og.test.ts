@@ -1,5 +1,5 @@
 import { assert, assertNotEquals } from "@std/assert";
-import { cardMarkup, HEIGHT, WIDTH } from "../og-card.ts";
+import { cardMarkup, HEIGHT, WIDTH } from "../og.ts";
 
 const card = (title: string) => ({
     title,

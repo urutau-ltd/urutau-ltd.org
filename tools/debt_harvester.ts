@@ -1,9 +1,9 @@
 import { walk } from "@std/fs/walk";
 import { relative } from "@std/path/relative";
-import type { DebtEntry } from "$urutau/types";
 import {
     buildSkipPattern,
     DEBT_REGEX,
+    type DebtEntry,
     parseDebtComment,
     SKIPPED_DIRS,
 } from "$urutau/lib/debt_harvester.ts";
