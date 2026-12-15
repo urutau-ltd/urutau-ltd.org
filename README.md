@@ -1,6 +1,6 @@
 # Urutaú Limited Website
 
-> v2.1.3 (Rain Dances)
+> v2.1.4 (Rain Dances)
 
 Here lies the source code of the _Urutaú Limited_ pseudo-organization. This
 website acts just as a _"formal"_ presentation card and it's used for blogging
@@ -146,10 +146,10 @@ preview.
 3. Build with `maak build`, develop with `maak dev`.
 
 Emacs with Org is what publishes the site; `deno task publish` runs Emacs in
-batch, then the TypeScript steps, then the Guile sitemap, feed and search
-writers. `maak build` then runs Vite, the LibreJS labels and
-`tools/validate.scm`, which refuses any page that still contains Org markers or
-`file:///` links.
+batch, then the TypeScript steps, then the Guile post-processor writes the
+sitemap, feeds and search index. `maak build` then runs Vite, the LibreJS labels
+and `tools/validate.scm`, which refuses any page that still contains Org markers
+or `file:///` links.
 
 ## The `nyc` utility
 

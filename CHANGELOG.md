@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## v2.1.4-rain-dances
+
+- Merge the Guile sitemap, feed and search writers into one `guile-post.scm`
+  process with a single Org tree walk; the four outputs stay byte-identical
+- Cache extracted search text in `.cache/search/` by content hash, so an edit
+  re-extracts only the changed page while rebuilding the same JSON
+- Cache rendered OG cards in `.cache/og/` by card markup, template and font, so
+  clean builds reuse `.cache/og` after `maak build` removes `public/`
+- Speed up the Guile validator with literal checks, a link-target cache and a
+  single read per page
+
 ## v2.1.3-rain-dances
 
 - Replace the Modus Operandi/Vivendi code theme with a highlight.js port of
