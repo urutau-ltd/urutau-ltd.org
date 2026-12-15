@@ -1,5 +1,10 @@
 * CHANGELOG
 ** Unreleased
+- Optimize =seo.scm= without changing its output: lowercase each text once
+  before counting common words (falling back for expanding characters), skip
+  entity decoding when there is no =&=, and avoid duplicate attribute/common
+  calls; warm =seo.scm= drops from ~1.3 s to ~0.9 s, with identical reports on
+  the site and the error fixture
 - Cache static-file bytes and gzipped bodies in =server.js= by path,
   mtime and size, so the live server does not re-read or recompress
   unchanged files on every request (search.json drops from ~12 ms to
