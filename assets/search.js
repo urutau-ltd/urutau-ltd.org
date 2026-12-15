@@ -1,4 +1,4 @@
-// Client-side replacement for Pagefind's UI. scripts/publish.ts emits the index
+// Client-side replacement for Pagefind's UI. tools/guile-post.scm emits the index
 // as /search.json; this file rebuilds Pagefind's DOM and interactions on top of
 // it so the --pagefind-ui-* variables keep their meaning. No dependency and no
 // request beyond the same-origin index.

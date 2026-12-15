@@ -37,8 +37,8 @@ Stop at the first rung that holds:
    `<dialog>`, grid/utility classes, theme CSS variables — before custom CSS or
    a JS component.
 4. **Does an existing publish helper or the Vite build solve it?**
-   (`tools/site.ts`, `publish.ts`, the LibreJS plugin) Before a new script or
-   npm/JSR dependency.
+   (`tools/lib/site.scm`, `guile-publish.scm`, the LibreJS plugin) Before a new
+   script or npm/JSR dependency.
 5. **Does Deno stdlib or the browser runtime do it?** Before a library.
 6. **Can it be one line?** One line.
 7. **Only then:** the minimum code that works. The ladder is a reflex, not a

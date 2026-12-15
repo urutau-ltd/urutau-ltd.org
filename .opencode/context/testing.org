@@ -2,7 +2,7 @@
 ** Two suites
 | Suite           | Runner                      | Location                             | Assertions |
 |-----------------+-----------------------------+--------------------------------------+------------|
-| Content manager | GNU Guile + SRFI-64         | =tools/tests/nyc-test.scm=           | 13         |
+| Content manager | GNU Guile + SRFI-64         | =tools/tests/nyc-test.scm=           | 22         |
 | Deno utilities  | =Deno.test= + =@std/assert= | =tools/tests/debt_harvester.test.ts= | 8          |
 
 =maak ci= runs both, plus =maak nyc doctor=, =deno check=, =deno lint=
@@ -33,6 +33,6 @@ deno test tools/tests/debt_harvester.test.ts
 
 ** What is not tested
 =tools/lib/search.scm=, =tools/validate.scm=, =tools/seo.scm=,
-=tools/highlight.ts=, =tools/og.ts= and the publish pipeline have no committed
-tests; verify them with =maak build= plus a page check, or add a test file under
-=tools/tests/=.
+=tools/guile-publish.scm=, =tools/highlight.ts= and =tools/og.ts= have no
+committed tests; verify them with =maak build= plus a page check, or add a test
+file under =tools/tests/=.

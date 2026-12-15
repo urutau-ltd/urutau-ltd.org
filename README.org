@@ -25,6 +25,8 @@ CloudFlare, fuck you ten thousand times.
 ** Features
 - *Org mode* as the only content format, published by GNU Emacs
   (=site.el=)
+- Own Guile static-site generator for page chrome, archives, wiki,
+  feeds, search, sitemap and LibreJS labels
 - Vite 8 + TypeScript for the client bundle, built through Deno
 - =missing.css= as the only CSS library, with a light/dark toggle
 - Self-hosted variable fonts (Lora and Intel One Mono); no remote font,
@@ -148,9 +150,11 @@ the nonfree channel.
 2. Open the development shell with =maak env=.
 3. Build with =maak build=, develop with =maak dev=.
 
-Emacs with Org is what publishes the site; =deno task publish= runs
-Emacs in batch, then the TypeScript steps, then the Guile post-processor
-writes the sitemap, feeds and search index. =maak build= then runs Vite,
+Emacs with Org is what exports the pages; =deno task publish= runs
+Emacs in batch, then the Guile SSG post-processor (=tools/guile-publish.scm=)
+wraps and generates the site pages with small Deno helpers for highlight.js
+and OG rendering, then =tools/guile-post.scm= writes the sitemap, feeds and
+search index. =maak build= then runs Vite,
 the LibreJS labels, =tools/validate.scm=, which refuses any page that
 still contains Org markers or =file:///= links, and =tools/seo.scm=,
 which reports SEO findings.

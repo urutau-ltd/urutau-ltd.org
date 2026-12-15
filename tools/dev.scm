@@ -220,10 +220,10 @@
 ;;; ---------------------------------------------------------------- publish
 
 (define (post-process drafts?)
-  "Run the Deno post-processor and the Guile sitemap, feed and search writer."
+  "Run the Guile post-processor and the sitemap, feed and search writer."
   (log "post-process")
   (let ((env (if drafts? "URUTAU_DRAFTS=include" "URUTAU_DRAFTS=exclude")))
-    (and (run-ok? "env" env "deno" "run" "-P=publish" "tools/publish.ts")
+    (and (run-ok? "env" env "guile" "-L" "tools/lib" "tools/guile-publish.scm")
       (run-ok? "env" env "guile" "-L" "tools/lib" "tools/guile-post.scm"))))
 
 (define (publish-full drafts?)

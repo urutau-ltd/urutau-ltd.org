@@ -20,7 +20,7 @@
             (error "Refusing to export %s: %s"
                    (buffer-file-name) (match-string 0)))))
 (add-hook 'org-export-before-processing-hook #'site--reject-remote-includes)
-;; All page chrome (sidebar, footer, <main>) is injected by tools/publish.ts,
+;; All page chrome (sidebar, footer, <main>) is injected by tools/guile-publish.scm,
 ;; so Emacs emits content only and the markup exists in exactly one place.
 (setq org-html-doctype "html5"
       org-export-default-language "es"
@@ -32,7 +32,7 @@
       org-html-head-include-scripts nil
       org-html-preamble nil
       org-html-postamble nil
-      ;; Code is highlighted by highlight.js in tools/publish.ts.  A nil output
+      ;; Code is highlighted by highlight.js in tools/highlight.ts.  A nil output
       ;; type makes Org emit plain text instead of requiring htmlize, which is
       ;; deliberately absent from manifest.scm.
       org-html-htmlize-output-type nil
@@ -55,7 +55,7 @@
          :html-head "")))
 ;; Dev republishes only changed Org files; a clean build, a forced preview, a
 ;; site.el edit or a new/deleted source still exports every page.  The home page
-;; is written by tools/publish.ts after Emacs, so it doubles as the build stamp.
+;; is written by tools/guile-publish.scm after Emacs, so it doubles as the build stamp.
 (defun site--org-files ()
     "Every Org source in the project, sorted, to notice additions/removals."
     (sort (mapcar #'expand-file-name

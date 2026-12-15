@@ -9,9 +9,9 @@
  * spans. Unknown languages fall back to `highlightAuto`, as that plugin did
  * when no grammar matched.
  *
- * Entirely a string transformation: no DOM, no network, deterministic. Call it
- * from `tools/publish.ts` after the Org markup has been rewritten into
- * `<pre><code class="language-X">` blocks.
+ * Entirely a string transformation: no DOM, no network, deterministic. Called
+ * in batch by `tools/guile-publish.scm` after the Org markup has been rewritten
+ * into `<pre><code class="language-X">` blocks.
  */
 import hljs from "highlight.js";
 
@@ -66,7 +66,7 @@ export const orgCodeBlocks = (html: string): string =>
         );
 
 /**
- * Only the plain `language-X` form emitted by `tools/publish.ts` matches: an
+ * Only the plain `language-X` form emitted by `tools/guile-publish.scm` matches: an
  * already-highlighted block carries `hljs` in the class and is left untouched,
  * which keeps the function idempotent.
  */
@@ -125,3 +125,41 @@ export const highlightHtml = (html: string): string =>
             return `<pre><code class="language-${language} hljs">${value}</code></pre>`;
         },
     );
+
+/** `#+begin_example` blocks become plain text code blocks. */
+export const exampleBlocks = (html: string): string =>
+    html.replace(
+        /<pre class="example">([\s\S]*?)<\/pre>/g,
+        '<pre><code class="language-text">$1</code></pre>',
+    );
+
+/** Shared HTML code pass: Org blocks, optional examples, then highlighting. */
+export const codeHtml = (html: string, examples = true): string =>
+    highlightHtml(
+        examples ? exampleBlocks(orgCodeBlocks(html)) : orgCodeBlocks(html),
+    );
+
+if (import.meta.main) {
+    const args = Deno.args;
+    const input = args.includes("--in") ? args[args.indexOf("--in") + 1] : "";
+    const output = args.includes("--out")
+        ? args[args.indexOf("--out") + 1]
+        : "";
+    if (input && output) {
+        const jobs = JSON.parse(await Deno.readTextFile(input)) as Array<{
+            html: string;
+            examples?: boolean;
+        }>;
+        Deno.mkdirSync(output, { recursive: true });
+        for (let i = 0; i < jobs.length; i++) {
+            const job = jobs[i];
+            await Deno.writeTextFile(
+                `${output}/${i}.html`,
+                codeHtml(job.html, job.examples ?? true),
+            );
+        }
+    } else {
+        console.error("highlight: usage: highlight.ts --in FILE --out DIR");
+        Deno.exit(2);
+    }
+}

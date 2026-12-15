@@ -6,6 +6,7 @@
 
 (use-modules (ice-9 format)
              (nyc)
+             (site)
              (srfi srfi-1)
              (srfi srfi-64))
 
@@ -21,7 +22,7 @@
   "los-taumaturgos-del-silicio"
   (slugify "Los taumaturgos del silicio"))
 
-(test-equal "slugs remove punctuation like site.ts"
+(test-equal "slugs remove punctuation like the site slug"
   "foobar"
   (slugify "  foo.bar  "))
 
@@ -77,6 +78,30 @@
   (test-assert "the leaked address is named"
     (if (string-contains (assoc-ref (car issues) 'message) "a@b.co")
         #t #f)))
+
+(test-equal "anchors percent-encode heading text"
+  "<h2 id=\"%C2%BFdeno%3F\" tabindex=\"-1\"><a class=\"text-decoration-none\" href=\"#%C2%BFdeno%3F\">§</a> ¿Deno?</h2>"
+  (anchor-headings "<h2>¿Deno?</h2>" 2))
+
+(test-equal "promoting a heading keeps earlier markup"
+  "<p>intro</p><h1>Sub</h1><h2>Otro</h2>"
+  (promote-headings "<p>intro</p><h2>Sub</h2><h2>Otro</h2>"))
+
+(test-equal "tables inherit the closest heading label"
+  "<h2>Datos</h2><table aria-label=\"Datos\" class=\"x\">"
+  (label-tables "<h2>Datos</h2><table class=\"x\">"))
+
+(test-equal "fix-links rewrites file URLs and hellip"
+  "<a href=\"/x\">x</a><img src=\"/img.png\">..."
+  (fix-links "<a href=\"file:///x\">x</a><img src=\"file:///img.png\">&hellip;"))
+
+(test-equal "Spanish long date matches Intl es-ES"
+  "1 de diciembre de 2025"
+  (format-date "2025-12-01"))
+
+(test-equal "Spanish short date matches Intl es-ES"
+  "jue, 30 de jul de 2026"
+  (short-date "2026-07-30"))
 
 (let ((runner (test-runner-current)))
   (test-end "nyc")

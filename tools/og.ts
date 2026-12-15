@@ -8,21 +8,37 @@
  * encoder with Satori plus resvg: the same stack v1 used, with the site's own
  * Lora font and no network access at build time.
  *
- * Called by `tools/publish.ts` once the `/posts/` copies exist, so the cards
- * land next to the HTML they belong to (`/posts/<type>/<slug>/index.png`) plus
- * one card for the archive itself (`/posts/index.png`).
+ * Called by `tools/guile-publish.scm` via the OG manifest once the `/posts/`
+ * copies exist, so the cards land next to the HTML they belong to
+ * (`/posts/<type>/<slug>/index.png`) plus one card for the archive itself
+ * (`/posts/index.png`).
  */
 
 import type { SatoriOptions } from "satori";
-import {
-    type Doc,
-    docs,
-    esc,
-    isPost,
-    postPath,
-    publicRoot,
-    SITE,
-} from "./site.ts";
+
+/** Repository root, for the Org sources that feed each card. */
+const REPO = new URL("../", import.meta.url);
+const publicRoot = new URL("public/", REPO);
+const SITE = "https://urutau-ltd.org";
+
+const esc = (s: string): string =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** What the Guile publisher writes to the OG manifest for each post. */
+type OgDoc = {
+    org: string;
+    url: string;
+    title: string;
+    description: string;
+    author: string;
+    date: string;
+};
+
+const postPath = (doc: OgDoc): [string, string] | undefined => {
+    const m = doc.url.match(/^\/posts\/([^/]+)\/([^/]+)\/$/);
+    return m ? [m[1], m[2]] : undefined;
+};
 
 /** Card size. Matches v1's `og:image` (1200x600), the ratio `summary_large_image` wants. */
 export const WIDTH: number = 1200;
@@ -147,7 +163,7 @@ const write = (root: URL, rel: string, bytes: Uint8Array): void => {
     Deno.writeFileSync(url, bytes);
 };
 
-const cardFor = (doc: Doc): CardData => ({
+const cardFor = (doc: OgDoc): CardData => ({
     title: doc.title,
     description: doc.description,
     author: doc.author,
@@ -163,16 +179,12 @@ const ARCHIVE: CardData = {
     url: "/posts/",
 };
 
-/** Repository root, for the Org sources that feed each card. */
-const REPO = new URL("../", import.meta.url);
-
 /** Persistent card cache: survives `maak build` cleaning public/. */
 const CACHE_DIR = new URL(".cache/og/", REPO);
 
 /** A card is stale when its source, the template or the font is newer. */
 const SOURCES: URL[] = [
     new URL(import.meta.url),
-    new URL("./site.ts", import.meta.url),
     FONT,
 ];
 
@@ -223,11 +235,11 @@ const renderCached = async (card: CardData): Promise<Uint8Array> => {
  * Write one card per post plus the archive card, skipping cards whose sources
  * have not changed since the PNG was written. `maak build` cleans `public/`,
  * so a clean build falls back to `.cache/og/` and only renders misses. `posts`
- * is the filtered `Doc[]`; `root` exists for tests, which point it at a scratch
- * dir.
+ * is the filtered list from the Guile OG manifest; `root` exists for tests,
+ * which point it at a scratch dir.
  */
 export const generateOg = async (
-    posts: Doc[],
+    posts: OgDoc[],
     root: URL = publicRoot,
 ): Promise<void> => {
     const archive = new URL("posts/index.png", root);
@@ -246,15 +258,22 @@ export const generateOg = async (
 };
 
 if (import.meta.main) {
-    const flag = Deno.args.indexOf("--out");
-    const outArg = flag >= 0 ? Deno.args[flag + 1] : undefined;
+    const args = Deno.args;
+    const flag = args.indexOf("--out");
+    const outArg = flag >= 0 ? args[flag + 1] : undefined;
     const out = outArg
         ? new URL(
             outArg.endsWith("/") ? outArg : `${outArg}/`,
             `file://${Deno.cwd()}/`,
         )
         : publicRoot;
-    const posts = docs().filter(isPost);
+    const manifestFlag = args.indexOf("--manifest");
+    const manifest = manifestFlag >= 0 ? args[manifestFlag + 1] : undefined;
+    if (!manifest) {
+        console.error("og: usage: og.ts --manifest FILE [--out DIR]");
+        Deno.exit(2);
+    }
+    const posts = JSON.parse(await Deno.readTextFile(manifest)) as OgDoc[];
     await generateOg(posts, out);
     console.log(`og: ${posts.length + 1} cards at ${out}`);
 }

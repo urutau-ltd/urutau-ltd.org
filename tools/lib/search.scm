@@ -26,7 +26,7 @@
 (define cache-root ".cache/search")
 
 (define (site-slug value)
-  "Slug with the same rules as slug in tools/site.ts."
+  "Slug with the same rules as slugify in tools/lib/nyc.scm."
   (slugify value))
 
 (define (tags-of keys)

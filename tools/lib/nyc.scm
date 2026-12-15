@@ -125,7 +125,7 @@
 ;;; -------------------------------------------------------------------- util
 
 (define (slugify value)
-  "Lowercase ASCII slug, matching slug() in tools/site.ts."
+  "Canonical lowercase ASCII slug used by the site and taxonomy URLs."
   (let* ((folded (string-normalize-nfkd
                   (string-downcase (string-trim-both value))))
          (bare (string-filter

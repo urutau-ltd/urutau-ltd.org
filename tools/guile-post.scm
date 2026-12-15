@@ -4,9 +4,9 @@
 ;;; SPDX-License-Identifier: AGPL-3.0-or-later
 ;;; Copyright © 2024-2026 Urutau-Ltd <softwarelibre@urutau-ltd.org>
 ;;;
-;;; Replaces tools/sitemap.ts, the feed writers in tools/publish.ts and
-;;; tools/search.ts.  It reads the Org tree once and writes sitemap.xml,
-;;; posts.rss, posts.json and search.json using only ice-9, SRFI and nyc.
+;;; Replaces tools/sitemap.ts, the old Deno feed writers and tools/search.ts.
+;;; It reads the Org tree once and writes sitemap.xml, posts.rss, posts.json
+;;; and search.json using only ice-9, SRFI and nyc.
 
 (use-modules (ice-9 format)
              (ice-9 match)
@@ -79,7 +79,7 @@
   (or (keyword-ref (assoc-ref entry 'keys) "author") default-author))
 
 (define (site-slug value)
-  "Slug with the same rules as slug in tools/site.ts."
+  "Slug with the same rules as slugify in tools/lib/nyc.scm."
   (slugify value))
 
 (define (post-entry? entry)
