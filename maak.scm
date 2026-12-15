@@ -46,6 +46,11 @@
 ;;; NO_COLOR turns them off.
 (define %color-enabled? (not (getenv "NO_COLOR")))
 
+;; `maak dev` speaks through tools/dev.scm's [dev] lines; suppress maak's
+;; banner, task header and $ command echoes for that task only.
+(when (member "dev" (command-line))
+  (quiet? #t))
+
 (define (paint code)
   (if %color-enabled? code ""))
 
@@ -128,13 +133,7 @@
 
 (define (dev)
   "Publish drafts, watch the Org sources and serve with live reload."
-  (publish)
-  (log-step "BUILDING CLIENT ASSETS")
-  ($ '("deno" "task" "build"))
-  ($ '("deno" "task" "labels"))
-  ($ '("deno" "task" "verify"))
-  (log-step "WATCHING content/, tools/, assets/ AND site.el")
-  ($ '("guile" "tools/dev.scm")))
+  ($ '("guile" "tools/dev.scm" "--dev")))
 
 (define (serve)
   "Serve the published tree."

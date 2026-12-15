@@ -480,6 +480,13 @@ Invalid UTF-8 becomes a placeholder so the rest of the batch survives."
                          (lambda args #f))))
       (when (and (pair? result) (not (zero? (car result))))
         (warn "server exited")
+        (when (file-exists? ".cache/dev-server.log")
+          (call-with-input-file ".cache/dev-server.log"
+                                (lambda (port)
+                                  (let ((text (get-string-all port)))
+                                    (unless (string-null? text)
+                                      (display text (current-error-port))
+                                      (force-output (current-error-port)))))))
         (set! server-pid #f))))
   (when builder-pid
     (let ((result (catch #t (lambda () (waitpid builder-pid WNOHANG))
@@ -495,12 +502,14 @@ Invalid UTF-8 becomes a placeholder so the rest of the batch survives."
 (sigaction SIGTERM on-signal)
 
 (define (start-server)
-  "Fork the Deno server, replacing the child with deno."
+  "Fork the Deno server, capturing its output for failures."
+  (ensure-dev-cache)
   (let ((pid (primitive-fork)))
     (if (zero? pid)
       (begin
         (setenv "URUTAU_DEV" "1")
-        (execlp "deno" "deno" "task" "serve")
+        (execlp "sh" "sh" "-c"
+                "exec deno run -P=serve server.ts >.cache/dev-server.log 2>&1")
         (primitive-exit 1))
       (set! server-pid pid))))
 
@@ -512,11 +521,21 @@ Invalid UTF-8 becomes a placeholder so the rest of the batch survives."
 (define args (cdr (command-line)))
 (define serve? (not (member "--no-serve" args)))
 (define publish-only? (if (member "--publish" args) #t #f))
+(define dev-mode? (if (member "--dev" args) #t #f))
 (define drafts? (if (member "--no-drafts" args) #f #t))
 
 (ensure-dump)
 (when publish-only?
   (primitive-exit (if (publish-full drafts?) 0 1)))
+
+(when dev-mode?
+  (unless (publish-full #t) (primitive-exit 1))
+  (unless (run-ok? "deno" "task" "build") (primitive-exit 1))
+  (log "client assets")
+  (unless (run-ok? "deno" "task" "labels") (primitive-exit 1))
+  (log "jslicense")
+  (unless (run-ok? "deno" "task" "verify") (primitive-exit 1))
+  (log "validate ok"))
 
 (unless (usable-dump? warm-dump-path)
   (start-warm-dump))
