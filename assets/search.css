@@ -177,7 +177,7 @@
 }
 
 .pagefind-ui__result-link {
-    color: var(--pagefind-ui-text, #393939);
+    color: var(--link-fg, var(--accent));
     text-decoration: none;
     overflow-wrap: anywhere;
 }
