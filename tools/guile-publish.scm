@@ -354,9 +354,16 @@ posts carry frozen reading_words; new posts use this fallback."
               (string-append "<li>" anch "</li>"))))
         sorted)))
 
+(define (wrapped-page? raw)
+  "True when RAW is a finished page that already carries site chrome.
+Wiki index pages are written to the same path Emacs exports raw HTML to, so a
+dev post-process that only exported another file would wrap them again."
+  (and (string-contains raw "<div class=\"sidebar-layout\">")
+    (string-contains raw "<link rel=\"jslicense\" href=\"/jslicense/\">")))
+
 (define (queue-wiki-page! entry project-name name links file)
   (let ((raw (try-read-public file)))
-    (when raw
+    (when (and raw (not (wrapped-page? raw)))
       (queue!
        (anchor-headings
         (fix-links (strip-body-chrome raw (assoc-ref entry 'description)))

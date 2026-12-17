@@ -39,6 +39,17 @@
       (and code (zero? code)))))
 
 (define dev-log ".cache/dev.log")
+(define reload-marker "public/.urutau-reload")
+
+(define (touch-reload-marker)
+  "Touch the marker watched by server.js after a publish finishes."
+  (catch #t
+         (lambda ()
+           (call-with-output-file reload-marker
+                                  (lambda (port)
+                                    (display (current-time) port)
+                                    (newline port))))
+         (lambda _ #t)))
 
 (define (ensure-dev-cache)
   (unless (file-exists? ".cache")
@@ -413,18 +424,28 @@ Invalid UTF-8 becomes a placeholder so the rest of the batch survives."
   "Coalesce one event batch into a publish action."
   (let loop ((rest events) (full? #f) (orgs '()) (tools? #f) (assets? #f))
     (if (null? rest)
-      (begin
+      (let ((ok? #t))
         (when full?
-          (unless (publish-full #t) (warn "full export failed"))
+          (unless (publish-full #t)
+            (set! ok? #f)
+            (warn "full export failed"))
           (watch-site-el))
         (unless full?
           (cond
             [(pair? orgs)
-             (unless (publish-files orgs) (warn "publish of changed files failed"))]
+             (unless (publish-files orgs)
+               (set! ok? #f)
+               (warn "publish of changed files failed"))]
             [tools?
-              (unless (post-process #t) (warn "post-process failed"))]))
+              (unless (post-process #t)
+                (set! ok? #f)
+                (warn "post-process failed"))]))
         (when assets?
-          (unless (rebuild-assets) (warn "asset rebuild failed"))))
+          (unless (rebuild-assets)
+            (set! ok? #f)
+            (warn "asset rebuild failed")))
+        (when (and ok? (or full? (pair? orgs) tools? assets?))
+          (touch-reload-marker)))
       (let* ((event (car rest))
              (path (car event))
              (mask (cadr event)))
@@ -503,6 +524,7 @@ Invalid UTF-8 becomes a placeholder so the rest of the batch survives."
 (define (start-server)
   "Fork the Deno server, capturing its output for failures."
   (ensure-dev-cache)
+  (touch-reload-marker)
   (let ((pid (primitive-fork)))
     (if (zero? pid)
       (begin

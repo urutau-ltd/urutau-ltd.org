@@ -53,6 +53,7 @@ const FILE_CACHE = new Map();
 const DEV = Deno.env.get("URUTAU_DEV") === "1";
 const RELOAD_PATH = "/__reload";
 const RELOAD_SCRIPT_PATH = "/__reload.js";
+const RELOAD_MARKER = `${ROOT}/.urutau-reload`;
 const ENCODER = new TextEncoder();
 const DECODER = new TextDecoder();
 /** @type {Set<ReadableStreamDefaultController<Uint8Array>>} */
@@ -92,14 +93,22 @@ const notifyReload = () => {
     }
 };
 
-/** Publish writes many files in a burst; reload once the burst is over. */
+// tools/dev.scm touches RELOAD_MARKER once after a successful publish. Watching
+// that marker instead of all of public/ keeps one edit to one reload.
 if (DEV) {
     (async () => {
         /** @type {ReturnType<typeof setTimeout> | undefined} */
         let timer;
-        for await (const _event of Deno.watchFs(ROOT, { recursive: true })) {
-            if (timer !== undefined) clearTimeout(timer);
-            timer = setTimeout(notifyReload, 600);
+        try {
+            for await (const _event of Deno.watchFs(RELOAD_MARKER)) {
+                if (timer !== undefined) clearTimeout(timer);
+                timer = setTimeout(notifyReload, 100);
+            }
+        } catch (error) {
+            console.error(
+                `live reload watcher failed for ${RELOAD_MARKER}:`,
+                error,
+            );
         }
     })();
 }
