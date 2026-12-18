@@ -1,0 +1,667 @@
+#+title: En Guix, no necesitas un frontend para cortafuegos
+#+description: Configurar iptables en un escritorio Guix y comprobar que el cortafuegos filtra sin dejar la máquina sin red.
+#+date: 2026-12-16
+#+author: FuncProgLinux
+#+keywords: Guix, iptables, cortafuegos, Scheme, GNU/Linux
+#+sample: Me esforzaré por que no necesites volver a usar UFW después de leer este tutorial.
+#+draft: false
+
+#+begin_export html
+<details> <summary>Índice:</summary> <!--TOC--> </details>
+#+end_export
+
+* πρόλογος
+
+Si como yo, ya eres usuario de GNU/Linux con algunos años de experiencia en la
+espalda, estoy seguro que el reflejo habitual en las distribuciones
+tradicionales como Trisquel, Devuan, etc es instalar herramientas como
+/UFW/ para evitar pelearnos directamente con la sintaxis viejita de
+/"bajo nivel"/ del cortafuegos. De la misma forma, en entornos un poco más
+complejos o empresariales aparecen cosas como =firewalld= con su gestión
+dinámica por zonas o en distribuciones como Mageia encontramos herramientas
+un poco más /underground/ como =shorewall=.
+
+Todos estos /frontends/ nacieron para resolver problemas propios de las
+distribuciones imperativas:
+
+- *UFW* busca que no te equivoques al redactar y/o ejecutar comandos /crudos/
+  que puedan alterar de forma negativa el estado de un sistema vivo, sea
+  servidor o escritorio.
+
+- *firewalld* introduce un demonio en segundo plano para cambiar reglas del
+  cortafuegos en vivo y evitar que programas de terceros como contenedores de
+  =podman= en Red Hat o máquinas virtuales de =qemu= alteren la configuración
+  manual.
+
+- **Shorewall** estructura, vuelve modulares y otorga legibilidad a conjuntos
+  grandes de reglas repartiendo la lógica en decenas de archivos dentro de
+  =/etc/shorewall/=. En mi opinión este es el más interesante de los 3, pues
+  Mageia (la que considero es la continuación oficial de Mandriva) sigue
+  usándolo con un frontend (sí, frontend del frontend) llamado =DrakFirewall=
+  aunque, si mis fuentes de información no me fallan, shorewall no ha recibido
+  actualizaciones desde hace 6 años (2020 - 2026).
+
+Estas herramientas meten una capa de abstracción de /routing/ usando muchos
+archivos de configuración de alto nivel. Sin embargo, si deseamos aprender
+y más tarde entender por qué ese intermediario como lo es /UFW/ sale sobrando
+en un sistema declarativo de nueva generación como Guix, primero hay que
+mirar lo que ocurre debajo del agua.
+
+** Qué hace iptables por dentro
+
+En el kernel Linux, el filtrado de paquetes de red y la traducción de
+direcciones (NAT) viven dentro del /framework/ [[https://kernel-internals.org/net/netfilter/][Netfilter]]. Durante décadas
+=iptables= era la herramienta estándar en el /userspace/ para inyectar
+reglas en ese motor del kernel, organizar políticas en tablas como =filter=
+o =nat=, evaluar el tráfico paso a paso a través de cadenas como =INPUT= o
+=FORWARD= y apoyarse en módulos de cambios de estado como =conntrack=. Hoy,
+al menos en la fecha de publicación de este artículo, ese mismo rol moderno
+lo ocupa su sucesor en el kernel =nftables= al grado en el que, =iptables=
+suele ser una capa de compatibilidad sobre =nft= en varias distribuciones
+con kernel y /stack/ interno más nuevo.
+
+En Guix, no necesitamos un asistente o frontend para evitar el caos que es
+manejar reglas de cortafuegos de manera imperativa porque todo el sistema
+operativo... bueno, /casi todo/ el sistema operativo se declara como código
+puro.
+
+Si bien no nos da la ventaja de =firewalld= de la misma forma, sí nos
+permite declarar todas nuestras reglas como un solo conjunto y permite
+alterarlo de forma atómica y reproducible en cada generación de nuestro
+sistema, tampoco es necesario que te inventes una estructura de archivos
+externa como la de =shorewall= cuando ya tienes en tus manos el que creo que
+es el lenguaje interpretado más infravalorado y al mismo tiempo más
+*poderoso* que existe, es decir Scheme, que puedes usar para modularizar la
+configuración de tu sistema y versionar tus reglas con la potencia del
+lenguaje de programación de los dioses.
+
+
+** Políticas por defecto y orden de las cadenas
+
+En la mayoría de distribuciones GNU/Linux, una instalación común de
+=iptables= no suele tener reglas personalizadas y por defecto configura
+sus cadenas principales =INPUT=, =FORWARD= y =OUTPUT= en modo =ACCEPT=. Es
+por ello que, en distribuciones como Debian o Ubuntu la configuración por
+medio de UFW es de las primeras cosas que sugieren muchas guías de
+post-instalación.
+
+En Guix, a diferencia de lo que ocurre en las distribuciones tradicionales,
+podemos escribir un archivo de reglas completo usando el mismo formato de
+=iptables-restore= que el sistema puede usar para cargar de forma atómica
+al iniciar la computadora o al reconfigurar nuestro sistema y, aunque sí es
+posible ejecutar comandos de =iptables= así nada más, este estilo de
+administración declarativo te obliga para bien (o para mal) a pensar la
+arquitectura de red de arriba hacia abajo antes de aplicar nada.
+
+El punto de partida de cualquier cortafuegos sano es tener una postura
+restrictiva, es decir, una postura que bloquee todo lo que entra y reenvía
+y permitir lo que sale desde la propia máquina. Esto se puede hacer de dos
+formas:
+
+1. La forma imperativa con el comando =iptables= como root:
+
+   #+BEGIN_SRC bash
+   # Voy a asumir que, o haces esto con sudo o directamente como root
+   #
+   # Si eres principiante, te recomiendo usar las formas "largas" de los
+   # comandos de iptables, es más texto, sí. Pero también es más explícito
+   # lo que estás haciendo en cada uno.
+
+   # 1. Permitir tráfico en la interfaz local (loopback)
+   iptables --append INPUT \
+       --in-interface lo \
+       --jump ACCEPT
+
+   # 1.1. La misma regla de arriba pero de forma corta
+   iptables -A INPUT -i lo -j ACCEPT
+
+   # 2. Permitir conexiones ya establecidas y relacionadas
+   #
+   # NOTA: ESTABLISHED quiere decir que la conexión ya ha visto tráfico en
+   #       ambos extremos, es decir, la respuesta de tráfico ya permitido o
+   #       una conexión saliente ya abierta.
+   #
+   #       RELATED quiere decir una conexión nueva pero asociada a otra ya
+   #       existente, por ejemplo un canal de datos de un FTP activo o
+   #       errores ICMP, SIP/RTP, etc.
+   iptables --append INPUT \
+       --match conntrack \
+       --ctstate ESTABLISHED,RELATED \
+       --jump ACCEPT
+
+   # 2.1. La misma regla de arriba pero de forma corta
+   iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+   # 3. Permitir conexiones entrantes por SSH (puerto 22)
+   iptables --append INPUT \
+       --protocol tcp \
+       --dport 22 -j ACCEPT
+
+   # 3.1. La misma regla de arriba pero de forma corta
+   iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+
+   # 4. Permitir tráfico web HTTP y HTTPS
+   iptables --append INPUT \
+       --protocol tcp \
+       --dport 80 \
+       --jump ACCEPT
+
+   iptables --append INPUT \
+       --protocol tcp \
+       --dport 443 \
+       --jump ACCEPT
+
+   # 4.1. La misma regla de arriba pero de forma corta
+   iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+   iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+
+   # 5. Establecer políticas por defecto: bloquear entrante y reenvío,
+   # permitir saliente
+   iptables --policy INPUT DROP
+   iptables --policy FORWARD DROP
+   iptables --policy OUTPUT ACCEPT
+
+   # 5.1. La misma regla de arriba pero de forma corta
+   iptables -P INPUT DROP
+   iptables -P FORWARD DROP
+   iptables -P OUTPUT ACCEPT
+   #+END_SRC
+
+2. La forma declarativa con un archivo con formato =iptables-restore= y
+   la que prefiero usar en Guix:
+
+   #+BEGIN_QUOTE
+   Para no inflar mucho los ejemplos, voy a usar las variantes cortas de
+   =iptables=, pero aquí también puedes usar las variantes largas siguiendo
+   el mismo razonamiento que dije arriba. En caso de que desees ser más
+   explícit@ con tus reglas de firewall.
+   #+END_QUOTE
+
+   #+BEGIN_SRC iptables
+   # A diferencia de los comandos individuales, el archivo de reglas debe
+   # iniciar declarando la tabla. Curiosamente las políticas por defecto
+   # aquí están declaradas hasta arriba.
+   *filter
+   :INPUT DROP [0:0]
+   :FORWARD DROP [0:0]
+   :OUTPUT ACCEPT [0:0]
+
+   # 1. Permitir tráfico en la interfaz local (loopback)
+   -A INPUT -i lo -j ACCEPT
+
+   # 2. Permitir conexiones ya establecidas y relacionadas
+   -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+   # 3. Permitir conexiones entrantes por SSH (puerto 22)
+   -A INPUT -p tcp --dport 22 -j ACCEPT
+
+   # 4. (Opcional) Permitir tráfico web HTTP y HTTPS
+   -A INPUT -p tcp --dport 80 -j ACCEPT
+   -A INPUT -p tcp --dport 443 -j ACCEPT
+
+   # A diferencia de los comandos individuales, el archivo de reglas debe
+   # terminar obligatoriamente con COMMIT cuando terminemos de definir las
+   # reglas de la tabla.
+   COMMIT
+   #+END_SRC
+
+Aquí tengo que mencionar algo, /Netfilter/ evalúa las reglas de =INPUT= de
+forma secuencial de arriba hacia abajo y detiene la búsqueda en el primer
+veredicto terminal que ocurra (=ACCEPT=, =DROP= o =REJECT=). Como buena
+práctica, las reglas más frecuentes
+como el tráfico ya establecido deben ir al principio del archivo de reglas
+para no desperdiciar ciclos de CPU inspeccionando cada paquete contra toda
+la lista.
+
+** El tráfico de retorno
+Si dejas =:INPUT DROP= sin más (*NO LO HAGAS*) tu máquina va a quedar
+lo que sigue de incomunicada, pues se van a bloquear hasta las respuestas
+de las conexiones que la misma haga hacia afuera, por ejemplo, al consultar un servidor DNS o al
+intentar actualizar tu distribución. El servidor remoto va a responder, sí,
+pero tu kernel es tan bueno haciendo su trabajo que va a descartar esos
+paquetes cuando intenten entrar a tu máquina.
+
+En la sección anterior, la regla #2 mencionaba =conntrack=, si vemos el
+manual de =iptables-extensions= podemos ver que el módulo =conntrack=
+del kernel nos ayuda aquí. En lugar de ponernos a abrir puertos a ciegas
+hasta adivinar qué salió mal, podemos pedirle a =iptables= que recuerde el
+estado de las conexiones y deje pasar automáticamente cualquier respuesta
+legítima a tráfico que nosotros iniciamos, esto lo podemos lograr con esta
+regla:
+
+#+BEGIN_SRC iptables
+-A INPUT -m conntrack --ctstate INVALID -j DROP
+-A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+#+END_SRC
+
+La primera regla es bastante parecida a la regla #2 que, sería la tercera
+vez que menciono, resuelve el tráfico legítimo de vuelta. La segunda es una
+medida de seguridad, esa regla descarta de inmediato paquetes que no
+pertenezcan a una conexión conocida y que tampoco estén iniciando una nueva
+de forma válida, como paquetes malformados o sin =SYN= válido antes de
+que sigan consumiendo recursos en la máquina.
+
+Si seguimos los ejemplos que he estado poniendo, aunque la política de
+=INPUT DROP= terminaría bloqueando estos paquetes al final, es más barato
+para nosotros descartarlos desde el principio de las reglas para ahorrar
+recursos del sistema y evitar que lleguen a reglas posteriores. Por ejemplo
+con esta adición, el archivo final de reglas de =iptables= podría quedar
+así:
+
+   #+BEGIN_SRC iptables
+   *filter
+   :INPUT DROP [0:0]
+   :FORWARD DROP [0:0]
+   :OUTPUT ACCEPT [0:0]
+
+   # 1. Permitir tráfico en la interfaz local (loopback)
+   -A INPUT -i lo -j ACCEPT
+
+   # 2. Descartar paquetes inválidos y permitir conexiones ya establecidas y relacionadas
+   -A INPUT -m conntrack --ctstate INVALID -j DROP
+   -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+   # 3. Permitir ping (echo-request) con límite de tasa
+   -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/s --limit-burst 4 -j ACCEPT
+   -A INPUT -p icmp --icmp-type echo-request -j DROP
+
+   # 4. Permitir conexiones entrantes por SSH (puerto 22)
+   -A INPUT -p tcp -m conntrack --ctstate NEW --dport 22 -j ACCEPT
+
+   # 5. (Opcional) Permitir tráfico web HTTP y HTTPS
+   -A INPUT -p tcp -m conntrack --ctstate NEW --dport 80 -j ACCEPT
+   -A INPUT -p tcp -m conntrack --ctstate NEW --dport 443 -j ACCEPT
+
+   # 6. Cerrar lo que no coincidió con ninguna regla
+   -A INPUT -j REJECT --reject-with icmp-port-unreachable
+
+   # A diferencia de los comandos individuales, el archivo de reglas debe
+   # terminar obligatoriamente con COMMIT cuando terminemos de definir las
+   # reglas de la tabla.
+   COMMIT
+   #+END_SRC
+
+** Loopback, ICMP y el resto de excepciones
+
+Con la máquina protegida y el tráfico de regreso asegurado solo nos
+quedaría habilitar de forma explícita las excepciones mínimas para que
+nuestra computadora pueda operar con normalidad y acepte los servicios que
+queremos exponer a la red, estos pueden ser, por ejemplo:
+
+- Servicios de loopback (=lo=): Es decir, todos los procesos locales que se
+  comunican entre sí usando =127.0.0.1= IPv4 o =::1= en IPv6.
+
+   #+BEGIN_SRC bash
+   # Se coincide por interfaz, no por dirección: cubre todo el loopback.
+   iptables -A INPUT -i lo -j ACCEPT
+   ip6tables -A INPUT -i lo -j ACCEPT
+   #+END_SRC
+
+- ICMP: Primero, voy a aclarar que no debes meter a todo el protocolo
+  ICMP en el mismo saco que =ping=. No voy a negar que antes,
+  había bastantes cosas de que preocuparse con esto, pero lo cierto es que
+  a día de hoy, bloquear *TODO* el tráfico ICMP es una mala práctica porque
+  dificulta el diagnóstico y descubrimiento en caso de que estemos
+  experimentando problemas o intermitencia en la red. Lo mejor que podemos
+  hacer es permitirlo, pero con sus respectivos límites de tasa y ráfagas:
+
+   #+BEGIN_SRC bash
+   # De esta forma podemos permitir ping limitado a 1 por segundo con
+   # ráfagas de 4.
+   iptables -A INPUT \
+       -p icmp \
+       --icmp-type echo-request \
+       -m limit --limit 1/s \
+       --limit-burst 4 \
+       -j ACCEPT
+
+   # Como medida extra de seguridad, para prevenir el famoso ping-flood
+   # podemos descartar el exceso de peticiones.
+   iptables -A INPUT -p icmp --icmp-type echo-request -j DROP
+   #+END_SRC
+
+- Puertos de servicio explícitos: Al final del archivo puedes agregar las
+  reglas =-m conntrack= que mencionamos antes pero, para conexiones *NUEVAS*
+  que sean válidas, para los servicios que necesites publicar, los casos
+  más comunes y más quemados de todos: HTTP/HTTPS y SSH:
+
+   #+BEGIN_SRC iptables
+   # SSH.
+   -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -j ACCEPT
+
+   # HTTP y HTTPS.
+   -A INPUT -p tcp --dport 80 -m conntrack --ctstate NEW -j ACCEPT
+   -A INPUT -p tcp --dport 443 -m conntrack --ctstate NEW -j ACCEPT
+   #+END_SRC
+
+Viene una posible metida de pata aquí y es que, en varios sistemas, Guix
+incluido, las reglas de =iptables= para IPv4 e IPv6 están separadas, por lo
+que necesitarás un bloque equivalente para =ipv6-icmp= en las reglas de
+IPv6.
+
+   #+BEGIN_SRC iptables
+   # ip6tables.rules
+   -A INPUT -i lo -j ACCEPT
+   -A INPUT -m conntrack --ctstate INVALID -j DROP
+   -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+   # Descubrimiento de routers y vecinos (obligatorio en IPv6).
+   # --icmpv6-type no acepta rangos; van cuatro reglas.
+   -A INPUT -p ipv6-icmp --icmpv6-type 133 -j ACCEPT
+   -A INPUT -p ipv6-icmp --icmpv6-type 134 -j ACCEPT
+   -A INPUT -p ipv6-icmp --icmpv6-type 135 -j ACCEPT
+   -A INPUT -p ipv6-icmp --icmpv6-type 136 -j ACCEPT
+
+   # ping6 limitado (echo-request = 128).
+   -A INPUT -p ipv6-icmp --icmpv6-type 128 -m limit --limit 1/s --limit-burst 4 -j ACCEPT
+   -A INPUT -p ipv6-icmp --icmpv6-type 128 -j DROP
+
+   # Servicios nuevos.
+   -A INPUT -p tcp -m conntrack --ctstate NEW --dport 22 -j ACCEPT
+   -A INPUT -p tcp -m conntrack --ctstate NEW --dport 80 -j ACCEPT
+   -A INPUT -p tcp -m conntrack --ctstate NEW --dport 443 -j ACCEPT
+
+   -A INPUT -j REJECT --reject-with icmp6-port-unreachable
+   #+END_SRC
+
+** Integrarlo en la configuración de Guix
+
+Cuando tengas el conjunto de reglas que deseas aplicar en tu sistema dentro
+de un archivo, puedes integrarlo en tu =config.scm= o cual sea tu archivo
+de configuración declarativa de tu sistema Guix. No es necesario instalar
+un paquete extra, =iptables-service-type= viene incluido dentro de
+=(gnu services networking)=. Estas reglas las puedes cargar usando
+las utilidades como =plain-file= o =local-file= expuestas por
+=(guix gexp)=. Uno te permitirá definir las reglas dentro del string de
+Scheme y otro te permitirá cargar un archivo =.rules= directamente desde
+tu disco. Todo esto depende de cómo esté configurado tu sistema, aun así,
+te dejo el snippet de scheme pertinente:
+
+#+begin_src scheme
+;; Imports necesarios
+(use-modules (gnu)
+             (gnu services networking)
+             (gnu packages linux)
+             (guix gexp))
+
+;; Sea dentro de tu definición (operating-system) o en un módulo separado
+;;
+;; Usando archivos en disco.
+;;
+;; IMPORTANTE: LOS ARCHIVOS DEBEN ESTAR EN UNA RUTA RELATIVA DEL MÓDULO QUE
+;; ESTÁS EDITANDO, ES DECIR, SI TU MÓDULO ESTÁ EN ./lib Y TUS REGLAS EN
+;; ./aux-files/iptables/ deberá verse así:
+;;
+;; Esto asumiendo:
+;;
+;; lib/firewall.scm <-- Este módulo con (local-file)
+;; lib/aux-files/iptables/ <-- Tus archivos de reglas
+;;
+;; La ruta es relativa al archivo donde está escrita la expresión: si pones
+;; el (service ...) directo en config.scm, es relativa a config.scm.
+(service iptables-service-type
+         (iptables-configuration
+          (ipv4-rules (local-file "./aux-files/iptables/iptables.rules"))
+          (ipv6-rules (local-file "./aux-files/iptables/ip6tables.rules"))))
+
+
+;; De forma alternativa, las reglas como string dentro del propio scheme.
+(service iptables-service-type
+         (iptables-configuration
+          (ipv4-rules
+           (plain-file "iptables.rules" "*filter
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT ACCEPT [0:0]
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate INVALID -j DROP
+-A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/s --limit-burst 4 -j ACCEPT
+-A INPUT -p icmp --icmp-type echo-request -j DROP
+-A INPUT -p tcp -m conntrack --ctstate NEW --dport 22 -j ACCEPT
+-A INPUT -j REJECT --reject-with icmp-port-unreachable
+COMMIT
+"))
+          (ipv6-rules
+           (plain-file "ip6tables.rules" "*filter
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT ACCEPT [0:0]
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate INVALID -j DROP
+-A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A INPUT -p ipv6-icmp --icmpv6-type 133 -j ACCEPT
+-A INPUT -p ipv6-icmp --icmpv6-type 134 -j ACCEPT
+-A INPUT -p ipv6-icmp --icmpv6-type 135 -j ACCEPT
+-A INPUT -p ipv6-icmp --icmpv6-type 136 -j ACCEPT
+-A INPUT -p ipv6-icmp --icmpv6-type 128 -m limit --limit 1/s --limit-burst 4 -j ACCEPT
+-A INPUT -p ipv6-icmp --icmpv6-type 128 -j DROP
+-A INPUT -p tcp -m conntrack --ctstate NEW --dport 22 -j ACCEPT
+-A INPUT -j REJECT --reject-with icmp6-port-unreachable
+COMMIT
+"))))
+#+end_src
+
+Cuando termines de configurar, al ejecutar
+=guix system reconfigure config.scm=, [[https://www.gnu.org/software/shepherd/][Shepherd]] deja el archivo de reglas en el store y lo carga al arrancar el servicio. Si el servicio ya estaba corriendo, el reconfigure no lo reinicia: en =herd status= te va a aparecer que hay un reemplazo pendiente y que será reiniciado, y para aplicar las reglas nuevas en caliente sin reiniciar la máquina se usa =sudo herd restart iptables=. Si cometiste un error en tu
+archivo de reglas =iptables-restore= fallará y el sistema te avisa en el
+momento sin aplicar ese archivo de reglas. Del mismo modo, si cometiste
+un error lógico y no uno sintáctico, puedes hacer /rollback/ de las
+generaciones de tu sistema, haciendo posible que restaures tu configuración
+del cortafuegos a un punto de la historia donde funcionaba bien.
+
+Puedes revisar el estado de tu cortafuegos en Guix usando el
+comando =herd= para gestionar tus servicios, como es un servicio del sistema
+es probable que necesites privilegios de administrador:
+
+#+BEGIN_SRC bash
+$ sudo herd status iptables
+● Estado de iptables:
+  It is running since 11:01:33 (3 seconds ago).
+  El valor que está funcionando es #t.
+  Está activado.
+  Provides: iptables
+  Será reiniciado.
+#+END_SRC
+
+En caso de que te haya quedado alguna duda de como puedes configurarlo,
+siguiendo el comentario del bloque de código anterior, puedes basarte
+en tu archivo de configuración de Guix con el siguiente ejemplo:
+
+#+begin_src scheme
+(operating-system
+  ;; 8< ---- recortado ---- >8
+  (packages
+   (cons iptables %base-packages)) ;; Opcional por si quieres el comando
+                                   ;; iptables en tu perfil.
+  (services
+   (cons* (service iptables-service-type
+                   (iptables-configuration
+                    (iptables iptables-nft)
+                    (ipv4-rules (local-file "<relative-path-to-file>"))
+                    (ipv6-rules (local-file "<relative-path-to-file>"))))
+          %desktop-services)))
+#+end_src
+
+Con este bloque de código tengo que avisarte tres cosas que me mordieron
+en su momento, cuando comencé a usar Guix System como S.O principal en mi
+computadora.
+
+1. El campo =iptables= del servicio elige el binario que aplica las reglas,
+   y su valor por defecto está en el código de Guix como el =iptables=
+   clásico de toda la vida, que en Guix compila con backend legacy.
+
+   El ejemplo que te dejé usa =iptables-nft= que usa el backend sobre
+   =nftables= que es el reemplazo moderno que mencioné al inicio del blog.
+
+2. Si omites =ipv6-rules=, el valor por defecto va a
+   ser =%iptables-accept-all-rules=, es decir, el tráfico para IPv6 queda
+   totalmente abierto y, salvo que desactives IPv6 completamente, no te
+   sugiero tratar como /opcional/ ese valor.
+
+3. El servicio, aunque esté bien configurado no va a añadir el comando de
+   =iptables= ni sus páginas de manual a tu perfil, en caso de necesitarlo,
+   el snippet de arriba te lo propone para que puedas trabajar en paz y
+   puedas sacar tus reglas con =iptables-save=.
+
+** Probarlo con tráfico real
+
+Si vienes de administrar distribuciones con =systemd= o incluso con
+=sysvinit= (mis respetos), sabes que un servicio con buen arranque no
+necesariamente significa que las cosas terminaron y nos podemos ir a dormir.
+
+Tenemos que verificar que el comportamiento del servicio =iptables= esté
+funcionando correctamente.
+
+En tu instalación de Guix System puedes ejecutar lo siguiente:
+
+#+begin_src bash
+$ guix shell iptables -- sudo iptables -L -v -n
+
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+  11M   11G ACCEPT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+    0     0 ACCEPT     tcp  --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:22
+16689 1009K ACCEPT     all  --  lo     *       0.0.0.0/0            0.0.0.0/0
+ 156K  123M ACCEPT     all  --  *      *       192.168.100.0/22     0.0.0.0/0
+    0     0 ACCEPT     all  --  *      *       100.100.123.45       0.0.0.0/0
+    0     0 ACCEPT     tcp  --  *      *       100.100.123.45       0.0.0.0/0            tcp dpt:5555
+ 1640  548K REJECT     all  --  *      *       0.0.0.0/0            0.0.0.0/0            reject-with icmp-port-unreachable
+
+Chain FORWARD (policy ACCEPT 3 packets, 1728 bytes)
+ pkts bytes target     prot opt in     out     source               destination
+
+Chain OUTPUT (policy ACCEPT 10M packets, 7490M bytes)
+ pkts bytes target     prot opt in     out     source               destination
+#+end_src
+
+La salida anterior es de una máquina con reglas extra (por eso aparece
+=policy ACCEPT= y reglas que no están en el tutorial); sirve para ver el
+formato de las columnas y los contadores, no para comparar regla por regla.
+
+Si en tu configuración usas =(iptables iptables-nft)= como en el ejemplo
+final, el paquete de inspección también debe ser =iptables-nft=:
+=guix shell iptables-nft -- sudo iptables -L -v -n= (el paquete =iptables=
+es el backend legacy y no muestra las reglas que carga =iptables-nft=). Lo
+mismo aplica al comando con =watch= más abajo. =conntrack= no sufre de esto
+porque consulta la tabla de conntrack del kernel, no la de un backend.
+
+La salida de este comando te ayudará a verificar el orden exacto de las
+cadenas y observar los contadores de paquetes (=pkts= y =bytes= en la parte
+inferior de la salida) e irán subiendo en tiempo real a medida que entra
+tráfico a tu máquina.
+
+*IMPORTANTE*: Si estás haciendo esto con un sistema remoto y tienes una
+sesión SSH abierta *NO* la cierres. Abre una nueva terminal e intenta
+conectarte nuevamente por SSH para comprobar que no te quedaste sin acceso
+a tu propia máquina.
+
+Puedes probar tus reglas de =iptables= con =nmap= desde otro equipo que no
+esté en las redes que aceptas, para comprobar que puertos salen como
+=filtered= (rechazados por =REJECT= o descartados por =DROP=) y cuáles como
+=open=. Si escaneas desde la misma LAN que tus reglas aceptan, los puertos
+van a salir =closed= u =open= porque el tráfico sí llega al kernel. Ojo con
+el tipo de escaneo: con =sudo nmap -Pn -sS= (SYN crudo) tanto =REJECT= como
+=DROP= salen como =filtered=, mientras que un =nmap -Pn= sin root (connect
+scan) muestra =closed= con =(conn-refused)= cuando la última regla es
+=REJECT=.
+
+#+begin_src bash
+$ sudo nmap -Pn -sS -p 22,80,443 192.168.100.117
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-16 11:08 -0600
+Nmap scan report for IP
+Host is up (0.00075s latency).
+
+PORT    STATE    SERVICE
+22/tcp  filtered ssh
+80/tcp  filtered http
+443/tcp filtered https
+
+Nmap done: 1 IP address (1 host up) scanned in 0.58 seconds
+#+end_src
+
+** Cuando algo deja de funcionar
+
+Somos seres humanos, y como seres humanos somos expertos en cagarla tarde
+o temprano por más cautelosos que seamos (o que creamos ser). En algún
+momento de la vida vas a levantar un servicio nuevo, sea un contenedor, un
+servidor web local, cliente VPN o cualquier otra cosa y podría ser que notes
+una conexión que se queda colgando esperando respuesta.
+
+Puedes usar el mismo comando de antes, con una ligera modificación para ver
+los paquetes que están siendo aceptados o rechazados en tu tabla de reglas:
+
+#+begin_src bash
+$ guix shell iptables -- sudo watch -d -n1 "iptables -L -v -n"
+#+end_src
+
+De forma alternativa, si quieres una salida más explícita:
+
+#+begin_src bash
+$ guix shell iptables conntrack-tools -- sudo conntrack -E
+
+# Salida de ejemplo al mandar el comando de nmap mencionado antes
+[DESTROY] tcp      6 120 CLOSE src=<ip_origen> dst=<ip_destino> sport=49924 dport=2022 [UNREPLIED] src=<ip_destino> dst=<ip_origen> sport=2022 dport=49924
+    [NEW] tcp      6 120 SYN_SENT src=<ip_origen> dst=<ip_destino> sport=53722 dport=801 [UNREPLIED] src=<ip_destino> dst=<ip_origen> sport=801 dport=53722
+[DESTROY] tcp      6 120 CLOSE src=<ip_origen> dst=<ip_destino> sport=53722 dport=801 [UNREPLIED] src=<ip_destino> dst=<ip_origen> sport=801 dport=53722
+    [NEW] tcp      6 120 SYN_SENT src=<ip_origen> dst=<ip_destino> sport=35186 dport=10024 [UNREPLIED] src=<ip_destino> dst=<ip_origen> sport=10024 dport=35186
+[DESTROY] tcp      6 120 CLOSE src=<ip_origen> dst=<ip_destino> sport=35186 dport=10024 [UNREPLIED] src=<ip_destino> dst=<ip_origen> sport=10024 dport=35186
+    [NEW] tcp      6 120 SYN_SENT src=<ip_origen> dst=<ip_destino> sport=52174 dport=1152 [UNREPLIED] src=<ip_destino> dst=<ip_origen> sport=1152 dport=52174
+#+end_src
+
+Si todavía tienes acceso, =sudo herd stop iptables= te abre todo el
+cortafuegos porque carga =%iptables-accept-all-rules=; sirve para salir del
+atolladero, no para dejarlo así. Y para probar reglas nuevas sin encerrarte:
+=guix shell iptables -- sudo iptables-apply ./iptables.rules= las aplica y
+las revierte solo si no confirmas a tiempo.
+
+En el peor de los casos, si rompiste algo crítico y mantienes una shell
+remota, o si rompiste la configuración de tu propia computadora, Guix te da
+superpoderes que ninguna otra herramienta tradicional te ofrece, puedes
+reiniciar y elegir la generación anterior en el menú de GRUB o
+ejecutar =sudo guix system roll-back= para volver al estado exacto de
+la red que funcionaba hace X minutos antes de aplicar el cambio.
+
+** Referencias usadas para escribir este tutorial
+Si te interesa el tema te dejo las fuentes de internet que usé para
+redactar este tutorial lo mejor que me fue posible. Espero te sirvan
+mucho :)
+
+- =man iptables=, el maldito manual.
+- =man iptables-extensions=, el maldito manual de las extensiones.
+
+- https://www.netfilter.org/
+
+- https://kernel-internals.org/net/netfilter/
+- https://kernel-internals.org/net/nftables-iptables/
+- https://kernel-internals.org/net/conntrack/
+- https://kernel-internals.org/net/life-of-packet-rx/
+- https://kernel-internals.org/net/ip-routing/
+
+- https://contabo.com/blog/es/como-hacer-redireccion-de-puertos-en-linux-con-iptables/
+
+* ἐπίλογος
+
+Configurar el cortafuegos a mano en Guix te pone trabas desde el inicio, sobre
+todo si vienes de UFW o de firewalld, pero una vez que entiendes cómo se
+evalúan las tablas y las cadenas, el archivo de reglas se vuelve una parte
+más de tu configuración. No necesitas instalar un demonio extra ni aprender
+otro lenguaje de configuración: con Scheme puedes mantener tus reglas en un
+módulo, versionarlas junto con el resto de tu sistema y aplicarlas de forma
+atómica al reconfigurar.
+
+Si este tutorial te sirvió, te invito a probar tus reglas con tráfico real y a
+revisar siempre =iptables-save= y =herd status iptables= antes de darlo por
+terminado. Cuando te sientas cómod@ con =iptables=, te recomiendo seguir con
+=nftablesa= y con la documentación de Guix sobre =nftables-service-type=, la
+sintaxis nueva es más amable de lo que parece, si ya le agarraste el truco a
+=iptables= créeme, =nftables= será 10 veces más fácil y te ayuda a entender
+mejor lo que hace =iptables= por debajo.
+
+Espero que esta guía te ayude a tener un cortafuegos que entiendas de arriba
+a abajo, sin asistentes que te escondan las reglas. Si
+quieres compartir el artículo con alguien que todavía le tiene miedo a
+iptables o dejarme tus dudas, puedes hacerlo, te invito a que los invites
+a leernos. Nos vemos en el próximo artículo.
+
+¡Gracias por leer el blog de Urutaú Limited! 🖤🦉
