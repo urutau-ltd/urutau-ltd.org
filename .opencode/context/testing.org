@@ -2,8 +2,8 @@
 ** Two suites
 | Suite           | Runner                      | Location                             | Assertions |
 |-----------------+-----------------------------+--------------------------------------+------------|
-| Guile tools     | GNU Guile + SRFI-64         | =tools/tests/nyc-test.scm=           | 32         |
-| Deno utilities  | =Deno.test= + =@std/assert= | =tools/tests/og.test.js=             | 2          |
+| Guile tools     | GNU Guile + SRFI-64         | =tools/tests/nyc-test.scm=           | 39         |
+| Deno utilities  | =Deno.test= + =@std/assert= | =tools/tests/og.test.js=             | 3          |
 
 =maak ci= runs both, plus =maak nyc doctor=, =sift ci .=, =deno check=,
 =deno lint=, =deno fmt --check= and =deno test=. The CI workflow installs

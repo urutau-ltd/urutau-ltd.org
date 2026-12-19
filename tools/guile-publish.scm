@@ -261,16 +261,22 @@ posts carry frozen reading_words; new posts use this fallback."
     (set! jobs (append jobs (list (cons html examples))))
     (set! tasks (append tasks (list (cons index task))))))
 
+(define (wrapped-page? raw)
+  "True when RAW is a finished page that already carries site chrome.
+Some pages are written to the same path Emacs exports raw HTML to, so a dev
+post-process that only exported another file would wrap them again."
+  (and (string-contains raw "<div class=\"sidebar-layout\">")
+    (string-contains raw "<link rel=\"jslicense\" href=\"/jslicense/\">")))
+
 ;;; ---------------------------------------------------------- regular pages
 
 (for-each
  (lambda (entry)
    (let* ((file (published-path entry))
-          (is-article? (string-prefix? "blog/articles/" file))
           (is-wiki-page? (let ((m (regexp-exec
                                    (make-regexp "^wiki/[^/]+/") file)))
                            (and m #t))))
-     (unless (or is-article? is-wiki-page?)
+     (unless (or (post-entry? entry) is-wiki-page?)
        (let ((flat (try-read-public file)))
          (if (not flat)
            (let* ((rel (if (string-suffix? ".html" file)
@@ -281,20 +287,21 @@ posts carry frozen reading_words; new posts use this fallback."
                          (string-append rel "/index.html"))))
              (when (or (not dir) (not (try-read-public dir)))
                (error "publish: missing " file)))
-           (let* ((linked (fix-links flat))
-                  (html (if (string-contains linked "<h2")
-                          (promote-headings (remove-first-title linked))
-                          linked))
-                  (pre (inject-toc (anchor-headings html 1))))
-             (queue!
-              pre #t
-              (lambda (highlighted)
-                (let ((meta (append
-                             (list (cons 'type "website")
-                                   (cons 'kind "website"))
-                             entry)))
-                  (write-public file
-                                (wrap (label-tables highlighted) meta)))))))))))
+           (unless (wrapped-page? flat)
+             (let* ((linked (fix-links flat))
+                    (html (if (string-contains linked "<h2")
+                            (promote-headings (remove-first-title linked))
+                            linked))
+                    (pre (inject-toc (anchor-headings html 1))))
+               (queue!
+                pre #t
+                (lambda (highlighted)
+                  (let ((meta (append
+                               (list (cons 'type "website")
+                                     (cons 'kind "website"))
+                               entry)))
+                    (write-public file
+                                  (wrap (label-tables highlighted) meta))))))))))))
  all)
 
 ;;; ----------------------------------------------------------- wiki pages
@@ -353,13 +360,6 @@ posts carry frozen reading_words; new posts use this fallback."
               (string-append "<li><strong>" anch "</strong></li>")
               (string-append "<li>" anch "</li>"))))
         sorted)))
-
-(define (wrapped-page? raw)
-  "True when RAW is a finished page that already carries site chrome.
-Wiki index pages are written to the same path Emacs exports raw HTML to, so a
-dev post-process that only exported another file would wrap them again."
-  (and (string-contains raw "<div class=\"sidebar-layout\">")
-    (string-contains raw "<link rel=\"jslicense\" href=\"/jslicense/\">")))
 
 (define (queue-wiki-page! entry project-name name links file)
   (let ((raw (try-read-public file)))
@@ -476,8 +476,8 @@ dev post-process that only exported another file would wrap them again."
  (lambda (entry)
    (call-with-values (lambda () (post-path entry))
      (lambda (type name)
-       (when type
-         (let* ((source (string-append "blog/articles/" type "/" name ".html"))
+       (when name
+         (let* ((source (post-source-file type name))
                 (raw (try-read-public source)))
            (when raw
              (let* ((reading-words (assoc-ref entry 'reading-words))
@@ -505,7 +505,8 @@ dev post-process that only exported another file would wrap them again."
                                                       "</h1>" meta)))))
                     (write-public source with-meta)
                     (write-public
-                     (string-append "posts/" type "/" name "/index.html")
+                     (string-append (post-public-dir type name)
+                                    "/index.html")
                      with-meta)))))))))))
  posts)
 
@@ -691,9 +692,9 @@ dev post-process that only exported another file would wrap them again."
      (unless (string=? url "/")
        (call-with-values (lambda () (post-path entry))
          (lambda (type name)
-           (if type
-             (let ((flat (string-append public-dir "/blog/articles/"
-                                        type "/" name ".html")))
+           (if name
+             (let ((flat (string-append public-dir "/"
+                                        (post-source-file type name))))
                (catch #t (lambda () (delete-file flat)) (lambda _ #t)))
              (let* ((org (assoc-ref entry 'org))
                     (org-rel (if (string-prefix? "content/" org)
@@ -718,46 +719,38 @@ dev post-process that only exported another file would wrap them again."
             (remove-tree (string-append public-dir "/" stale)))
           '("tags/index.html" "blog" "about/javascript.html"))
 
-;; Drop canonical post directories for drafts or removed posts left by a
-;; previous dev export; production must never ship them.
-(let ((kept
-       (map (lambda (entry)
-              (call-with-values (lambda () (post-path entry))
-                (lambda (type name) (string-append type "/" name))))
-            posts)))
-  (when (file-exists? (string-append public-dir "/posts"))
-    (let* ((types-port (opendir (string-append public-dir "/posts")))
-           (types
-            (let loop ((acc '()))
-              (let ((entry (readdir types-port)))
-                (if (eof-object? entry)
-                  (begin (closedir types-port) (reverse acc))
-                  (if (member entry '("." ".."))
-                    (loop acc)
-                    (loop (cons entry acc))))))))
+;; Drop post directories for drafts or removed posts left by a previous dev
+;; export; production must never ship them.
+(define (kept-post-public-dirs entries)
+  (filter-map
+   (lambda (entry)
+     (call-with-values (lambda () (post-path entry))
+       (lambda (type name)
+         (and name (post-public-dir type name)))))
+   entries))
+
+(define (prune-public-posts! kept)
+  (define (kept? rel) (member rel kept))
+  (define (kept-descendant? rel)
+    (let ((prefix (string-append rel "/")))
+      (any (lambda (path) (string-prefix? prefix path)) kept)))
+  (define (clean rel)
+    (let ((full (string-append public-dir "/" rel)))
       (for-each
-       (lambda (type)
-         (let ((type-dir (string-append public-dir "/posts/" type)))
-           (when (and (file-exists? type-dir)
-                   (eq? (stat:type (stat type-dir)) 'directory))
-             (let* ((port (opendir type-dir))
-                    (names
-                     (let loop ((acc '()))
-                       (let ((entry (readdir port)))
-                         (if (eof-object? entry)
-                           (begin (closedir port) (reverse acc))
-                           (if (member entry '("." ".."))
-                             (loop acc)
-                             (loop (cons entry acc))))))))
-               (for-each
-                (lambda (name)
-                  (let ((path (string-append type-dir "/" name)))
-                    (when (and (eq? (stat:type (stat path)) 'directory)
-                            (not (member (string-append type "/" name)
-                                         kept)))
-                      (remove-tree path))))
-                names)))))
-       types))))
+       (lambda (entry)
+         (let ((child-rel (string-append rel "/" entry))
+               (child-full (string-append full "/" entry)))
+           (when (eq? (stat:type (stat child-full)) 'directory)
+             (cond
+               [(kept? child-rel)
+                (when (kept-descendant? child-rel) (clean child-rel))]
+               [(kept-descendant? child-rel) (clean child-rel)]
+               [else (remove-tree child-full)]))))
+       (read-dir-names full))))
+  (when (directory? (string-append public-dir "/posts"))
+    (clean "posts")))
+
+(prune-public-posts! (kept-post-public-dirs posts))
 
 (format #t "publish: ~a documents, ~a articles, ~a tags~%"
         (length all) (length posts) (length tags))
@@ -882,32 +875,28 @@ dev post-process that only exported another file would wrap them again."
           text))
       text)))
 
-(define (post-parts entry)
-  (let* ((rel (substring (assoc-ref entry 'org)
-                         (string-length "content/blog/articles/")))
-         (slash (string-index rel #\/)))
-    (values (substring rel 0 slash)
-            (string-drop-right (substring rel (+ slash 1)) 4))))
-
 (define (feed-body entry)
   "Article body as it ships on the page, minus metadata and tag chips."
-  (call-with-values (lambda () (post-parts entry))
+  (call-with-values (lambda () (post-path entry))
     (lambda (type name)
-      (let* ((path (string-append public-dir "/posts/" type "/" name
-                                  "/index.html"))
-             (html (if (file-exists? path) (slurp-file path) ""))
-             (open (string-contains html "<main")))
-        (let* ((body
-                (if open
-                  (let ((gt (string-index html #\> open))
-                        (end (string-contains html "</main>" open)))
-                    (if (and gt end)
-                      (substring html (+ gt 1) end)
-                      ""))
-                  "")))
-          (drop-block
-           (drop-block body "<p class=\"post-meta\">" "</p>")
-           "<div class=\"container\">Etiquetas:" "</div>"))))))
+      (if (not name)
+        ""
+        (let* ((path (string-append public-dir "/"
+                                    (post-public-dir type name)
+                                    "/index.html"))
+               (html (if (file-exists? path) (slurp-file path) ""))
+               (open (string-contains html "<main")))
+          (let* ((body
+                  (if open
+                    (let ((gt (string-index html #\> open))
+                          (end (string-contains html "</main>" open)))
+                      (if (and gt end)
+                        (substring html (+ gt 1) end)
+                        ""))
+                    "")))
+            (drop-block
+             (drop-block body "<p class=\"post-meta\">" "</p>")
+             "<div class=\"container\">Etiquetas:" "</div>")))))))
 
 (define days #("Sun" "Mon" "Tue" "Wed" "Thu" "Fri" "Sat"))
 (define months #("Jan" "Feb" "Mar" "Apr" "May" "Jun"

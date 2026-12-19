@@ -18,6 +18,7 @@
   #:export (site-url public-dir content-dir default-description
                      slurp-file write-public try-read-public
                      org-files url-of doc docs post-path post-entry? is-post?
+                     post-source-file post-public-dir
                      by-date-desc group-by esc
                      anchor-headings promote-headings fix-links label-tables
                      inject-toc short-date format-date
@@ -155,12 +156,20 @@
       [(string=? p "offline.org") "/offline.html"]
       [(string-prefix? "blog/articles/" p)
        (let* ((rest (substring p (string-length "blog/articles/")))
-              (slash (string-index rest #\/)))
-         (if (and slash (string-suffix? ".org" rest))
-           (let ((type (substring rest 0 slash))
-                 (name (string-drop-right (substring rest (+ slash 1)) 4)))
-             (string-append "/posts/" type "/" name "/"))
-           (string-append "/" (string-drop-right p 4) "/")))]
+              (org? (string-suffix? ".org" rest))
+              (slug (if org? (string-drop-right rest 4) rest))
+              (slash (string-index slug #\/)))
+         (cond
+           [(and org? (not slash) (not (string-null? slug)))
+            (string-append "/posts/" slug "/")]
+           [(and org? slash
+              (not (string-null? (substring slug 0 slash)))
+              (not (string-null? (substring slug (+ slash 1))))
+              (not (string-contains (substring slug (+ slash 1)) "/")))
+            (string-append "/posts/" (substring slug 0 slash) "/"
+                           (substring slug (+ slash 1)) "/")]
+           [else
+             (string-append "/" (string-drop-right p 4) "/")]))]
       [else
         (let ((q (string-drop-right p 4)))
           (if (string-suffix? "/index" q)
@@ -199,30 +208,50 @@
 (define (docs)
   (map doc (org-files)))
 
+(define (valid-url-segment? value)
+  (and (string? value)
+    (not (string-null? value))
+    (not (string-contains value "/"))))
+
 (define (post-path entry)
-  "Return (values type name) for a post URL, or #f values otherwise."
+  "Return (values type name) for a post URL, or #f values otherwise.
+TYPE is #f for a sectionless post at /posts/<name>/."
   (let ((url (assoc-ref entry 'url)))
     (if (and url
           (string-prefix? "/posts/" url)
-          (string-suffix? "/" url))
+          (string-suffix? "/" url)
+          (> (string-length url) 7))
       (let* ((rest (substring url 7 (- (string-length url) 1)))
              (slash (string-index rest #\/)))
         (if slash
           (let ((type (substring rest 0 slash))
                 (name (substring rest (+ slash 1))))
-            (if (and (not (string-null? type))
-                  (not (string-null? name))
-                  (not (string-contains name "/")))
+            (if (and (valid-url-segment? type)
+                  (valid-url-segment? name))
               (values type name)
               (values #f #f)))
-          (values #f #f)))
+          (if (valid-url-segment? rest)
+            (values #f rest)
+            (values #f #f))))
       (values #f #f))))
 
 (define (post-entry? entry)
   (call-with-values (lambda () (post-path entry))
-    (lambda (type name) (and type name #t))))
+    (lambda (_type name) (and name #t))))
 
 (define (is-post? entry) (post-entry? entry))
+
+(define (post-source-file type name)
+  "Flat HTML path Emacs writes for a post before post-processing."
+  (if type
+    (string-append "blog/articles/" type "/" name ".html")
+    (string-append "blog/articles/" name ".html")))
+
+(define (post-public-dir type name)
+  "Directory relative to public/ where a post is served."
+  (if type
+    (string-append "posts/" type "/" name)
+    (string-append "posts/" name)))
 
 (define (by-date-desc a b)
   (let ((da (assoc-ref a 'date))
@@ -591,18 +620,10 @@
                      value
                      (string-append "/" value)))))
 
+(define post-url-rx (make-regexp "^/posts/([^/]+/){0,2}$"))
+
 (define (og-image url)
-  (if (or (string=? url "/posts/")
-        (let* ((prefix "/posts/")
-               (len (string-length prefix)))
-          (and (string-prefix? prefix url)
-            (string-suffix? "/" url)
-            (let* ((rest (substring url len (- (string-length url) 1)))
-                   (slash (string-index rest #\/)))
-              (and slash
-                (not (string-contains (substring rest (+ slash 1)) "/"))
-                (not (string-null? (substring rest 0 slash)))
-                (not (string-null? (substring rest (+ slash 1)))))))))
+  (if (and (string? url) (regexp-exec post-url-rx url))
     (string-append site-url url "index.png")
     (string-append site-url "/img/urutau-ltd-og.png")))
 

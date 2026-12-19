@@ -9,13 +9,14 @@
 ;;; `file:///path`; this refuses both, then resolves every internal href/src,
 ;;; every sitemap URL and every service-worker shell URL against public/.
 ;;;
-;;; Only ice-9 and SRFI modules; no external Guile libraries are needed.
+;;; Only ice-9, SRFI and the local site helpers; no other libraries are needed.
 
 (use-modules (ice-9 format)
              (ice-9 ftw)
              (ice-9 iconv)
              (ice-9 regex)
              (ice-9 textual-ports)
+             (site)
              (srfi srfi-1)
              (srfi srfi-13))
 
@@ -110,6 +111,10 @@
 (define sw-url (make-regexp "\"(/[^\"]*)\""))
 (define extension (make-regexp "\\.[a-z0-9]+$" regexp/icase))
 (define exists-cache (make-hash-table))
+(define ignore-drafts? (equal? (getenv "URUTAU_IGNORE_DRAFTS") "1"))
+(define draft-rx
+  (make-regexp "^[ \t]*#\\+draft:[ \t]*true[ \t]*$"
+               (logior regexp/icase regexp/newline)))
 
 (define (before-char text ch)
   (let ((at (string-index text ch)))
@@ -270,15 +275,44 @@
        (format #f "~a: ~a" file (car pattern))))
    patterns))
 
+(define (public-file-for-url url)
+  (cond
+    [(string=? url "/") "index.html"]
+    [(string-suffix? "/" url)
+     (string-append (string-trim url #\/) "index.html")]
+    [else (string-trim url #\/)]))
+
+(define (draft-public-files)
+  "Public files generated from #+draft: true Org sources when requested."
+  (if (not ignore-drafts?)
+    '()
+    (filter-map
+     (lambda (rel)
+       (let ((text (call-with-input-file (string-append "content/" rel)
+                                         get-string-all)))
+         (and (regexp-exec draft-rx text)
+           (public-file-for-url (url-of rel)))))
+     (org-files))))
+
+(define draft-files (draft-public-files))
+
 (define page-texts
   (map (lambda (file) (cons file (read-public file))) files))
 
 (define (validate-public)
   (append
-   (append-map (lambda (page) (pattern-problems (car page) (cdr page)))
-               page-texts)
-   (append-map (lambda (page) (missing-links (car page) (cdr page)))
-               page-texts)
+   (append-map
+    (lambda (page)
+      (if (member (car page) draft-files)
+        '()
+        (pattern-problems (car page) (cdr page))))
+    page-texts)
+   (append-map
+    (lambda (page)
+      (if (member (car page) draft-files)
+        '()
+        (missing-links (car page) (cdr page))))
+    page-texts)
    (missing-sitemap)
    (missing-shell)))
 

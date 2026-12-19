@@ -99,9 +99,13 @@ sift from its pinned v1.46.5 source.
 ** Development loop
 #+begin_example
 maak env                                          # once per session
-maak nyc -- add post "Title" --section essays
-$EDITOR content/blog/articles/essays/title.org
+maak nyc -- add post "Title"                      # content/blog/articles/title.org
+maak nyc -- add post "Title" --section essays     # content/blog/articles/essays/title.org
+$EDITOR content/blog/articles/title.org
 #+end_example
+
+=--section= is optional for posts: without it the post is served at
+=/posts/<slug>/=; with it, at =/posts/<section>/<slug>/=.
 
 The post starts as =#+draft: true=. One terminal is enough:
 

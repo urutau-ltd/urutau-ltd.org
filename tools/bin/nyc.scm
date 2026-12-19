@@ -74,9 +74,13 @@
                                  (verbose . #f))))
     (match rest
       [() (values opts #f '())]
+      [("--" . more) (loop more opts)]
       [("--root" value . more)
        (loop more (acons 'root (string-trim-right value #\/) opts))]
+      [("-r" value . more)
+       (loop more (acons 'root (string-trim-right value #\/) opts))]
       [("--dry-run" . more) (loop more (acons 'dry-run #t opts))]
+      [("-d" . more) (loop more (acons 'dry-run #t opts))]
       [("--yes" . more) (loop more (acons 'yes #t opts))]
       [("-y" . more) (loop more (acons 'yes #t opts))]
       [("--verbose" . more) (loop more (acons 'verbose #t opts))]
@@ -400,23 +404,179 @@
          (die (format #f "Invalid option."))
          (loop more unknown))])))
 
-;;; ------------------------------------------------------------------- main
+;;; ------------------------------------------------------------------- help
 
-(define (usage)
-  (say "usage: nyc.scm [--root DIR] [--dry-run] [--yes] [--verbose] COMMAND")
-  (say "commands: add rm doctor list info draft publish")
+(define (show-global-help)
+  (for-each
+   say
+   (list
+    "usage: nyc.scm [OPTIONS] COMMAND [ARGS]"
+    ""
+    "Content manager for the Org sources."
+    ""
+    "Global options:"
+    "  -r, --root DIR    Site root directory (default: .)"
+    "  -d, --dry-run     Show changes without writing files"
+    "  -y, --yes         Assume yes for confirmation prompts"
+    "  -v, --verbose     Print verbose progress messages"
+    "  -h, --help        Show this help and exit"
+    "      --version     Show version and exit"
+    ""
+    "Commands:"
+    "  add [post|page] TITLE...  Create a new content file"
+    "  rm PATH                   Remove a file (move to trash by default)"
+    "  doctor                    Check content for errors and warnings"
+    "  list                      List content entries"
+    "  info PATH                 Show metadata and counts for a file"
+    "  draft PATH                Mark a file as a draft"
+    "  publish PATH              Mark a file as published"
+    ""
+    "Run 'nyc.scm COMMAND --help' for command-specific options."))
+  (exit 0))
+
+(define (show-command-help name)
+  (let ((lines
+         (cond
+           [(string=? name "add")
+            (list
+             "usage: nyc.scm [OPTIONS] add [OPTIONS] [TYPE] TITLE..."
+             ""
+             "Create a new Org content file under content/."
+             "TYPE is 'post' (default) or 'page'; it may be the first"
+             "positional argument or supplied with --type."
+             ""
+             "Options:"
+             "  -t, --type TYPE         Content type: post or page (default: post)"
+             "  -T, --title TITLE       Title (default: joined positional arguments)"
+             "      --description TEXT  Description (alias: --desc)"
+             "      --date DATE         Date (default: today)"
+             "      --author AUTHOR     Author"
+             "      --slug SLUG         File name stem (default: slugified title)"
+             "      --tag TAG           Add a tag (repeatable)"
+             "      --tags LIST         Add comma-separated tags"
+             "      --draft             Mark the entry as a draft (default)"
+             "      --no-draft          Mark the entry as published"
+             "      --section SECTION   Optional path under content/blog/articles/"
+             "                          (e.g. essays); omit for /posts/<slug>/"
+             "  -h, --help              Show this help and exit")]
+           [(string=? name "rm")
+            (list
+             "usage: nyc.scm [OPTIONS] rm [OPTIONS] PATH"
+             ""
+             "Remove PATH, moving it to the trash by default."
+             ""
+             "Options:"
+             "      --permanent       Delete permanently instead of moving to trash"
+             "      --trash-dir DIR   Trash directory under the root"
+             "  -h, --help            Show this help and exit")]
+           [(string=? name "doctor")
+            (list
+             "usage: nyc.scm [OPTIONS] doctor [OPTIONS]"
+             ""
+             "Check Org content for metadata, e-mail, and taxonomy issues."
+             ""
+             "Options:"
+             "      --json   Print issues as JSON"
+             "  -h, --help   Show this help and exit"
+             ""
+             "Exits 1 when error-level issues are found, 0 otherwise.")]
+           [(string=? name "list")
+            (list
+             "usage: nyc.scm [OPTIONS] list [OPTIONS]"
+             ""
+             "List content entries sorted by date."
+             ""
+             "Options:"
+             "  -t, --type TYPE    Content type: post, page, or all (default: post)"
+             "      --format FMT   Output format: table or json (default: table)"
+             "      --section SEC  Only entries whose path contains SEC"
+             "      --limit N      Show at most N entries"
+             "      --drafts       Show only drafts"
+             "      --published    Show only published entries"
+             "  -h, --help         Show this help and exit")]
+           [(string=? name "info")
+            (list
+             "usage: nyc.scm [OPTIONS] info [OPTIONS] PATH"
+             ""
+             "Show metadata, word count, and byte size for PATH."
+             ""
+             "Options:"
+             "      --json   Print metadata as JSON"
+             "  -h, --help   Show this help and exit")]
+           [(string=? name "draft")
+            (list
+             "usage: nyc.scm [OPTIONS] draft [OPTIONS] PATH"
+             ""
+             "Mark PATH as a draft and update its #+lastmod keyword."
+             ""
+             "Options:"
+             "  -h, --help   Show this help and exit")]
+           [(string=? name "publish")
+            (list
+             "usage: nyc.scm [OPTIONS] publish [OPTIONS] PATH"
+             ""
+             "Mark PATH as published and update its #+lastmod keyword."
+             ""
+             "Options:"
+             "  -h, --help   Show this help and exit")]
+           [else #f])))
+    (if lines
+      (begin
+        (for-each say lines)
+        (say "")
+        (say "Global options: -r/--root DIR, -d/--dry-run, -y/--yes, -v/--verbose")
+        (say "Run 'nyc.scm --help' for all options and commands.")
+        (exit 0))
+      (unknown-command name))))
+
+(define (usage-error)
+  (format (current-error-port)
+          "usage: nyc.scm [OPTIONS] COMMAND [ARGS]~%Try 'nyc.scm --help' for more information.~%")
   (exit 2))
 
+(define (unknown-command command)
+  (format (current-error-port) "nyc: Unknown command '~a'.~%" command)
+  (usage-error))
+
+(define (strip-leading-separator args)
+  (match args
+    [("--" . more) more]
+    [other other]))
+
+(define (help-requested? args)
+  (let loop ((rest args))
+    (match rest
+      [() #f]
+      [((or "--help" "-h") . _) #t]
+      [("--" . _) #f]
+      [(_ . more) (loop more)])))
+
+;;; ------------------------------------------------------------------- main
+
+(define (known-command? name)
+  (member name '("add" "rm" "doctor" "list" "info" "draft" "publish")
+          string=?))
+
+(define (main opts command raw-args)
+  (let ((args (strip-leading-separator raw-args)))
+    (cond
+      [(eq? command #f) (usage-error)]
+      [(eq? command 'help) (show-global-help)]
+      [(eq? command 'version) (say "nyc 2.0.0")]
+      [(not (string? command)) (usage-error)]
+      [(string=? command "help")
+       (if (null? args)
+         (show-global-help)
+         (show-command-help (car args)))]
+      [(not (known-command? command)) (unknown-command command)]
+      [(help-requested? args) (show-command-help command)]
+      [(string=? command "add") (cmd-add opts args)]
+      [(string=? command "rm") (cmd-rm opts args)]
+      [(string=? command "doctor") (cmd-doctor opts args)]
+      [(string=? command "list") (cmd-list opts args)]
+      [(string=? command "info") (cmd-info opts args)]
+      [(string=? command "draft") (cmd-set-draft opts args #t)]
+      [else (cmd-set-draft opts args #f)])))
+
 (call-with-values (lambda () (parse-global (cdr (command-line))))
-  (lambda (opts command args)
-    (cond [(eq? command #f) (usage)]
-          [(eq? command 'help) (usage)]
-          [(eq? command 'version) (say "nyc 2.0.0")]
-          [(string=? command "add") (cmd-add opts args)]
-          [(string=? command "rm") (cmd-rm opts args)]
-          [(string=? command "doctor") (cmd-doctor opts args)]
-          [(string=? command "list") (cmd-list opts args)]
-          [(string=? command "info") (cmd-info opts args)]
-          [(string=? command "draft") (cmd-set-draft opts args #t)]
-          [(string=? command "publish") (cmd-set-draft opts args #f)]
-          [else (die (format #f "Unknown command '~a'." command))])))
+  main)

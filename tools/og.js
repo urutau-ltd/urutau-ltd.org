@@ -9,8 +9,9 @@
  * Lora font and no network access at build time.
  *
  * Called by `tools/guile-publish.scm` via the OG manifest once the `/posts/`
- * copies exist, so the cards land next to the HTML they belong to
- * (`/posts/<type>/<slug>/index.png`) plus one card for the archive itself
+ * copies exist, so the cards land next to the HTML they belong to, preserving
+ * both post URL shapes (`/posts/<type>/<slug>/index.png` and
+ * `/posts/<slug>/index.png`) plus one card for the archive itself
  * (`/posts/index.png`).
  */
 
@@ -30,10 +31,17 @@ const esc = (s) =>
     s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** @param {OgDoc} doc @returns {[string, string] | undefined} */
-const postPath = (doc) => {
-    const m = doc.url.match(/^\/posts\/([^/]+)\/([^/]+)\/$/);
-    return m ? /** @type {[string, string]} */ ([m[1], m[2]]) : undefined;
+/**
+ * Relative PNG path for one post card. Keeps the URL's directory shape so
+ * sectioned and sectionless posts each get a card next to their `index.html`;
+ * `/posts/` (the archive) and deeper paths are skipped.
+ * @param {OgDoc} doc
+ * @returns {string | undefined}
+ */
+export const postPath = (doc) => {
+    const m = doc.url.match(/^\/posts\/(?:([^/]+)\/)?([^/]+)\/$/);
+    if (!m) return undefined;
+    return `posts/${m[1] ? `${m[1]}/` : ""}${m[2]}/index.png`;
 };
 
 /** Card size. Matches v1's `og:image` (1200x600), the ratio `summary_large_image` wants. */
@@ -265,9 +273,8 @@ export const generateOg = async (posts, root = publicRoot) => {
         write(root, "posts/index.png", await renderCached(ARCHIVE));
     }
     for (const doc of posts) {
-        const path = postPath(doc);
-        if (!path) continue;
-        const rel = `posts/${path[0]}/${path[1]}/index.png`;
+        const rel = postPath(doc);
+        if (!rel) continue;
         const png = new URL(rel, root);
         const sources = [...SOURCES, new URL(doc.org, REPO)];
         if (!needsRender(png, sources)) continue;

@@ -214,8 +214,11 @@
        (list (issue "error" "missing_title" path
                     "Missing '#+title' keyword.")))
      (if (and post? (or (not date) (string-null? date)))
-       (list (issue "error" "missing_date" path
-                    "Missing '#+date' keyword on a post."))
+       (if (string=? "true" (string-downcase (or draft "")))
+         (list (issue "warning" "draft_missing_date" path
+                      "Draft post without '#+date' keyword."))
+         (list (issue "error" "missing_date" path
+                      "Missing '#+date' keyword on a post.")))
        '())
      (if (and post? date
            (not (regexp-exec (make-regexp "^[0-9]{4}-[0-9]{2}-[0-9]{2}$")

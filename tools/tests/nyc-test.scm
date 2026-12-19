@@ -73,6 +73,45 @@
               (document "#+title: T" "#+description: D"
                         "#+date: 2026-01-01")))
 
+(test-equal "a clean sectionless post has no issues"
+  '()
+  (check-text "content/blog/articles/suelto.org"
+              (document "#+title: T" "#+description: D"
+                        "#+date: 2026-01-01")))
+
+(test-equal "a draft without date is only a warning"
+  0
+  (count (lambda (item)
+           (string=? "error" (assoc-ref item 'level)))
+         (check-text "content/blog/articles/suelto.org"
+                     (document "#+title: T" "#+draft: true"))))
+
+(test-equal "sectionless articles map to /posts/<slug>/"
+  "/posts/suelto/"
+  (url-of "content/blog/articles/suelto.org"))
+
+(test-equal "sectioned articles keep /posts/<type>/<slug>/"
+  "/posts/tutorials/guia/"
+  (url-of "content/blog/articles/tutorials/guia.org"))
+
+(test-equal "a sectionless post path has no type"
+  '(#f "suelto")
+  (call-with-values
+    (lambda () (post-path (list (cons 'url "/posts/suelto/"))))
+    list))
+
+(test-assert "a sectionless post is a post and the archive is not"
+  (and (post-entry? (list (cons 'url "/posts/suelto/")))
+    (not (post-entry? (list (cons 'url "/posts/"))))))
+
+(test-equal "post source and public paths support both layouts"
+  '("blog/articles/guia.html" "blog/articles/tutorials/guia.html"
+    "posts/guia" "posts/tutorials/guia")
+  (list (post-source-file #f "guia")
+        (post-source-file "tutorials" "guia")
+        (post-public-dir #f "guia")
+        (post-public-dir "tutorials" "guia")))
+
 (let ((issues (check-text "content/x.org"
                           (document "#+title: T" "contacto: a@b.co"))))
   (test-equal "a leaked address is reported once" 1 (length issues))

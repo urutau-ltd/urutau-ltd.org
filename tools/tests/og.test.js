@@ -1,5 +1,5 @@
-import { assert, assertNotEquals } from "@std/assert";
-import { cardMarkup, HEIGHT, WIDTH } from "../og.js";
+import { assert, assertEquals, assertNotEquals } from "@std/assert";
+import { cardMarkup, HEIGHT, postPath, WIDTH } from "../og.js";
 
 /** @param {string} title @returns {import("../og.js").CardData} */
 const card = (title) => ({
@@ -29,4 +29,26 @@ Deno.test("og card escapes text and falls back without a date", () => {
     });
     assert(markup.includes("A &lt; B &amp; C"));
     assert(markup.includes("Todas las publicaciones"));
+});
+
+Deno.test("og card paths follow sectioned and sectionless post URLs", () => {
+    /** @type {import("../og.js").OgDoc} */
+    const doc = {
+        org: "content/blog/articles/ejemplo.org",
+        url: "/posts/tutorials/ejemplo/",
+        title: "Ejemplo",
+        description: "Descripción",
+        author: "FuncProgLinux",
+        date: "2026-12-12",
+    };
+    assertEquals(
+        postPath(doc),
+        "posts/tutorials/ejemplo/index.png",
+    );
+    assertEquals(
+        postPath({ ...doc, url: "/posts/ejemplo/" }),
+        "posts/ejemplo/index.png",
+    );
+    assertEquals(postPath({ ...doc, url: "/posts/" }), undefined);
+    assertEquals(postPath({ ...doc, url: "/posts/a/b/c/" }), undefined);
 });

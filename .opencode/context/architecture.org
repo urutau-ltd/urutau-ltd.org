@@ -30,7 +30,7 @@ Ubuntu/Debian package it as =guile-json= and Guix as =guile-json= in
 ** Source tree
 #+begin_example
 content/                     Org content, the only content source
-├── blog/articles/<type>/*.org
+├── blog/articles/<type>/*.org   # or blog/articles/*.org for sectionless posts
 ├── wiki/<project>/*.org
 └── *.org, privacy-policy/index.org
 assets/static/                   Committed assets copied to public/ by site.el
@@ -78,6 +78,7 @@ subsections =**=.
 
 ** URL rules
 - =content/index.org= no longer exists: the homepage is generated.
+- =content/blog/articles/<slug>.org= → =/posts/<slug>/=.
 - =content/blog/articles/<type>/<slug>.org= → =/posts/<type>/<slug>/=.
 - =content/<page>.org= and =content/<dir>/index.org= → =/<page>/=.
 - =404= and =offline= stay flat (=/404.html=, =/offline.html=).

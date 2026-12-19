@@ -241,7 +241,7 @@
   (log "full export")
   (let* ((env (if drafts?
                 (list "URUTAU_DRAFTS=include" "URUTAU_FORCE=1")
-                (list "URUTAU_FORCE=1")))
+                (list "URUTAU_DRAFTS=exclude" "URUTAU_FORCE=1")))
          (status (run-emacs env)))
     (and (status-ok? status) (post-process drafts?))))
 
@@ -264,8 +264,13 @@
 (define (rebuild-assets)
   "Rebuild Vite and LibreJS, then copy the static assets."
   (log "rebuilding client assets")
-  (when (run-ok? "deno" "task" "build") (run-ok? "deno" "task" "labels"))
-  (status-ok? (run-emacs (list "URUTAU_DRAFTS=include"))))
+  (let ((ok? (run-ok? "deno" "task" "build")))
+    (when ok?
+      (unless (run-ok? "deno" "task" "labels")
+        (set! ok? #f)))
+    (unless (status-ok? (run-emacs (list "URUTAU_DRAFTS=include")))
+      (set! ok? #f))
+    ok?))
 
 ;;; --------------------------------------------------------------- inotify
 
@@ -461,7 +466,8 @@ Invalid UTF-8 becomes a placeholder so the rest of the batch survives."
               (set! site-el-watch? #f))
             (cond
               [(structural? path mask)
-               (loop (cdr rest) #t orgs tools? assets?)]
+               (loop (cdr rest) #t orgs tools?
+                     (or assets? (string-prefix? "assets/" path)))]
               [(org-path? path)
                (loop (cdr rest) full? (cons path orgs) tools? assets?)]
               [(string-prefix? "tools/" path)
@@ -555,7 +561,9 @@ Invalid UTF-8 becomes a placeholder so the rest of the batch survives."
   (log "client assets")
   (unless (run-ok? "deno" "task" "labels") (primitive-exit 1))
   (log "jslicense")
-  (unless (run-ok? "deno" "task" "verify") (primitive-exit 1))
+  (unless (run-ok? "env" "URUTAU_IGNORE_DRAFTS=1"
+                   "deno" "task" "verify")
+    (primitive-exit 1))
   (log "validate ok"))
 
 (unless (usable-dump? warm-dump-path)
